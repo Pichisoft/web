@@ -5,13 +5,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>PichonPush</title>
+    <script>
+        try { document.documentElement.dataset.theme = localStorage.getItem('pp_theme') === 'light' ? 'light' : 'dark'; }
+        catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    </script>
     <style>
         :root {
+            --bg: #121212;
+            --ink: #f2f2f2;
+            --mut: #9a9a9a;
+            --me: #3b82f6;
+            --opp: #ef4444;
+            --line: #3a3a3a;
+            --field: #1e1e1e;
+            --btn: #f2f2f2;
+            --btn-ink: #111;
+            --alt: #2a2a2a;
+            --alt-ink: #f2f2f2;
+            --chip: #2a2a2a;
+            --ov: rgba(18, 18, 18, .94);
+            --ov2: rgba(18, 18, 18, .8);
+            --ball: #f2f2f2;
+            color-scheme: dark;
+        }
+
+        :root[data-theme="light"] {
             --bg: #fafafa;
             --ink: #111;
             --mut: #888;
             --me: #2563eb;
-            --opp: #ef4444;
+            --line: #ddd;
+            --field: #fff;
+            --btn: #111;
+            --btn-ink: #fff;
+            --alt: #e5e5e5;
+            --alt-ink: #111;
+            --chip: #eee;
+            --ov: rgba(250, 250, 250, .94);
+            --ov2: rgba(250, 250, 250, .8);
+            --ball: #000;
+            color-scheme: light;
         }
 
         * {
@@ -58,7 +91,7 @@
             left: 0;
             right: 0;
             top: 50%;
-            border-top: 2px dashed #ddd;
+            border-top: 2px dashed var(--line);
         }
 
         .tag {
@@ -104,7 +137,7 @@
             width: 30px;
             height: 30px;
             margin: -15px 0 0 -15px;
-            background: #000;
+            background: var(--ball);
             border-radius: 50%;
             transition: top .09s linear, transform .08s;
         }
@@ -151,7 +184,7 @@
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(250, 250, 250, .94);
+            background: var(--ov);
             display: none;
             align-items: center;
             justify-content: center;
@@ -183,11 +216,12 @@
         input {
             font: inherit;
             padding: 12px 14px;
-            border: 2px solid #ddd;
+            border: 2px solid var(--line);
             border-radius: 12px;
             width: 240px;
             text-align: center;
-            background: #fff;
+            background: var(--field);
+            color: var(--ink);
         }
 
         button {
@@ -196,20 +230,21 @@
             padding: 12px 22px;
             border: 0;
             border-radius: 12px;
-            background: #111;
-            color: #fff;
+            background: var(--btn);
+            color: var(--btn-ink);
             cursor: pointer;
             min-width: 240px;
         }
 
         button.alt {
-            background: #e5e5e5;
-            color: #111;
+            background: var(--alt);
+            color: var(--alt-ink);
         }
 
         .link {
             font-size: .8rem;
-            background: #eee;
+            background: var(--chip);
+            color: var(--ink);
             padding: 8px 10px;
             border-radius: 8px;
             word-break: break-all;
@@ -421,6 +456,135 @@
                 font-size: 12px;
             }
         }
+
+        #result {
+            background: var(--ov2);
+        }
+
+        #themeBtn {
+            position: fixed;
+            top: 138px;
+            right: 88px;
+            z-index: 9998;
+            width: 38px;
+            height: 38px;
+            min-width: 0 !important;
+            max-width: 38px !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+            border-radius: 50%;
+            border: 2px solid var(--line);
+            background: var(--field);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform .25s, border-color .25s;
+        }
+
+        #themeBtn:hover {
+            transform: scale(1.08);
+            border-color: var(--mut);
+        }
+
+        #themeBtn:focus-visible {
+            outline: 2px solid var(--me);
+            outline-offset: 2px;
+        }
+
+        /* Luna (modo oscuro) */
+        .ico-moon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            box-shadow: inset -6px -3px 0 0 #f1d98a;
+            transform: rotate(-15deg);
+        }
+
+        /* Sol (modo claro) */
+        .ico-sun {
+            position: relative;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #f59e0b;
+        }
+
+        .ico-sun::before {
+            content: "";
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            background: repeating-conic-gradient(from -5deg, #f59e0b 0 10deg, transparent 10deg 45deg);
+            -webkit-mask: radial-gradient(circle, transparent 7px, #000 7.5px);
+            mask: radial-gradient(circle, transparent 7px, #000 7.5px);
+        }
+
+        :root:not([data-theme="light"]) .ico-sun {
+            display: none;
+        }
+
+        :root[data-theme="light"] .ico-moon {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            #themeBtn {
+                width: 34px;
+                height: 34px;
+                max-width: 34px !important;
+                right: 84px;
+            }
+        }
+
+        /* Transición del cambio de tema (solo se activa durante el cambio, así no afecta al juego) */
+        html.theme-anim,
+        html.theme-anim *,
+        html.theme-anim *::before,
+        html.theme-anim *::after {
+            transition: background-color .45s ease, color .45s ease, border-color .45s ease,
+                box-shadow .45s ease, fill .45s ease !important;
+        }
+
+        /* La bola conserva su movimiento y además anima el color */
+        html.theme-anim #ball {
+            transition: top .09s linear, transform .08s, background-color .45s ease !important;
+        }
+
+        /* Animación del ícono (luna/sol) al aparecer */
+        .ico-moon,
+        .ico-sun {
+            animation: iconIn .5s cubic-bezier(.2, .9, .25, 1.2);
+        }
+
+        @keyframes iconIn {
+            from {
+                opacity: 0;
+                scale: .3;
+                rotate: -90deg;
+            }
+
+            to {
+                opacity: 1;
+                scale: 1;
+                rotate: 0deg;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            html.theme-anim,
+            html.theme-anim *,
+            html.theme-anim *::before,
+            html.theme-anim *::after {
+                transition: none !important;
+            }
+
+            .ico-moon,
+            .ico-sun {
+                animation: none;
+            }
+        }
     </style>
 </head>
 
@@ -459,13 +623,18 @@
         <button id="btnCancel" class="alt">Cancelar</button>
     </div>
 
-    <div class="overlay" id="result" style="background:rgba(250,250,250,.8)">
+    <div class="overlay" id="result">
         <h2 id="resTitle"></h2>
         <p id="resSub"></p>
         <button id="btnAgain">Volver al inicio</button>
     </div>
 
     <canvas id="confetti"></canvas>
+
+    <button id="themeBtn" type="button" aria-label="Cambiar a modo claro" title="Cambiar tema">
+        <span class="ico-moon"></span>
+        <span class="ico-sun"></span>
+    </button>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1094,6 +1263,31 @@ Puede sugerir mejoras para esta app <a href="https://mail.google.com/mail/?view=
             window.PichisoftAyuda = { abrir, cerrar };
         })();
     </script>
-<script type="module" src="/pichisoft-coins.js"></script></body>
+    <script type="module" src="/pichisoft-coins.js"></script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var btn = document.getElementById('themeBtn');
+
+            function actualizar() {
+                var claro = root.dataset.theme === 'light';
+                btn.setAttribute('aria-label', claro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
+                btn.title = claro ? 'Modo oscuro' : 'Modo claro';
+            }
+            btn.addEventListener('click', function () {
+                var nuevo = root.dataset.theme === 'light' ? 'dark' : 'light';
+                root.classList.add('theme-anim');
+                root.dataset.theme = nuevo;
+                try { localStorage.setItem('pp_theme', nuevo); } catch (e) { }
+                actualizar();
+                btn.blur();
+                clearTimeout(btn._t);
+                btn._t = setTimeout(function () { root.classList.remove('theme-anim'); }, 500);
+            });
+
+            actualizar();
+        })();
+    </script>
+</body>
 
 </html>
