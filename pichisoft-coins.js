@@ -129,7 +129,7 @@ Puedes juntarlos con o sin cuenta de Pichisoft. Si después te creas una cuenta,
 
     /* ================================ ESTILOS ================================ */
     const CSS = `
-:root { --gold: #d4af37; --gold2: #f1d98a; }
+body.psc-idx { --gold: #d4af37; --gold2: #f1d98a; }
 
 #psc-dock{position:absolute;top:100px;right:16px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #psc-dock #pf-share-btn{position:static!important;top:auto!important;right:auto!important}
@@ -548,7 +548,7 @@ body.psc-own-marco_neon_dual #cuenta .av,
 `;
     const posee = id => !id ? false : (id.startsWith('marco_neon_') ? S.bought.marco_neon !== undefined : S.bought[id] !== undefined);
     const CSS3 = `
-    html{transition:background-color 1.5s ease,color 1.5s ease}
+    html:has(body.psc-idx){transition:background-color 1.5s ease,color 1.5s ease}
     .psc-dia-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:6px}
 .psc-dia-chip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;background:#161616;border:1px solid #2b2b2b;border-radius:10px;color:#fff;font:bold .78rem Arial,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
 .psc-dia-chip i{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
@@ -590,7 +590,8 @@ body:has(.pf-modal.open) #pichisoft-topbar,body:has(#pf-share-ov.open) #pichisof
 @media(prefers-reduced-motion:reduce){.psc-rk,.psc-rk::before,.psc-fl{animation:none!important}}
 `;
     /* CSS extra: temas generados + arreglos responsive */
-    const CSS2 = ':root{--gold-rgb:212,175,55;--dark-glow:rgba(212,175,55,.35)}\n' +
+    const CSS2 = 'body.psc-idx{--gold-rgb:212,175,55;--dark-glow:rgba(212,175,55,.35)}\n' +
+        '.psc-t,.psc-rk,#psc-racha{--gold:#d4af37;--gold2:#f1d98a;--gold-rgb:212,175,55;--dark-glow:rgba(212,175,55,.35);--glow:rgba(241,217,138,.9)}\n' +
         THEMES.map(([k, , g, g2]) => 'body.psc-own-tema_' + k + '{' + Object.entries(varsDe(g, g2)).map(([a, b]) => a + ':' + b).join(';') + '}').join('\n') + `
 body.psc-idx.psc-own-tema_custom a,body.psc-idx.psc-own-tema_custom a:visited{color:var(--ctxt,whitesmoke)}
 body.psc-idx.psc-own-tema_custom a:hover{color:#111;background:var(--ctxt,whitesmoke)}
@@ -2000,6 +2001,8 @@ body.psc-neon-global .pcm-fab:hover {
         if (esIndex) { b.style.setProperty('--ctxt', c.tx); r.style.backgroundColor = c.bg; r.style.color = c.tx; }
     }
     function aplicarEfectos(over) {
+        /* Los temas, marcos y el modo neón son SOLO para PichonApps (index). En las apps no se aplica nada. */
+        if (!esIndex) return;
         const b = document.body, eq = Object.assign({}, S.equipped || {});
         if (over) eq[over.slot] = over.id;
         [...b.classList].filter(c => c.startsWith('psc-own-') || c === 'psc-neon-global' || c === 'psc-neon-dual').forEach(c => b.classList.remove(c));
