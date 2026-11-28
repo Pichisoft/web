@@ -1106,6 +1106,9 @@ base-uri 'self'; form-action 'self'">
         .etiqueta,
         .titulo,
         .by,
+        .nav-marco,
+        .nav-nombre,
+        .nav-arbol,
         #pichisoft-topbar,
         #cuenta,
         .ps-cb-btn,
@@ -1117,6 +1120,168 @@ base-uri 'self'; form-action 'self'">
         .proximo::after {
             user-select: none !important;
             -webkit-user-select: none !important;
+        }
+
+        .nav-marco {
+            position: relative;
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 16px;
+            padding: 12px 16px 8px;
+            vertical-align: middle;
+        }
+
+        /* aro completo: franjas rojas y verdes que giran alrededor del título y los arbolitos */
+        .nav-marco::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            padding: 3px;
+            background: conic-gradient(from var(--nav-ang, 0deg),
+                    #c0392b 0 14%,
+                    #f4efe4 14% 18%,
+                    #1e8f4a 18% 32%,
+                    #f4efe4 32% 36%,
+                    #c0392b 36% 50%,
+                    #f4efe4 50% 54%,
+                    #1e8f4a 54% 68%,
+                    #f4efe4 68% 72%,
+                    #c0392b 72% 86%,
+                    #f4efe4 86% 90%,
+                    #1e8f4a 90% 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            animation: cintaGira 9s linear infinite;
+            pointer-events: none;
+        }
+
+        @property --nav-ang {
+            syntax: "<angle>";
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        @keyframes cintaGira {
+            to {
+                --nav-ang: 360deg;
+            }
+        }
+
+        .nav-nombre {
+            position: relative;
+            z-index: 1;
+            padding-bottom: 4px;
+        }
+
+        .nav-arbol {
+            position: relative;
+            z-index: 1;
+            width: 34px;
+            height: 46px;
+            flex: none;
+        }
+
+        .nav-arbol .estrella {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            transform: translateX(-50%);
+            background: #f6d365;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            filter: drop-shadow(0 0 3px rgba(246, 211, 101, .8));
+        }
+
+        .nav-arbol .copa {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: 4px;
+            height: 6px;
+            transform: translateX(-50%);
+            background: #6b4423;
+            border-radius: 1px;
+        }
+
+        .nav-arbol .copa::before,
+        .nav-arbol .copa::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 17px solid transparent;
+            border-right: 17px solid transparent;
+        }
+
+        .nav-arbol .copa::before {
+            bottom: 5px;
+            border-bottom: 16px solid #157a3e;
+        }
+
+        .nav-arbol .copa::after {
+            bottom: 16px;
+            border-left-width: 12px;
+            border-right-width: 12px;
+            border-bottom: 13px solid #1e9a4e;
+            filter: drop-shadow(0 -10px 0 #146b36);
+        }
+
+        .nav-arbol i {
+            position: absolute;
+            z-index: 2;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, .7);
+        }
+
+        .nav-arbol i:nth-child(3) {
+            background: #e74c3c;
+            left: 6px;
+            bottom: 14px;
+        }
+
+        .nav-arbol i:nth-child(4) {
+            background: #f4d03f;
+            right: 6px;
+            bottom: 18px;
+        }
+
+        .nav-arbol i:nth-child(5) {
+            background: #5dade2;
+            left: 14px;
+            bottom: 24px;
+        }
+
+        .nav-arbol i:nth-child(6) {
+            background: #f5b7b1;
+            left: 10px;
+            bottom: 11px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .nav-marco::before {
+                animation: none;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .nav-marco {
+                gap: 8px;
+                padding: 10px 10px 6px;
+            }
+
+            .nav-arbol {
+                transform: scale(.8);
+                transform-origin: bottom center;
+                width: 28px;
+            }
         }
     </style>
 </head>
@@ -1134,7 +1299,23 @@ base-uri 'self'; form-action 'self'">
     <div id="pichisoft-topbar"></div>
     <div id="cuenta"></div>
 
-    <h1 class="titulo">PichonApps <span class="by">- By Pichisoft -</span></h1>
+
+    <h1 class="titulo">
+        <span class="nav-marco">
+            <span class="nav-arbol" aria-hidden="true">
+                <span class="estrella"></span>
+                <span class="copa"></span>
+                <i></i><i></i><i></i><i></i>
+            </span>
+            <span class="nav-nombre">PichonApps</span>
+            <span class="nav-arbol" aria-hidden="true">
+                <span class="estrella"></span>
+                <span class="copa"></span>
+                <i></i><i></i><i></i><i></i>
+            </span>
+        </span>
+        <span class="by">- By Pichisoft -</span>
+    </h1>
     <ul>
         <li>
             <a target="_blank" rel="noopener noreferrer" href="https://pichisoft.cc/pichonalarm.html">PichonAlarm</a>
