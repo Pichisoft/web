@@ -710,9 +710,62 @@ body[class*="psc-own-tema_"] #pf-share-box h2{color:var(--gold2)}
 @supports(height:100dvh){.psc-card{max-height:88dvh}#psc-ed-ov .psc-pv-card{max-height:92dvh}}
 @media(max-width:600px){#cuenta{top:calc(8px + env(safe-area-inset-top,0px))}}
 /* ===== MODO NEÓN GLOBAL (Con pulso, pero optimizado y no cegador) ===== */
-body.psc-neon-global.psc-neon-dual {
-    animation: pscGlobalDual 2.5s ease-in-out infinite !important;
+
+@keyframes pscGlobalDual3 {
+    0%, 100% {
+        --gold: var(--nd1, #00ffff);
+        --gold2: var(--nd1, #00ffff);
+        --dark-glow: color-mix(in srgb, var(--nd1, #00ffff) 35%, transparent);
+        --line-s: color-mix(in srgb, var(--nd1, #00ffff) 55%, transparent);
+        --glow: color-mix(in srgb, var(--nd1, #00ffff) 90%, transparent);
+    }
+    33% {
+        --gold: var(--nd2, #ff00ff);
+        --gold2: var(--nd2, #ff00ff);
+        --dark-glow: color-mix(in srgb, var(--nd2, #ff00ff) 35%, transparent);
+        --line-s: color-mix(in srgb, var(--nd2, #ff00ff) 55%, transparent);
+        --glow: color-mix(in srgb, var(--nd2, #ff00ff) 90%, transparent);
+    }
+    66% {
+        --gold: var(--nd3, #00ff41);
+        --gold2: var(--nd3, #00ff41);
+        --dark-glow: color-mix(in srgb, var(--nd3, #00ff41) 35%, transparent);
+        --line-s: color-mix(in srgb, var(--nd3, #00ff41) 55%, transparent);
+        --glow: color-mix(in srgb, var(--nd3, #00ff41) 90%, transparent);
+    }
 }
+
+@keyframes pscGlobalDual4 {
+    0%, 100% {
+        --gold: var(--nd1, #00ffff);
+        --gold2: var(--nd1, #00ffff);
+        --dark-glow: color-mix(in srgb, var(--nd1, #00ffff) 35%, transparent);
+        --line-s: color-mix(in srgb, var(--nd1, #00ffff) 55%, transparent);
+        --glow: color-mix(in srgb, var(--nd1, #00ffff) 90%, transparent);
+    }
+    25% {
+        --gold: var(--nd2, #ff00ff);
+        --gold2: var(--nd2, #ff00ff);
+        --dark-glow: color-mix(in srgb, var(--nd2, #ff00ff) 35%, transparent);
+        --line-s: color-mix(in srgb, var(--nd2, #ff00ff) 55%, transparent);
+        --glow: color-mix(in srgb, var(--nd2, #ff00ff) 90%, transparent);
+    }
+    50% {
+        --gold: var(--nd3, #00ff41);
+        --gold2: var(--nd3, #00ff41);
+        --dark-glow: color-mix(in srgb, var(--nd3, #00ff41) 35%, transparent);
+        --line-s: color-mix(in srgb, var(--nd3, #00ff41) 55%, transparent);
+        --glow: color-mix(in srgb, var(--nd3, #00ff41) 90%, transparent);
+    }
+    75% {
+        --gold: var(--nd4, #ffee00);
+        --gold2: var(--nd4, #ffee00);
+        --dark-glow: color-mix(in srgb, var(--nd4, #ffee00) 35%, transparent);
+        --line-s: color-mix(in srgb, var(--nd4, #ffee00) 55%, transparent);
+        --glow: color-mix(in srgb, var(--nd4, #ffee00) 90%, transparent);
+    }
+}
+
 @keyframes pscGlobalDual {
     0%, 100% {
         --gold: var(--nd1, #00ffff);
@@ -728,6 +781,15 @@ body.psc-neon-global.psc-neon-dual {
         --line-s: color-mix(in srgb, var(--nd2, #ff00ff) 55%, transparent);
         --glow: color-mix(in srgb, var(--nd2, #ff00ff) 90%, transparent);
     }
+}
+    body.psc-neon-global.psc-neon-dual {
+    animation: pscGlobalDual 2.5s ease-in-out infinite !important;
+}
+body.psc-neon-global.psc-neon-dual.psc-neon-dual-3 {
+    animation: pscGlobalDual3 3.2s ease-in-out infinite !important;
+}
+body.psc-neon-global.psc-neon-dual.psc-neon-dual-4 {
+    animation: pscGlobalDual4 4s ease-in-out infinite !important;
 }
 body.psc-neon-global {
     background-image: radial-gradient(circle at 50% 0%, var(--dark-glow), transparent 60%) !important;
@@ -1740,6 +1802,8 @@ body.psc-neon-global .pcm-fab:hover {
                     document.body.style.setProperty('--nd2', currentDual2);
                     if (currentDual3) document.body.style.setProperty('--nd3', currentDual3);
                     if (currentDual4) document.body.style.setProperty('--nd4', currentDual4);
+
+                    document.body.classList.add('psc-neon-dual');
                     if (currentDual4) document.body.classList.add('psc-neon-dual-4');
                     else if (currentDual3) document.body.classList.add('psc-neon-dual-3');
                 }
@@ -1751,6 +1815,7 @@ body.psc-neon-global .pcm-fab:hover {
                         if (currentMarcoId === 'marco_neon_dual') {
                             const v1 = varsDe(currentDual1, currentDual1);
                             for (const k in v1) document.body.style.setProperty(k, v1[k]);
+
                             document.body.classList.add('psc-neon-dual');
                             if (currentDual4) document.body.classList.add('psc-neon-dual-4');
                             else if (currentDual3) document.body.classList.add('psc-neon-dual-3');
@@ -1760,13 +1825,13 @@ body.psc-neon-global .pcm-fab:hover {
                         }
                         document.body.classList.add('psc-neon-global');
                     } else if (currentMode === 'tema') {
+                        // ← ESTA PARTE ES LA QUE TE FALTABA
                         const v = varsDe(currentTemaData.g, currentTemaData.g2);
                         for (const k in v) document.body.style.setProperty(k, v[k]);
                         document.body.classList.add('psc-neon-global');
                     }
                 }
             };
-
             const setActive = (btn, active) => {
                 btn.style.background = active ? 'var(--gold, #d4af37)' : 'rgba(212,175,55,.12)';
                 btn.style.color = active ? '#111' : 'var(--gold2, #f1d98a)';
@@ -1898,8 +1963,7 @@ body.psc-neon-global .pcm-fab:hover {
         ex.setAttribute('translate', 'no');
         ex.textContent = '✕ Salir de vista previa';
         if (it.id === 'marco_neon' && posee('marco_neon')) {
-            const eqBtn = h('button', 'psc-prev-extra', 'Equipar');
-            eqBtn.style.cssText = 'background: linear-gradient(135deg, #22e07a, #16a34a); color: #fff; font-weight: bold; margin-top: 8px; padding: 10px 14px; height: auto; min-height: 36px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;';
+            const eqBtn = h('button', 'psc-prev-extra psc-equip-neon', 'Equipar');
             eqBtn.onclick = () => {
                 let nuevoModo = '';
                 if (currentMode === 'marco') nuevoModo = (currentMarcoId === 'marco_neon_dual') ? 'neon_dual' : 'neon_marco';
@@ -1913,7 +1977,9 @@ body.psc-neon-global .pcm-fab:hover {
                 if (currentDual4) S.equipped.dual4 = currentDual4; else delete S.equipped.dual4;
                 if (currentMode === 'tema') S.equipped.neon_tema_id = currentTemaData.id || '';
 
-                guardar(); flush(); cambio();
+                guardar();
+                flush();
+                cambio();
                 cartel({ titulo: '¡Neón equipado!', texto: 'Tu configuración se ha guardado.' });
                 salirPreview();
             };
@@ -2154,13 +2220,15 @@ body.psc-neon-global .pcm-fab:hover {
                 b.style.setProperty('--nd2', hex2);
                 if (eq.dual3) b.style.setProperty('--nd3', eq.dual3);
                 if (eq.dual4) b.style.setProperty('--nd4', eq.dual4);
+
                 b.classList.add('psc-neon-dual');
                 if (eq.dual4) b.classList.add('psc-neon-dual-4');
                 else if (eq.dual3) b.classList.add('psc-neon-dual-3');
 
-                b.classList.add('psc-own-marco_neon_dual'); // <--- NUEVO
+                b.classList.add('psc-own-marco_neon_dual');
 
-                const v1 = varsDe(hex, hex); for (const k in v1) b.style.setProperty(k, v1[k]);
+                const v1 = varsDe(hex, hex);
+                for (const k in v1) b.style.setProperty(k, v1[k]);
             } else {
                 const v = varsDe(hex, hex2); for (const k in v) b.style.setProperty(k, v[k]);
             }
@@ -2282,6 +2350,26 @@ body.psc-neon-global .pcm-fab:hover {
     /* ================================== INICIO ================================== */
     const st = document.createElement('style'); st.id = 'psc-style'; st.textContent = tint(CSS); document.head.appendChild(st);
     const CSS_PREVIEW = `
+
+    #psc-preview-bar .psc-equip-neon {
+    background: linear-gradient(135deg, #22e07a, #16a34a) !important;
+    color: #fff !important;
+    font-weight: bold;
+    margin-top: 8px;
+    padding: 10px 14px;
+    height: auto;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    border: none !important;
+}
+#psc-preview-bar .psc-equip-neon:hover {
+    background: linear-gradient(135deg, #4ade80, #22c55e) !important;
+    color: #111 !important;
+    filter: brightness(1.08);
+}
 /* ===================== MODO VISTA PREVIA ===================== */
 body.psc-preview-mode * { pointer-events: none !important; }
 
