@@ -5,6 +5,20 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.3.
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
+/* =====================================================================
+   NOTA DE PRECIOS ORIGINALES (ANTES DEL DESCUENTO NAVIDEÑO):
+   - Neon Pack (50): Ahora 37 (Precio viejo subido a 70)
+   - Marco Animado / Tema del Día (25): Ahora 12
+   - Temas en general (15): Ahora 6
+   - Tema Hacker (20): Ahora 6
+   - Carteles (10): Ahora 4
+   - Marco Arcoíris (35): Ahora 14
+   - Marco Fuego / Hielo (38): Ahora 16
+   - Marco Glitch (40): Ahora 21
+   - Colección Completa (170): Ahora 78
+   - Sonido de Moneda (8): Ahora 3
+   ===================================================================== */
+
 (function () {
     'use strict';
     if (window.PichiCoins) return;
@@ -43,50 +57,42 @@ Se gastan en la Tienda para conseguir mejoras y detalles exclusivos.
 Puedes juntarlos con o sin cuenta de Pichisoft. Si después te creas una cuenta, no pierdes nada de lo que ya juntaste.`;
 
     /* Tienda. "slot" agrupa decoraciones que compiten entre sí: solo una equipada por slot. */
-    const MAX_CUSTOM = 3, PRECIO_CUSTOM = 15;
-    /* [id, nombre, color principal, color claro] */
+    const MAX_CUSTOM = 3, PRECIO_CUSTOM = 6;
+
     const THEMES = [
-        ['esmeralda', 'esmeralda', '#22e07a', '#8dffb8'],
-        ['zafiro', 'zafiro', '#3498db', '#a8daf5'],
-        ['rubi', 'rubí', '#e74c3c', '#f5a8a0'],
-        ['amatista', 'amatista', '#9b59b6', '#d7bde2'],
-        ['ambar', 'ámbar', '#f39c12', '#fad7a0'],
-        ['diamante', 'diamante', '#7fc4e8', '#e8f6ff'],
-        ['magenta', 'magenta', '#e84393', '#f8b8d8'],
-        ['coral', 'coral', '#ff6b6b', '#ffc9c9'],
-        ['fenix', 'fénix', '#ff7a1a', '#ffd166'],
-        ['rosa_awawita', 'Rosa Awawita', '#ff69b4', '#ffd1e8'],
-        ['girasol', 'girasol', '#ffd60a', '#fff59d'],
-        ['yuli', 'Yuli', '#c8c8c8', '#f0f0f0'],
-        ['turquesa', 'turquesa', '#1abc9c', '#a3f0e0'],
-        ['lavanda', 'lavanda', '#9b8bd6', '#e2dcff'],
-        ['cobre', 'cobre', '#cd7f32', '#f0c9a0'],
-        ['lima', 'lima', '#a4de02', '#e3ff9a'],
-        ['medianoche', 'medianoche', '#5c6bc0', '#c5cae9'],
-        ['nieve', 'nieve', '#ffffff', '#e8e8e8'],
-        ['obsidiana', 'obsidiana', '#6b7280', '#d1d5db'],
-        ['carbon', 'carbón', '#4b5563', '#9ca3af'],
-        ['vino', 'vino', '#7f1d1d', '#fca5a5'],
-        ['bosque', 'bosque', '#166534', '#86efac'],
-        ['oceano', 'océano profundo', '#1e3a8a', '#93c5fd'],
-        ['push', 'push', '#581c87', '#d8b4fe'],
-        ['hacker', 'Hacker', '#00ff41', '#39ff14']
+        ['esmeralda', 'esmeralda', '#22e07a', '#8dffb8'], ['zafiro', 'zafiro', '#3498db', '#a8daf5'],
+        ['rubi', 'rubí', '#e74c3c', '#f5a8a0'], ['amatista', 'amatista', '#9b59b6', '#d7bde2'],
+        ['ambar', 'ámbar', '#f39c12', '#fad7a0'], ['diamante', 'diamante', '#7fc4e8', '#e8f6ff'],
+        ['magenta', 'magenta', '#e84393', '#f8b8d8'], ['coral', 'coral', '#ff6b6b', '#ffc9c9'],
+        ['fenix', 'fénix', '#ff7a1a', '#ffd166'], ['rosa_awawita', 'Rosa Awawita', '#ff69b4', '#ffd1e8'],
+        ['girasol', 'girasol', '#ffd60a', '#fff59d'], ['yuli', 'Yuli', '#c8c8c8', '#f0f0f0'],
+        ['turquesa', 'turquesa', '#1abc9c', '#a3f0e0'], ['lavanda', 'lavanda', '#9b8bd6', '#e2dcff'],
+        ['cobre', 'cobre', '#cd7f32', '#f0c9a0'], ['lima', 'lima', '#a4de02', '#e3ff9a'],
+        ['medianoche', 'medianoche', '#5c6bc0', '#c5cae9'], ['nieve', 'nieve', '#ffffff', '#e8e8e8'],
+        ['obsidiana', 'obsidiana', '#6b7280', '#d1d5db'], ['carbon', 'carbón', '#4b5563', '#9ca3af'],
+        ['vino', 'vino', '#7f1d1d', '#fca5a5'], ['bosque', 'bosque', '#166534', '#86efac'],
+        ['oceano', 'océano profundo', '#1e3a8a', '#93c5fd'], ['push', 'push', '#581c87', '#d8b4fe'],
+        ['hacker', 'Hacker', '#00ff41', '#39ff14'],
+        ['navidad', 'navideño', '#e74c3c', '#2ecc71'] // TEMA NAVIDAD
     ];
+
     const TIENDA = [
         { id: 'marco_dorado', nombre: 'Marco dorado', desc: 'Un borde dorado brillante alrededor de tu foto de perfil.', precio: 20, soloCuenta: true, slot: 'marco' },
-        { id: 'marco_animado', nombre: 'Marco animado', desc: 'Un anillo que gira alrededor de tu foto de perfil.', precio: 25, soloCuenta: true, slot: 'marco' },
-        { id: 'marco_arcoiris', nombre: 'Marco arcoíris', desc: 'Un borde arcoíris animado alrededor de tu foto de perfil.', precio: 35, soloCuenta: true, slot: 'marco' },
-        { id: 'marco_neon', nombre: 'Pack Neón', desc: 'Un pack con 10 marcos de neón que pulsan alrededor de tu foto de perfil. ¡Y un Modo Neón Global! Toda PichonApps brilla con el color de tu marco, o con el de tu tema equipado. Elegís cuál usar desde Mi colección.', precio: 50, soloCuenta: true, slot: 'marco' },
-        { id: 'marco_fuego', nombre: 'Marco fuego', desc: 'Un anillo de llamas que arde alrededor de tu foto de perfil.', precio: 38, soloCuenta: true, slot: 'marco' },
-        { id: 'marco_hielo', nombre: 'Marco hielo', desc: 'Un anillo helado y cristalino alrededor de tu foto de perfil.', precio: 38, soloCuenta: true, slot: 'marco' },
-        { id: 'marco_glitch', nombre: 'Marco glitch', desc: 'Un borde digital que se distorsiona como una señal con fallas.', precio: 40, soloCuenta: true, slot: 'marco' },
-        ...THEMES.filter(([k]) => k !== 'hacker').map(([k, n]) => ({ id: 'tema_' + k, nombre: 'Tema ' + n, desc: 'Cambia el dorado de PichonApps por el estilo ' + n + '.', precio: 15, slot: 'tema' })),
-        { id: 'tema_hacker', nombre: 'Tema Hacker', desc: 'Verde terminal clásico. Estilo matrix / hacker puro.', precio: 20, slot: 'tema' },
-        { id: 'tema_dia', nombre: 'Tema del día', desc: 'Tu PichonApps cambia de color solo a lo largo del día: amanecer, mediodía, tarde, tardecita, noche y madrugada.', precio: 25, slot: 'tema' },
-        ...THEMES.map(([k, n]) => ({ id: 'cartel_' + n, nombre: 'Cartel ' + n, desc: 'El cartel de «¡Ganaste!» con el estilo ' + n + '.', precio: 10, slot: 'cartel' })),
-        { id: 'titulo', nombre: 'Título personalizado', desc: 'Muestra un título debajo de tu nombre. ¡Podés elegir el texto que quieras!', precio: 30, soloCuenta: true, slot: 'titulo' },
-        { id: 'sonido_moneda', nombre: 'Sonido de moneda', desc: 'Suena una moneda cada vez que ganás PichiCoins.', precio: 8, slot: 'sonido' },
-        { id: 'coleccion', nombre: 'Colección completa', desc: 'Todos los ítems de la tienda en un solo paquete.', precio: 170, soloCuenta: true }
+        { id: 'marco_animado', nombre: 'Marco animado', desc: 'Un anillo que gira alrededor de tu foto de perfil.', precio: 12, precioAntiguo: 25, soloCuenta: true, slot: 'marco' },
+        { id: 'marco_arcoiris', nombre: 'Marco arcoíris', desc: 'Un borde arcoíris animado alrededor de tu foto de perfil.', precio: 14, precioAntiguo: 35, soloCuenta: true, slot: 'marco' },
+        { id: 'marco_neon', nombre: 'Pack Neón', desc: '10 marcos, Modo Global y Dual (hasta 4 colores).', precio: 37, precioAntiguo: 70, soloCuenta: true, slot: 'marco' },
+        { id: 'marco_fuego', nombre: 'Marco fuego', desc: 'Un anillo de llamas que arde alrededor de tu foto de perfil.', precio: 16, precioAntiguo: 38, soloCuenta: true, slot: 'marco' },
+        { id: 'marco_hielo', nombre: 'Marco hielo', desc: 'Un anillo helado y cristalino alrededor de tu foto de perfil.', precio: 16, precioAntiguo: 38, soloCuenta: true, slot: 'marco' },
+        { id: 'marco_glitch', nombre: 'Marco glitch', desc: 'Un borde digital que se distorsiona como una señal con fallas.', precio: 21, precioAntiguo: 40, soloCuenta: true, slot: 'marco' },
+        ...THEMES.filter(([k]) => k !== 'hacker' && k !== 'navidad').map(([k, n]) => ({ id: 'tema_' + k, nombre: 'Tema ' + n, desc: 'Cambia el dorado de PichonApps por el estilo ' + n + '.', precio: 6, precioAntiguo: 15, slot: 'tema' })),
+        { id: 'tema_hacker', nombre: 'Tema Hacker', desc: 'Verde terminal clásico. Estilo matrix / hacker puro.', precio: 6, precioAntiguo: 20, slot: 'tema' },
+        { id: 'tema_dia', nombre: 'Tema del día', desc: 'Tu PichonApps cambia de color solo a lo largo del día.', precio: 12, precioAntiguo: 25, slot: 'tema' },
+        { id: 'tema_navidad', nombre: 'Tema navideño', desc: 'Un hermoso tema con los colores de la Navidad.', precio: 0, slot: 'tema' }, // GRATIS
+        ...THEMES.filter(([k]) => k !== 'navidad').map(([k, n]) => ({ id: 'cartel_' + n, nombre: 'Cartel ' + n, desc: 'El cartel de «¡Ganaste!» con el estilo ' + n + '.', precio: 4, precioAntiguo: 10, slot: 'cartel' })),
+        { id: 'cartel_navidad', nombre: 'Cartel navideño', desc: 'El cartel de «¡Ganaste!» con el estilo navideño.', precio: 0, slot: 'cartel' }, // GRATIS
+        { id: 'titulo', nombre: 'Título personalizado', desc: 'Muestra un título debajo de tu nombre.', precio: 30, soloCuenta: true, slot: 'titulo' },
+        { id: 'sonido_moneda', nombre: 'Sonido de moneda', desc: 'Suena una moneda cada vez que ganás PichiCoins.', precio: 3, precioAntiguo: 8, slot: 'sonido' },
+        { id: 'coleccion', nombre: 'Colección completa', desc: 'Todos los ítems de la tienda en un solo paquete.', precio: 78, precioAntiguo: 170, soloCuenta: true }
     ];
 
     const SLOT_NOMBRES = {
@@ -527,7 +533,12 @@ body[class*="psc-own-tema_"] .pml-card { border-top-color: var(--gold); }
         ['cian', 'cian', '#00ffff'], ['magenta', 'magenta', '#ff00ff'], ['verde', 'verde lima', '#39ff14'],
         ['naranja', 'naranja', '#ff6a00'], ['amarillo', 'amarillo', '#ffee00'], ['rosa', 'rosa', '#ff2d95'],
         ['violeta', 'violeta', '#9d4dff'], ['rojo', 'rojo', '#ff1744'], ['azul', 'azul eléctrico', '#2979ff'],
-        ['dual', 'dual (cambia de color)', '#00ffff']
+        ['dual', 'dual (cambia de color)', '#00ffff'],
+        ['teal', 'turquesa', '#00e5ff'], ['lima', 'lima', '#a4de02'], ['coral', 'coral', '#ff6b6b'],
+        ['dorado', 'dorado', '#ffd700'], ['plateado', 'plateado', '#c0c0c0'], ['blanco', 'blanco', '#ffffff'],
+        ['fuego', 'fuego', '#ff4500'], ['hielo', 'hielo', '#87ceeb'], ['toxico', 'tóxico', '#ccff00'],
+        ['cyber', 'cyberpunk', '#f0e68c'], ['carmesi', 'carmesí', '#dc143c'], ['marino', 'azul marino', '#000080'],
+        ['fucsia', 'fucsia', '#ff00ff'], ['menta', 'menta', '#98ff98'], ['ambar', 'ámbar', '#ffbf00']
     ];
     const itemsNeon = () => NEONES.map(([k, n]) => ({ id: 'marco_neon_' + k, nombre: 'Neón ' + n, desc: 'Del Pack Neón.', slot: 'marco' }));
     const CSS4 = NEONES.filter(n => n[0] !== 'dual').map(([k, , c]) =>
@@ -548,6 +559,38 @@ body.psc-own-marco_neon_dual #cuenta .av,
 `;
     const posee = id => !id ? false : (id.startsWith('marco_neon_') ? S.bought.marco_neon !== undefined : S.bought[id] !== undefined);
     const CSS3 = `
+        .psc-item { position: relative; }
+    .psc-ribbon {
+        position: absolute; top: -10px; right: -10px;
+        background: #e74c3c; color: #fff;
+        font-family: Verdana, sans-serif; font-size: 0.6rem; font-weight: bold;
+        padding: 4px 8px; border-radius: 6px;
+        text-transform: uppercase; box-shadow: 0 4px 10px rgba(0,0,0,.5);
+        pointer-events: none; letter-spacing: 0.5px;
+        transform: rotate(3deg); z-index: 10;
+    }
+    @media (max-width: 600px) { .psc-ribbon { font-size: 0.55rem; padding: 3px 6px; top: -8px; right: -8px; } }
+    .psc-price-new { color: var(--gold2); font-weight: bold; font-size: 1.1rem; line-height: 1.2; }
+    .psc-price-old { color: #888; text-decoration: line-through; font-size: 0.8rem; }
+
+     body.psc-own-marco_neon_dual #cuenta .av,
+    body.psc-own-marco_neon_dual .psc-pv-demo-av { animation: pscNeonDual 1.6s ease-in-out infinite !important; }
+    body.psc-own-marco_neon_dual.psc-neon-dual-3 #cuenta .av,
+    body.psc-own-marco_neon_dual.psc-neon-dual-3 .psc-pv-demo-av { animation: pscNeonDual3 1.8s ease-in-out infinite !important; }
+    body.psc-own-marco_neon_dual.psc-neon-dual-4 #cuenta .av,
+    body.psc-own-marco_neon_dual.psc-neon-dual-4 .psc-pv-demo-av { animation: pscNeonDual4 2.4s ease-in-out infinite !important; }
+    
+    @keyframes pscNeonDual3 {
+        0%, 100% { box-shadow: 0 0 0 2px var(--nd1), 0 0 6px var(--nd1), 0 0 12px var(--nd1); }
+        33% { box-shadow: 0 0 0 2px var(--nd2), 0 0 14px var(--nd2), 0 0 30px var(--nd2); }
+        66% { box-shadow: 0 0 0 2px var(--nd3), 0 0 14px var(--nd3), 0 0 30px var(--nd3); }
+    }
+    @keyframes pscNeonDual4 {
+        0%, 100% { box-shadow: 0 0 0 2px var(--nd1), 0 0 6px var(--nd1), 0 0 12px var(--nd1); }
+        25% { box-shadow: 0 0 0 2px var(--nd2), 0 0 14px var(--nd2), 0 0 30px var(--nd2); }
+        50% { box-shadow: 0 0 0 2px var(--nd3), 0 0 14px var(--nd3), 0 0 30px var(--nd3); }
+        75% { box-shadow: 0 0 0 2px var(--nd4), 0 0 14px var(--nd4), 0 0 30px var(--nd4); }
+    }
     html:has(body.psc-idx){transition:background-color 1.5s ease,color 1.5s ease}
     .psc-dia-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:6px}
 .psc-dia-chip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;background:#161616;border:1px solid #2b2b2b;border-radius:10px;color:#fff;font:bold .78rem Arial,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
@@ -591,12 +634,19 @@ body:has(.pf-modal.open) #pichisoft-topbar,body:has(#pf-share-ov.open) #pichisof
 `;
     /* CSS extra: temas generados + arreglos responsive */
     const CSS2 = 'body.psc-idx{--gold-rgb:212,175,55;--dark-glow:rgba(212,175,55,.35)}\n' +
-        '.psc-t,.psc-rk,#psc-racha{--gold:#d4af37;--gold2:#f1d98a;--gold-rgb:212,175,55;--dark-glow:rgba(212,175,55,.35);--glow:rgba(241,217,138,.9)}\n' +
+        '.psc-t { --gold:#d4af37; --gold2:#f1d98a;--gold-rgb:212,175,55;--dark-glow:rgba(212,175,55,.35);--glow:rgba(241,217,138,.9)}\n' +
         THEMES.map(([k, , g, g2]) => 'body.psc-own-tema_' + k + '{' + Object.entries(varsDe(g, g2)).map(([a, b]) => a + ':' + b).join(';') + '}').join('\n') + `
 body.psc-idx.psc-own-tema_custom a,body.psc-idx.psc-own-tema_custom a:visited{color:var(--ctxt,whitesmoke)}
 body.psc-idx.psc-own-tema_custom a:hover{color:#111;background:var(--ctxt,whitesmoke)}
 @keyframes pscGlow{0%,100%{box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 26px var(--dark-glow)}50%{box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 46px var(--glow,var(--dark-glow))}}
 .psc-t{top:calc(14px + env(safe-area-inset-top,0px))}
+body[class*="psc-own-tema_"]:not([class*="psc-own-cartel_"]) .psc-rk {
+    border-color: var(--gold);
+    background: linear-gradient(160deg, color-mix(in srgb,var(--gold) 22%,#000), #050302 80%);
+    box-shadow: 0 12px 34px rgba(0,0,0,.7), 0 0 26px var(--dark-glow);
+}
+body[class*="psc-own-tema_"]:not([class*="psc-own-cartel_"]) .psc-rk1 { color: var(--gold2); }
+body[class*="psc-own-tema_"]:not([class*="psc-own-cartel_"]) .psc-fl  { background: linear-gradient(to top, var(--gold), var(--gold2)); }
 .psc-ed-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font:.85rem Arial,sans-serif;color:#ddd;border-bottom:1px solid #222}
 .psc-ed-r input[type=color]{width:46px;height:30px;padding:0;border:1px solid #555;border-radius:6px;background:none;cursor:pointer}
 .psc-ed-r input[type=text]{width:55%;box-sizing:border-box;background:#222;border:1px solid #555;color:#fff;padding:8px;border-radius:6px;font-size:16px;outline:0;user-select:text;-webkit-user-select:text}
@@ -1348,7 +1398,27 @@ body.psc-neon-global .pcm-fab:hover {
         TIENDA.forEach(it => {
             const own = S.bought[it.id] !== undefined, s = saldo();
             const c = h('div', 'psc-item' + (own ? ' own' : ''));
-            const t = h('div', 'psc-item-t'); t.append(h('span', '', it.nombre)); const pr = h('span'); pr.append(numEl(it.precio)); t.append(pr);
+
+            // Cinta de descuento
+            if (it.precioAntiguo && it.precioAntiguo > it.precio) {
+                c.append(h('div', 'psc-ribbon', '¡Descuento navideño!'));
+            }
+
+            const t = h('div', 'psc-item-t');
+            const nameSpan = h('span', '', it.nombre);
+            const priceDiv = h('div');
+            priceDiv.style.cssText = 'display:flex; flex-direction:column; align-items:flex-end; gap:2px;';
+
+            if (it.precio === 0) {
+                priceDiv.append(h('span', 'psc-price-new', '¡Gratis!'));
+            } else if (it.precioAntiguo && it.precioAntiguo > it.precio) {
+                priceDiv.append(h('span', 'psc-price-new', fmt(it.precio)));
+                priceDiv.append(h('span', 'psc-price-old', fmt(it.precioAntiguo)));
+            } else {
+                priceDiv.append(h('span', 'psc-price-new', fmt(it.precio)));
+            }
+            t.append(nameSpan, priceDiv);
+
             const b = h('button', 'psc-buy'); b.type = 'button';
             if (own) { b.textContent = 'Comprado'; b.disabled = true; }
             else if (it.soloCuenta && modo !== 'cuenta') { b.textContent = 'Solo con cuenta'; b.disabled = true; }
@@ -1464,7 +1534,7 @@ body.psc-neon-global .pcm-fab:hover {
             const rowDual = createNeonRow('neon_dual', 'Neón Dual (Personalizado)', 'Combina dos colores de neón a tu elección para toda la app.');
             w.append(rowDual);
 
-            if (S.equipped.interfaz === 'neon_dual') {
+            if (S.equipped.interfaz === 'neon_dual' || S.equipped.marco === 'marco_neon_dual') {
                 const dualDiv = h('div', 'psc-eq-item');
                 const dualInfo = h('div', 'psc-eq-info');
                 dualInfo.append(h('div', 'psc-eq-name', 'Configurar colores duales'), h('div', 'psc-eq-desc', 'Elegí los dos colores que se alternan en el modo dual.'));
@@ -1655,10 +1725,12 @@ body.psc-neon-global .pcm-fab:hover {
             let currentTemaData = { g: '#e74c3c', g2: '#f5a8a0' };
             let currentDual1 = S.equipped.dual1 || '#00ffff';
             let currentDual2 = S.equipped.dual2 || '#ff00ff';
+            let currentDual3 = S.equipped.dual3 || '';
+            let currentDual4 = S.equipped.dual4 || '';
 
             const updatePreview = () => {
-                document.body.classList.remove('psc-neon-global', 'psc-neon-dual');
-                ['--gold', '--gold2', '--line', '--line-s', '--glow', '--dark-glow', '--nd1', '--nd2'].forEach(k => document.body.style.removeProperty(k));
+                document.body.classList.remove('psc-neon-global', 'psc-neon-dual', 'psc-neon-dual-3', 'psc-neon-dual-4');
+                ['--gold', '--gold2', '--line', '--line-s', '--glow', '--dark-glow', '--nd1', '--nd2', '--nd3', '--nd4'].forEach(k => document.body.style.removeProperty(k));
                 [...document.body.classList].filter(c => c.startsWith('psc-own-tema_') || c.startsWith('psc-own-marco_neon_')).forEach(c => document.body.classList.remove(c));
 
                 document.body.classList.add('psc-own-' + currentMarcoId);
@@ -1666,21 +1738,32 @@ body.psc-neon-global .pcm-fab:hover {
                 if (currentMarcoId === 'marco_neon_dual') {
                     document.body.style.setProperty('--nd1', currentDual1);
                     document.body.style.setProperty('--nd2', currentDual2);
+                    if (currentDual3) document.body.style.setProperty('--nd3', currentDual3);
+                    if (currentDual4) document.body.style.setProperty('--nd4', currentDual4);
+                    if (currentDual4) document.body.classList.add('psc-neon-dual-4');
+                    else if (currentDual3) document.body.classList.add('psc-neon-dual-3');
                 }
 
-                if (currentMode === 'marco') {
-                    if (currentMarcoId === 'marco_neon_dual') {
-                        const v1 = varsDe(currentDual1, currentDual1); for (const k in v1) document.body.style.setProperty(k, v1[k]);
-                        document.body.classList.add('psc-neon-dual');
-                    } else {
-                        const v = varsDe(currentMarcoColor, currentMarcoColor);
+                const esGlobal = (currentMode !== 'none');
+
+                if (esGlobal) {
+                    if (currentMode === 'marco') {
+                        if (currentMarcoId === 'marco_neon_dual') {
+                            const v1 = varsDe(currentDual1, currentDual1);
+                            for (const k in v1) document.body.style.setProperty(k, v1[k]);
+                            document.body.classList.add('psc-neon-dual');
+                            if (currentDual4) document.body.classList.add('psc-neon-dual-4');
+                            else if (currentDual3) document.body.classList.add('psc-neon-dual-3');
+                        } else {
+                            const v = varsDe(currentMarcoColor, currentMarcoColor);
+                            for (const k in v) document.body.style.setProperty(k, v[k]);
+                        }
+                        document.body.classList.add('psc-neon-global');
+                    } else if (currentMode === 'tema') {
+                        const v = varsDe(currentTemaData.g, currentTemaData.g2);
                         for (const k in v) document.body.style.setProperty(k, v[k]);
+                        document.body.classList.add('psc-neon-global');
                     }
-                    document.body.classList.add('psc-neon-global');
-                } else if (currentMode === 'tema') {
-                    const v = varsDe(currentTemaData.g, currentTemaData.g2);
-                    for (const k in v) document.body.style.setProperty(k, v[k]);
-                    document.body.classList.add('psc-neon-global');
                 }
             };
 
@@ -1691,25 +1774,21 @@ body.psc-neon-global .pcm-fab:hover {
 
             btnNone.onclick = () => {
                 currentMode = 'none';
-                marcoWrap.style.display = 'grid';
-                temaWrap.style.display = 'none';
+                marcoWrap.style.display = 'grid'; temaWrap.style.display = 'none';
                 dualWrap.style.display = (currentMarcoId === 'marco_neon_dual') ? 'grid' : 'none';
                 setActive(btnNone, true); setActive(btnMarco, false); setActive(btnTema, false);
                 updatePreview();
             };
             btnMarco.onclick = () => {
                 currentMode = 'marco';
-                marcoWrap.style.display = 'grid';
-                temaWrap.style.display = 'none';
+                marcoWrap.style.display = 'grid'; temaWrap.style.display = 'none';
                 dualWrap.style.display = (currentMarcoId === 'marco_neon_dual') ? 'grid' : 'none';
                 setActive(btnNone, false); setActive(btnMarco, true); setActive(btnTema, false);
                 updatePreview();
             };
             btnTema.onclick = () => {
                 currentMode = 'tema';
-                marcoWrap.style.display = 'none';
-                temaWrap.style.display = 'grid';
-                dualWrap.style.display = 'none';
+                marcoWrap.style.display = 'none'; temaWrap.style.display = 'grid'; dualWrap.style.display = 'none';
                 setActive(btnNone, false); setActive(btnMarco, false); setActive(btnTema, true);
                 updatePreview();
             };
@@ -1717,68 +1796,71 @@ body.psc-neon-global .pcm-fab:hover {
             globalWrap.append(btnNone, btnMarco, btnTema);
 
             NEONES.forEach((n) => {
-                const k = n[0];
-                const col = n[2];
+                const k = n[0], col = n[2];
                 const label = k === 'dual' ? 'Dual' : k.charAt(0).toUpperCase() + k.slice(1);
                 const chip = h('button', 'psc-prev-extra', label);
                 chip.style.borderColor = col;
                 if (k === 'cian' && currentMarcoId === 'marco_neon_cian') setActive(chip, true);
                 if (k === 'dual' && currentMarcoId === 'marco_neon_dual') setActive(chip, true);
-
                 chip.onclick = () => {
                     marcoWrap.querySelectorAll('button').forEach(b => setActive(b, false));
                     setActive(chip, true);
-                    if (k === 'dual') {
-                        currentMarcoId = 'marco_neon_dual';
-                        dualWrap.style.display = 'grid';
-                    } else {
-                        currentMarcoId = 'marco_neon_' + k;
-                        currentMarcoColor = col;
-                        dualWrap.style.display = 'none';
-                    }
+                    if (k === 'dual') { currentMarcoId = 'marco_neon_dual'; dualWrap.style.display = 'grid'; }
+                    else { currentMarcoId = 'marco_neon_' + k; currentMarcoColor = col; dualWrap.style.display = 'none'; }
                     updatePreview();
                 };
                 marcoWrap.append(chip);
             });
 
-            ['coral', 'esmeralda', 'hacker'].forEach((k, i) => {
+            // Detección del tema equipado + los 3 de ejemplo
+            let temasA_Mostrar = ['coral', 'esmeralda', 'hacker'];
+            let tEq = S.equipped.tema;
+            if (tEq && tEq.startsWith('tema_') && tEq !== 'tema_dia' && tEq !== 'tema_navidad') {
+                let key = tEq.replace('tema_', '');
+                if (!temasA_Mostrar.includes(key)) temasA_Mostrar.push(key);
+            }
+
+            temasA_Mostrar.forEach((k, i) => {
                 const t = THEMES.find(x => x[0] === k);
+                if (!t) return;
                 const chip = h('button', 'psc-prev-extra', t[1]);
                 chip.style.borderColor = t[2];
                 if (i === 0) setActive(chip, true);
                 chip.onclick = () => {
                     temaWrap.querySelectorAll('button').forEach(b => setActive(b, false));
                     setActive(chip, true);
-                    currentTemaData = { g: t[2], g2: t[3] };
+                    currentTemaData = { id: 'tema_' + t[0], g: t[2], g2: t[3] };
                     updatePreview();
                 };
                 temaWrap.append(chip);
             });
 
-            const dualTitle = h('div', '', 'Combinación Dual:');
+            const dualTitle = h('div', '', 'Combinación Dual (hasta 4 colores):');
             dualTitle.style.cssText = 'font-size:.75rem;color:#bbb;margin-top:4px;';
-            const dualRow1 = h('div', 'psc-prev-chips'); dualRow1.style.gridTemplateColumns = 'repeat(5, 1fr)';
-            const dualRow2 = h('div', 'psc-prev-chips'); dualRow2.style.gridTemplateColumns = 'repeat(5, 1fr)';
 
-            const createColorChip = (c, isRow1) => {
+            const createRow = () => { const d = h('div', 'psc-prev-chips'); d.style.gridTemplateColumns = 'repeat(5, 1fr)'; return d; };
+            const dualRow1 = createRow(), dualRow2 = createRow(), dualRow3 = createRow(), dualRow4 = createRow();
+
+            const createColorChip = (c, rowIdx) => {
                 const chip = h('button', 'psc-prev-extra', ' ');
-                chip.style.borderColor = c[2]; chip.style.background = c[2];
-                chip.style.width = '22px'; chip.style.height = '22px'; chip.style.padding = '0'; chip.style.borderRadius = '50%';
-                chip.style.margin = '0 auto';
+                chip.style.cssText = `border-color:${c[2]}; background:${c[2]}; width:22px; height:22px; padding:0; border-radius:50%; margin:0 auto;`;
                 chip.onclick = () => {
-                    if (isRow1) currentDual1 = c[2]; else currentDual2 = c[2];
-                    S.equipped.dual1 = currentDual1;
-                    S.equipped.dual2 = currentDual2;
+                    if (rowIdx === 1) S.equipped.dual1 = currentDual1 = c[2];
+                    else if (rowIdx === 2) S.equipped.dual2 = currentDual2 = c[2];
+                    else if (rowIdx === 3) S.equipped.dual3 = currentDual3 = c[2];
+                    else if (rowIdx === 4) S.equipped.dual4 = currentDual4 = c[2];
                     guardar();
                     updatePreview();
                 };
                 return chip;
             };
             NEONES.filter(n => n[0] !== 'dual').forEach(n => {
-                dualRow1.append(createColorChip(n, true));
-                dualRow2.append(createColorChip(n, false));
+                dualRow1.append(createColorChip(n, 1));
+                dualRow2.append(createColorChip(n, 2));
+                dualRow3.append(createColorChip(n, 3));
+                dualRow4.append(createColorChip(n, 4));
             });
-            dualWrap.append(dualTitle, h('div', '', 'Color 1:'), dualRow1, h('div', '', 'Color 2:'), dualRow2);
+            dualWrap.append(dualTitle, h('div', '', 'Color 1:'), dualRow1, h('div', '', 'Color 2:'), dualRow2, h('div', '', 'Color 3 (Opcional):'), dualRow3, h('div', '', 'Color 4 (Opcional):'), dualRow4);
 
             bar.append(globalWrap, marcoWrap, temaWrap, dualWrap);
 
@@ -1815,6 +1897,28 @@ body.psc-neon-global .pcm-fab:hover {
         const ex = h('button'); ex.id = 'psc-preview-exit'; ex.type = 'button';
         ex.setAttribute('translate', 'no');
         ex.textContent = '✕ Salir de vista previa';
+        if (it.id === 'marco_neon' && posee('marco_neon')) {
+            const eqBtn = h('button', 'psc-prev-extra', 'Equipar');
+            eqBtn.style.cssText = 'background: linear-gradient(135deg, #22e07a, #16a34a); color: #fff; font-weight: bold; margin-top: 8px; padding: 10px 14px; height: auto; min-height: 36px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;';
+            eqBtn.onclick = () => {
+                let nuevoModo = '';
+                if (currentMode === 'marco') nuevoModo = (currentMarcoId === 'marco_neon_dual') ? 'neon_dual' : 'neon_marco';
+                else if (currentMode === 'tema') nuevoModo = 'neon_tema';
+
+                S.equipped.interfaz = nuevoModo;
+                S.equipped.marco = currentMarcoId;
+                if (currentDual1) S.equipped.dual1 = currentDual1;
+                if (currentDual2) S.equipped.dual2 = currentDual2;
+                if (currentDual3) S.equipped.dual3 = currentDual3; else delete S.equipped.dual3;
+                if (currentDual4) S.equipped.dual4 = currentDual4; else delete S.equipped.dual4;
+                if (currentMode === 'tema') S.equipped.neon_tema_id = currentTemaData.id || '';
+
+                guardar(); flush(); cambio();
+                cartel({ titulo: '¡Neón equipado!', texto: 'Tu configuración se ha guardado.' });
+                salirPreview();
+            };
+            bar.append(eqBtn);
+        }
         ex.onclick = salirPreview;
         bar.append(ex);
         document.body.append(bar);
@@ -2005,10 +2109,19 @@ body.psc-neon-global .pcm-fab:hover {
         if (!esIndex) return;
         const b = document.body, eq = Object.assign({}, S.equipped || {});
         if (over) eq[over.slot] = over.id;
-        [...b.classList].filter(c => c.startsWith('psc-own-') || c === 'psc-neon-global' || c === 'psc-neon-dual').forEach(c => b.classList.remove(c));
-        b.style.removeProperty('--nd1');
-        b.style.removeProperty('--nd2');
+        [...b.classList].filter(c => c.startsWith('psc-own-') || c === 'psc-neon-global' || c === 'psc-neon-dual' || c === 'psc-neon-dual-3' || c === 'psc-neon-dual-4').forEach(c => b.classList.remove(c));
+        b.style.removeProperty('--nd1'); b.style.removeProperty('--nd2'); b.style.removeProperty('--nd3'); b.style.removeProperty('--nd4');
         let cus = null;
+
+        const marcoActivo = eq.marco || (over && over.slot === 'marco' ? over.id : '');
+        if (marcoActivo === 'marco_neon_dual') {
+            b.style.setProperty('--nd1', eq.dual1 || '#00ffff');
+            b.style.setProperty('--nd2', eq.dual2 || '#ff00ff');
+            if (eq.dual3) b.style.setProperty('--nd3', eq.dual3);
+            if (eq.dual4) b.style.setProperty('--nd4', eq.dual4);
+            if (eq.dual4) b.classList.add('psc-neon-dual-4');
+            else if (eq.dual3) b.classList.add('psc-neon-dual-3');
+        }
 
         let globalNeonApplied = false;
         if (eq.interfaz === 'neon_marco' || eq.interfaz === 'neon_tema' || eq.interfaz === 'neon_dual') {
@@ -2039,7 +2152,14 @@ body.psc-neon-global .pcm-fab:hover {
             if (isDual) {
                 b.style.setProperty('--nd1', hex);
                 b.style.setProperty('--nd2', hex2);
+                if (eq.dual3) b.style.setProperty('--nd3', eq.dual3);
+                if (eq.dual4) b.style.setProperty('--nd4', eq.dual4);
                 b.classList.add('psc-neon-dual');
+                if (eq.dual4) b.classList.add('psc-neon-dual-4');
+                else if (eq.dual3) b.classList.add('psc-neon-dual-3');
+
+                b.classList.add('psc-own-marco_neon_dual'); // <--- NUEVO
+
                 const v1 = varsDe(hex, hex); for (const k in v1) b.style.setProperty(k, v1[k]);
             } else {
                 const v = varsDe(hex, hex2); for (const k in v) b.style.setProperty(k, v[k]);
