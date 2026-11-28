@@ -2,9 +2,8 @@
    PICHISOFT AI · La rAI. (chatbot limitado, 100% local, sin servidor)
    <script src="pichisoft-ai.js"></script> al final del <body>
 
-   Solo se editan las 3 cajas de texto de abajo (ACCIONES_RAPIDAS, REGLAS y
-   NO_ENTENDIDO). Se escriben como bloques, copiando y pegando uno debajo del otro.
-   No hay IDs, ni comas, ni comillas. Todo lo demás (el motor) no se toca.
+   Se editan solo las cajas de texto: APPS, ACCIONES_RAPIDAS, REGLAS, NO_ENTENDIDO y FORMULARIO.
+   No hay IDs numéricos, ni comas, ni comillas. Todo lo demás (el motor) no se toca.
 
    ─────────────────────────  GUÍA RÁPIDA  ─────────────────────────
 
@@ -16,24 +15,37 @@
    2) REGLAS  → lo que el usuario puede escribir en el input
         dice: hola | holi | buenas | buen dia
         responde: Hola, ¿todo bien?
-      (separás las variantes con |. No importan mayúsculas, tildes ni signos ¿?¡!)
-      (si el mensaje CONTIENE una de las frases, responde ese bloque; gana la frase más larga)
+      Separás las variantes con |. No importan mayúsculas, tildes ni signos.
+      ENTIENDE ERRORES DE TIPEO ("pichonsnak" = "PichonSnake") y frases parecidas:
+      puntúa cada regla según cuántas palabras importantes coinciden. Las palabras
+      raras (que están en pocas reglas) pesan más que las comunes. Gana la mejor puntuación.
+      IMPORTANTE: "dice:" siempre va PRIMERO en una regla; las demás claves van después.
 
-   3) NO_ENTENDIDO  → lo que responde si no entiende el mensaje
-        responde: No entendí eso.
+   3) NO_ENTENDIDO  → lo que responde si no entiende (además sugiere la regla más parecida)
+
+   CLAVES EXTRA (van después de "dice:")
+        id: nombre          → le pone nombre a un bloque o atajo para reutilizarlo
+        ir: nombre          → "responde lo mismo que el bloque con ese id" (evita copiar y pegar)
+        tras: nombre | otro → la regla SOLO funciona si la última respuesta de la IA tuvo ese id
+                              (sirve para "sí" / "no" que dependen de la pregunta anterior)
+        peso: 0.5           → qué tan fuerte es la regla (saludos y gracias usan 0.5 para no ganarle a otras)
+        otra: texto         → respuesta alternativa; la IA elige una al azar entre responde: y las otra:
+        accion: repetir     → repite la última respuesta  (accion: borrar → limpia el chat)
+
+   PLANTILLA DE APPS
+      Si "dice:" contiene {app}, el bloque se copia automáticamente para cada app de la lista APPS,
+      reemplazando {app} también en responde: y paso:. Agregás una app en APPS y listo.
 
    ATAJOS (botones dentro de una respuesta)
       En la respuesta escribís [texto del atajo] y justo debajo agregás:
         atajo: texto del atajo
         dice: lo que "dice" el usuario al apretarlo (si lo omitís, dice el texto del atajo)
-        responde: lo que responde la IA
-      Un atajo puede tener sus propios atajos: se escriben con MÁS sangría (más espacios).
-      "dice:" siempre va ANTES de "responde:". La respuesta puede ocupar varias líneas.
+        responde: lo que responde la IA      (o  ir: id  para reutilizar otra respuesta)
+      Un atajo puede tener sus propios atajos: se escriben con MÁS sangría.
 
    PENSANDO (opcional, en cualquier bloque o atajo)
-        pensando: 6                         → segundos que "piensa" (por defecto CFG.pensandoMs)
-        paso: Buscando información...       → un "paso" por línea. Si hay pasos, "Pensando..."
-        paso: Formulando respuesta...         es un botón que al apretarlo muestra esas líneas
+        pensando: 6                         → segundos que "piensa"
+        paso: Buscando información...       → un "paso" por línea (botón desplegable)
 
    FORMATO DENTRO DE "responde:"
         # Título          ## Subtítulo        - item de lista
@@ -42,8 +54,11 @@
         {panel:faq}                botón que abre un panel (texto automático)
         {panel:faq|Texto propio}   botón de panel con texto propio
         {copiar:texto}             monoespaciado con botón "Copiar"
+        {apps}                     botones con todas las apps (al tocar uno, pregunta por esa app)
         | A | B |                  tabla (1ª fila = encabezado; la fila |---|---| es opcional)
-                                   (en tablas no uses {panel:..|texto}, por el "|")
+      Datos dinámicos (se reemplazan al responder):
+        {usuario} nombre del usuario   {nombre} igual, pero con un aviso si no hay nombre
+        {hora}  {fecha}  {listaapps}
       Paneles: config, traducir, mensajeria, compartir, coins, sobre, faq, info,
                reglas, privacidad, cookies, ayuda, consola
 
@@ -66,49 +81,59 @@
         descripcion: '¿Necesitas ayuda con algo que tenga que ver con Pichisoft? Habla con la rAI.',
         tooltip: 'Chat con la RAI',
         placeholder: 'Escribe tu mensaje…',
-        pensandoMs: 4000,            // tiempo de "Pensando..." si el bloque no define "pensando:"
+        bienvenida: [
+            '¡Hola, {usuario}! Soy la **rAI**, la IA limitada de Pichisoft.',
+            'Toca un botón de abajo o escríbeme tu consulta. Si no sabes por dónde empezar, escribe "ayuda".'
+        ],
+        pensandoMs: 3000,            // tiempo de "Pensando..." si el bloque no define "pensando:"
         caracteresPorSegundo: 140,   // velocidad de escritura de la IA
         email: 'contacto@pichisoft.cc'
     };
 
+    /* Apps de PichonApps (se usan en la plantilla {app}, en {apps} y en {listaapps}) */
+    const APPS = [
+        'PichonAlarm', 'PichonBirthday', 'PichonCalc', 'PichonCalendar', 'PichonChess', 'PichonCode',
+        'PichonDestiny', 'PichonDocs', 'PichonFood', 'PichonList', 'PichMan', 'PichonMorse',
+        'PichonOpinion', 'PichonPaint', 'PichonPass', 'PichonPush', 'PichonRandom', 'PichonSnake',
+        'PichonTraffic', 'PichonWatch', 'PichonWeather'
+    ];
+
     /* =====================================================================
        2) ACCIONES RÁPIDAS · botones arriba del input
-          Cada bloque:  boton: / dice: / responde:   (+ atajos y pensando si querés)
+          Cada bloque:  boton: / id: / dice: / responde:   (+ atajos y pensando si querés)
        ===================================================================== */
     const ACCIONES_RAPIDAS = `
 
 boton: Sobre la rAI
+id: rai
 dice: Quiero saber acerca de la rAI.
-pensando: 14
+pensando: 5
 paso: Buscando información sobre la rAI
 paso: Formulando respuesta...
 responde: ¡Hola! Por supuesto, aquí tienes información sobre la rAI.
 ---
-# La rAI 
+# La rAI
 ---
-La rAI es nuestra IA limitada. Puedes decirme los posibles textos que contienen los botones de arriba del formato. 
+La rAI es la IA limitada de Pichisoft: entiende mensajes sobre Pichisoft, sus apps y cómo contactar al equipo, y tolera errores de tipeo. Si no entiende algo, te lo dirá y te sugerirá opciones. Si quieres ver todo lo que puedo hacer, escribe "ayuda".
 ¿Quieres [saber acerca de Pichisoft]?
 
 atajo: saber acerca de Pichisoft
 dice: Quiero saber acerca de Pichisoft.
-pensando: 12
-paso: Buscando información sobre Pichisoft
-paso: Formulando respuesta...
-responde: # Pichisoft
-Pichisoft es nuestra página independiente de *PichonApps*, si quieres, puedes ver toda nuestra información en el panel {panel:sobre|Sobre nosotros}.
+ir: pichisoft
 
 
 boton: Trabaja con nosotros
+id: postular
 dice: Quiero trabajar con Pichisoft.
-pensando: 9
+pensando: 5
 paso: El usuario quiere postularse en el equipo Pichisoft, tendría que prepararme para hacerle un formulario.
 paso: Formulando respuesta...
-responde: ¡Hola! Perfecto. 
+responde: ¡Hola! Perfecto.
 Dime si quieres que te [cree un formulario] para que te postules al Equipo Pichisoft.
 
 atajo: cree un formulario
 dice: Haceme un formulario por favor.
-pensando: 42
+pensando: 12
 paso: Permitir acceso a ser Admin
 paso: Interpretando nombre de usuario
 paso: Interpretando UID
@@ -116,21 +141,29 @@ paso: Preparando preguntas
 paso: Creando un formulario
 paso: Compartiendo formulario...
 formulario: iniciar
-responde: Perfecto. Te haré unas preguntas para sumarte al Equipo Pichisoft. 
+responde: Perfecto. Te haré unas preguntas para sumarte al Equipo Pichisoft.
+
 
 boton: Comunícate con nosotros
+id: contacto
 dice: Quiero comunicarme con el Equipo Pichisoft.
-pensando: 7
+pensando: 5
 paso: El usuario quiere comunicarse con nosotros. Necesito averiguar el email de Pichisoft.
 paso: Compartiendo email
 paso: Formulando respuesta...
 responde: ¡Hola! Por supuesto, comunícate aquí: **[contacto@pichisoft.cc](gmail)**.
-¿Quieres que te ayude a redactar el mensaje? (Escribe "sí" para continuar).
+¿Quieres que te ayude a redactar el mensaje? Escribe "sí" o toca [Sí, ayúdame].
+
+atajo: Sí, ayúdame
+dice: Sí, quiero que me ayudes a redactar el mensaje.
+ir: menu-mail
+
 
 boton: Sobre Pichisoft
+id: pichisoft
 dice: Quiero saber acerca de Pichisoft.
-pensando: 14
-paso: El usuario quiere saber más acerca de Pichisoft. Debería ofrecerme para más ayuda, quizás ofreciendole que lea nuestros paneles aquí mismo.
+pensando: 6
+paso: El usuario quiere saber más acerca de Pichisoft. Debería ofrecerme para más ayuda, quizás ofreciéndole que lea nuestros paneles aquí mismo.
 paso: Buscando información sobre Pichisoft
 paso: Formulando respuesta...
 responde: ¡Por supuesto! Aquí tienes información sobre Pichisoft:
@@ -141,8 +174,9 @@ Pichisoft es la página independiente que administra **todo** PichonApps y sus a
 ¿Quieres que [te pase los links a sus paneles]?
 
 atajo: te pase los links a sus paneles
+id: paneles
 dice: Sí, por favor. Quiero que me pases los links para ver sus paneles.
-pensando: 16
+pensando: 6
 paso: Recopilando información sobre cada panel
 paso: Creando links para los paneles
 paso: Formulando respuesta...
@@ -174,438 +208,257 @@ responde: ¡Por supuesto! Aquí tienes los links a los paneles de Pichisoft.
 
 **Compartir:** {panel:compartir}
 
-
 `;
 
     /* =====================================================================
        3) REGLAS · lo que el usuario puede escribir  →  lo que responde la IA
-          Cada bloque:  dice: frase1 | frase2   /   responde: ...
+          Cada bloque:  dice: frase1 | frase2   /   responde: ...   (dice va SIEMPRE primero)
        ===================================================================== */
     const REGLAS = `
 
-dice: Hola | hola | Hola. | hola. | HOLA
-pensando: 4
+// ---------- Conversación básica ----------
+dice: hola | holaa | holi | ola | hey | buenas | buen dia | buenos dias | buenas tardes | buenas noches
+peso: 0.5
+pensando: 2
 paso: Respondiendo...
-responde: ¡Hola! 
+responde: ¡Hola, {usuario}! ¿En qué puedo ayudarte?
+otra: ¡Hola! ¿Todo bien? Dime en qué te ayudo.
+otra: ¡Buenas! Estoy lista para ayudarte con lo que necesites de Pichisoft.
 
-dice: Quiero saber acerca de la rAI.
-pensando: 14
-paso: Buscando información sobre la rAI
+dice: como estas | que tal | como andas | como te va | todo bien
+pensando: 2
+paso: Respondiendo...
+responde: ¡Muy bien, gracias por preguntar! ¿En qué puedo ayudarte?
+otra: ¡Todo en orden por acá! ¿Qué necesitas?
+
+dice: Gracias | muchas gracias | mil gracias | te agradezco | genial gracias | gracias!
+peso: 0.5
+pensando: 2
 paso: Formulando respuesta...
-responde: ¡Hola! Por supuesto, aquí tienes información sobre la rAI.
----
-# La rAI 
----
-La rAI es nuestra IA limitada. Puedes decirme los posibles textos que contienen los botones de arriba del formato. 
-¿Quieres [saber acerca de Pichisoft]?
+responde: ¡No hay de qué! ¡No dudes en consultarme ante cualquier cosa!
+otra: ¡Un placer ayudarte!
+otra: ¡De nada! Aquí estaré para lo que necesites.
 
-atajo: saber acerca de Pichisoft
-dice: Quiero saber acerca de Pichisoft.
-pensando: 5
+dice: chau | adios | hasta luego | nos vemos | hasta pronto
+peso: 0.5
+pensando: 2
+paso: Formulando respuesta...
+responde: ¡Hasta luego, {usuario}! Cuando me necesites, aquí estaré.
+
+dice: repetilo | repite | repetir | otra vez | de nuevo | no entendi | no entiendo
+accion: repetir
+
+dice: borrar chat | limpiar chat | empezar de nuevo | reiniciar chat | reiniciar
+accion: borrar
+
+// ---------- Información ----------
+dice: Quiero saber acerca de la rAI. | que es la rai | quien eres | que eres | quien sos | sobre la rai | rai
+ir: rai
+
+dice: Quiero saber acerca de Pichisoft. | que es pichisoft | sobre pichisoft | info de pichisoft | informacion de pichisoft | pichisoft | quienes son | quienes son ustedes
+ir: pichisoft
+
+dice: paneles | ver paneles | links | links de los paneles | quiero ver los paneles | donde estan los paneles
+ir: paneles
+
+dice: cuando se creo pichisoft | cuando fue creada | fecha de creacion | cuando nacio pichisoft | cuando empezo pichisoft
+pensando: 3
 paso: Buscando información sobre Pichisoft
 paso: Formulando respuesta...
-responde: # Pichisoft
-Pichisoft es nuestra página independiente de *PichonApps*, si quieres, puedes ver toda nuestra información en el {panel:sobre|Sobre nosotros}. 
+responde: Pichisoft fue creada el **10 de mayo de 2026**.
 
-dice: Quiero saber acerca de Pichisoft.
-pensando: 12
-paso: Buscando información sobre Pichisoft
+dice: que apps tienen | lista de apps | cuales son las apps | apps | aplicaciones | juegos | pichonapps
+pensando: 3
+paso: Recopilando las apps de PichonApps
 paso: Formulando respuesta...
-responde: # Pichisoft
-Pichisoft es nuestra página independiente de *PichonApps*, si quieres, puedes ver toda nuestra información en el {panel:sobre|Sobre nosotros}.
+responde: PichonApps tiene estas apps: {listaapps}.
+Si tienes una duda sobre alguna, dime su nombre y te armo el email para el equipo.
 
+dice: ayuda | menu | opciones | que puedes hacer | que sabes hacer | para que sirves | comandos | no se que preguntar
+id: menu
+pensando: 3
+paso: Recopilando mis funciones
+paso: Formulando respuesta...
+responde: Esto es lo que puedo hacer por ti:
+- [Información de Pichisoft]
+- [Contactar al equipo]
+- [Postularme al equipo]
+- [Ver los paneles]
+- [Sobre la rAI]
+También entiendo cosas simples como "¿qué hora es?" o "sobre PichonSnake", y no pasa nada si te equivocas al escribir.
+
+atajo: Información de Pichisoft
+dice: Quiero saber acerca de Pichisoft.
+ir: pichisoft
+atajo: Contactar al equipo
 dice: Quiero comunicarme con el Equipo Pichisoft.
-pensando: 7
-paso: El usuario quiere comunicarse con nosotros. Necesito averiguar el email de Pichisoft.
-paso: Compartiendo email
+ir: contacto
+atajo: Postularme al equipo
+dice: Quiero trabajar con Pichisoft.
+ir: postular
+atajo: Ver los paneles
+dice: Quiero ver los paneles.
+ir: paneles
+atajo: Sobre la rAI
+dice: Quiero saber acerca de la rAI.
+ir: rai
+
+// ---------- Datos dinámicos ----------
+dice: que hora es | decime la hora | dime la hora | hora
+pensando: 2
+paso: Consultando el reloj
+responde: Son las **{hora}**.
+
+dice: que dia es hoy | que fecha es hoy | fecha | dia de hoy | en que fecha estamos
+pensando: 2
+paso: Consultando el calendario
+responde: Hoy es **{fecha}**.
+
+dice: como me llamo | cual es mi nombre | mi nombre | quien soy
+pensando: 2
+paso: Interpretando nombre de usuario
+responde: Tu nombre de usuario es **{usuario}**.
+
+// ---------- Contacto y emails (los "sí" y "no" dependen de la pregunta anterior) ----------
+dice: Si | Sí, por favor | Dale | Ok | Okey | Claro | Por favor | Bueno | Ayudame | Sí, ayúdame
+tras: contacto
+ir: menu-mail
+
+dice: No | No gracias | Ahora no | Nada | Nop
+tras: contacto
+pensando: 2
 paso: Formulando respuesta...
-responde: ¡Hola! Por supuesto, comunícate aquí: **[contacto@pichisoft.cc](gmail)**.
-¿Quieres que te ayude a redactar el mensaje? (Escribe "sí" para continuar).
-dice: Quiero que me ayudes a redactar el mensaje. | Sí. | Si | Sí | Si
+responde: ¡Sin problema! Si más adelante necesitas algo, aquí estaré.
+
+dice: Quiero que me ayudes a redactar el mensaje. | redactar | redactar mail | redactar email | redactame el mail | ayudame a escribir el mensaje | escribir mensaje
+id: menu-mail
 pensando: 4
 paso: Espera, todavía no sé qué tipo de mensaje quiere darle al Equipo Pichisoft.
 paso: Formulando respuesta...
-responde: ¡Entendido! Dime de qué trataría el mensaje:
--Una duda sobre una app (para eso, escribe: "Es sobre una duda de una app", y luego aclara de qué app: "Sobre PichonSnake", "Sobre PichonOpinion", "Sobre PichMan", etc).
--Una duda general (para eso, escribe: "Tengo una duda general.").
--Quieres sugerir una app (para eso, escribe: "Quiero sugerir una app.").
--Quieres postularte para trabajar en Pichisoft (para eso, escribe: "Quiero postularme para trabajar en Pichisoft.").
--Ayuda sobre mi cuenta (para eso, escribe: "Necesito ayuda sobre mi cuenta.").
+responde: ¡Entendido! Dime de qué trataría el mensaje (puedes escribirlo o tocar una opción):
+- [Duda sobre una app]
+- [Duda general]
+- [Sugerir una app]
+- [Postularme al equipo]
+- [Ayuda con mi cuenta]
+
+atajo: Duda sobre una app
 dice: Es sobre una duda de una app.
+ir: duda-app
+atajo: Duda general
+dice: Tengo una duda general.
+ir: duda-general
+atajo: Sugerir una app
+dice: Quiero sugerir una app.
+ir: sugerir-app
+atajo: Postularme al equipo
+dice: Quiero postularme para trabajar en Pichisoft.
+ir: postular
+atajo: Ayuda con mi cuenta
+dice: Necesito ayuda sobre mi cuenta.
+ir: ayuda-cuenta
+
+dice: Es sobre una duda de una app. | tengo una duda de una app | duda sobre una app | problema con una app | una app no funciona
+id: duda-app
 pensando: 3
 paso: Necesito saber qué app específica.
 paso: Formulando respuesta...
-responde: ¡Entendido! ¿Sobre qué app tienes una duda?.
+responde: ¡Entendido! ¿Sobre qué app tienes una duda? Toca una o escribe su nombre (por ejemplo: "Sobre PichonSnake").
+{apps}
 
-dice: Sobre PichonAlarm.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonAlarm
+// Plantilla: se copia sola para cada app de la lista APPS
+dice: {app} | sobre {app} | duda sobre {app} | tengo una duda de {app} | problema con {app} | ayuda con {app}
+pensando: 5
+paso: El usuario tiene una duda sobre {app}
 paso: Preparando email
 paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonAlarm tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
+responde: ¡Perfecto! Aquí tienes tu email ya preparado. Solo tienes que completar lo que está entre paréntesis.
 ---
 # Email para Pichisoft
 Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonAlarm: (TU DUDA).
+Quiero comunicarles que tengo una duda sobre {app}: (TU DUDA).
 Este email fue redactado por la rAI.
 Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonBirthday.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonBirthday
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonBirthday tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
+{nombre}.
 ---
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonBirthday: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
+Cuando lo tengas listo, [envíalo aquí](gmail).
 
-dice: Sobre PichonCalc.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonCalc
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonCalc tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonCalc: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonCalendar.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonCalendar
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonCalendar tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonCalendar: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonChess.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonChess
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonChess tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonChess: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonCode.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonCode
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonCode tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonCode: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonDestiny.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonDestiny
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonDestiny tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonDestiny: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonDocs.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonDocs
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonDocs tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonDocs: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonFood.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonFood
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonFood tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonFood: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonList.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonList
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonList tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonList: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichMan.
-pensando: 29
-paso: El usuario tiene una duda sobre PichMan
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichMan tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichMan: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonMorse.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonMorse
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonMorse tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonMorse: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonOpinion.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonOpinion
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonOpinion tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonOpinion: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonPaint.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonPaint
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonPaint tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonPaint: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonPass.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonPass
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonPass tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonPass: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonPush.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonPush
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonPush tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonPush: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonRandom.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonRandom
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonRandom tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
----
-# Email para Pichisoft
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonRandom: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonSnake.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonSnake
-
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonSnake tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
-
-
-# Email para Pichisoft
-
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonSnake: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonTraffic.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonTraffic
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonTraffic tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
-
-
-# Email para Pichisoft
-
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonTraffic: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonWatch.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonWatch
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonWatch tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
-
-
-# Email para Pichisoft
-
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonWatch: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Sobre PichonWeather.
-pensando: 29
-paso: El usuario tiene una duda sobre PichonWeather
-paso: Preparando email
-paso: Formulando respuesta...
-responde: ¡Perfecto! Aquí tienes tu email ya preparado, solo tienes que especificar qué duda de PichonWeather tiene, tu nombre de usuario (al final, en el "Saludos cordiales, tu nombre").
-
-
-# Email para Pichisoft
-
-Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre PichonWeather: (TU DUDA).
-Este email fue redactado por la rAI.
-Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
-
-dice: Tengo una duda general.
-pensando: 16
+dice: Tengo una duda general. | tengo una duda | duda | consulta | tengo una consulta | tengo una pregunta
+id: duda-general
+pensando: 5
 paso: El usuario tiene una duda general.
 paso: Redactando email.
 paso: Formulando respuesta...
-responde: ¡Por supuesto! Aquí tienes el email ya redactado para que se lo mandes a Pichisoft. (Solo aclara la duda general que tengas y aclara tu nombre de usuario.)
+responde: ¡Por supuesto! Aquí tienes el email ya redactado para que se lo mandes a Pichisoft. Solo tienes que aclarar tu duda general.
 ---
 # Email para Pichisoft
-
 Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, tengo una duda sobre (TU DUDA).
+Quiero comunicarles que tengo una duda sobre (TU DUDA).
 Este email fue redactado por la rAI.
 Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
+{nombre}.
+---
+Cuando lo tengas listo, [envíalo aquí](gmail).
 
-dice: Quiero sugerir una app.
-pensando: 12
+dice: Quiero sugerir una app. | sugerir una app | sugerencia | quiero proponer una app | proponer una app | tengo una idea para una app
+id: sugerir-app
+pensando: 5
 paso: El usuario quiere sugerir una app.
 paso: Redactando email...
 paso: Formulando respuesta...
-responde: ¡Por supuesto! Aquí tienes el email ya redactado para que se lo mandes a Pichisoft. Tienes que aclarar estas cosas: el nombre de la app, de qué tratará la app, y tu nombre de usuario exacto.
+responde: ¡Por supuesto! Aquí tienes el email ya redactado para que se lo mandes a Pichisoft. Tienes que aclarar el nombre de la app y de qué tratará.
+---
 # Email para Pichisoft
-
 Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, deseo sugerir una app nueva para PichonApps.
+Quiero comunicarles que deseo sugerir una app nueva para PichonApps.
 Nombre de la app: (EL-NOMBRE-DE-TU-APP).
 La app trataría sobre (ACLARA-DE-QUÉ-TRATARÍA-TU-APP).
 ¡Muchas gracias!
 Este email fue redactado por la rAI.
 Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
+{nombre}.
+---
+Cuando lo tengas listo, [envíalo aquí](gmail).
 
-dice: Necesito ayuda sobre mi cuenta.
-pensando: 16
+dice: Necesito ayuda sobre mi cuenta. | ayuda con mi cuenta | problema con mi cuenta | no puedo entrar | no puedo iniciar sesion | olvide mi contrasena | cuenta
+id: ayuda-cuenta
+pensando: 5
 paso: El usuario necesita ayuda sobre su cuenta.
 paso: Redactando email.
 paso: Formulando respuesta...
-responde: ¡Por supuesto! Aquí tienes el email ya redactado para que se lo mandes a Pichisoft. (Solo aclara tu duda que tengas y aclara tu nombre de usuario.)
+responde: ¡Por supuesto! Aquí tienes el email ya redactado para que se lo mandes a Pichisoft. Solo tienes que aclarar qué te pasa con tu cuenta.
 ---
 # Email para Pichisoft
-
 Hola, Equipo Pichisoft. Espero que se encuentren muy bien.
-Quiero comunicarles que, necesito ayuda sobre mi cuenta: (TU-DUDA).
+Quiero comunicarles que necesito ayuda sobre mi cuenta: (TU-DUDA).
 Este email fue redactado por la rAI.
 Saludos cordiales,
-(TU-NOMBRE-DE-USUARIO-EXACTO).
+{nombre}.
+---
+Cuando lo tengas listo, [envíalo aquí](gmail).
 
-dice: Quiero postularme para trabajar en Pichisoft.
-pensando: 4
-paso: El usuario se quiere postular para trabajar en Pichisoft.
-paso: Para eso, ya existe una función.
-paso: Formulando respuesta...
-responde: Para eso, aprieta el botón "Trabaja con nosotros", y sigue las instrucciones.
+dice: Quiero postularme para trabajar en Pichisoft. | trabajar con ustedes | trabajar en pichisoft | quiero ser admin | ser admin | unirme al equipo | postularme | postulacion | formulario
+ir: postular
 
-dice: ¡Gracias! | Gracias | Gracias. | Gracias!
-pensando: 3
-paso: Formulando respuesta...
-responde: ¡No hay de qué! ¡No dudes en consultarme ante cualquier cosa!
 `;
 
     /* =====================================================================
        4) NO ENTENDIDO · respuesta cuando el mensaje no coincide con ninguna regla
+          (si hay una regla parecida, el motor agrega solo un "¿Quisiste decir ...?")
        ===================================================================== */
     const NO_ENTENDIDO = `
 
-responde: Soy una IA limitada y solo puedo entender determinados mensajes.
+responde: Soy una IA limitada y solo puedo entender determinados mensajes. Prueba con otras palabras o elige una opción:
+- [Ver qué puedo hacer]
+- [Contactar al equipo]
+pensando: 2
+
+atajo: Ver qué puedo hacer
+dice: ¿Qué puedes hacer?
+ir: menu
+atajo: Contactar al equipo
+dice: Quiero comunicarme con el Equipo Pichisoft.
+ir: contacto
 
 `;
 
@@ -694,7 +547,7 @@ opcion: Ignorarlo hasta que se calme
 dice: Lo ignoraría hasta que se calme.
 rechazo: Esa no es la actitud que buscamos en el Equipo Pichisoft.
 
-pregunta: ¿Acepta mantener un lenguaje profecional, adecuado, respetuoso y formal ante cualquier usuario/admin de Pichisoft?
+pregunta: ¿Aceptas mantener un lenguaje profesional, adecuado, respetuoso y formal ante cualquier usuario/admin de Pichisoft?
 opcion: Sí, acepto.
 dice: Sí, acepto.
 opcion: No acepto.
@@ -731,6 +584,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     const ICON_AI = '<path d="M2 19 7.5 5 13 19"/><path d="M4 14.5h7"/><path d="M17 5v14"/><path d="M14.5 5h5"/><path d="M14.5 19h5"/>';
     const ICON_COPY = '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>';
     const ICON_SEND = '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>';
+    const ICON_TRASH = '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>';
 
     /* =====================================================================
        MOTOR (no hace falta tocar de acá para abajo)
@@ -740,14 +594,21 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>') + '")';
     const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    /* saca los caracteres con significado especial (para que un nombre de usuario no pueda crear botones ni links) */
+    const limpio = s => String(s == null ? '' : s).replace(/[\[\]{}*~`|\\]/g, '').trim();
 
     /* ---------- Lector de bloques ---------- */
-    const KEY_RX = /^(\s*)(bot[oó]n|dice|responde|atajo|pensando|paso|formulario):[ \t]?(.*)$/i;
-    function nodoNuevo(ind) { return { indent: ind, nombre: '', dice: null, resp: false, texto: [], pensandoMs: 0, pasos: [], atajos: [], frases: [], iniciaForm: false, fn: null, ok: null }; }
+    const KEY_RX = /^(\s*)(bot[oó]n|dice|responde|otra|atajo|pensando|paso|formulario|id|ir|tras|peso|acci[oó]n):[ \t]?(.*)$/i;
+    function nodoNuevo(ind) {
+        return {
+            indent: ind, nombre: '', dice: null, resp: false, texto: [], alts: [], pensandoMs: 0, pasos: [], atajos: [],
+            frases: [], iniciaForm: false, fn: null, ok: null, id: '', ir: '', tras: [], peso: 1, accion: '', titulo: '', noent: false
+        };
+    }
 
     function parsear(src, modo) {            // modo: 'boton' (acciones rápidas) | 'regla'
         const raices = [], pila = [];
-        let cur = null;                       // arreglo donde se acumulan las líneas de "responde:"
+        let cur = null;                       // arreglo donde se acumulan las líneas de "responde:" / "otra:"
         const top = () => pila[pila.length - 1];
         const nueva = ind => { const n = nodoNuevo(ind); raices.push(n); pila.length = 0; pila.push(n); return n; };
         String(src).split(/\r?\n/).forEach(raw => {
@@ -773,26 +634,150 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             }
             t = top();
             if (!t && modo === 'regla' && key === 'responde') t = nueva(ind);
-            if (!t) { console.warn('[PichisoftAI] "' + key + ':" sin bloque previo'); return; }
+            if (!t) { console.warn('[PichisoftAI] "' + key + ':" sin bloque previo (¿falta "dice:" antes?)'); return; }
+            cur = null;
             if (key === 'responde') { t.resp = true; t.texto = []; if (val) t.texto.push(val); cur = t.texto; }
-            else if (key === 'pensando') { const s = parseFloat(val.replace(',', '.')); t.pensandoMs = s > 0 ? s * 1000 : 0; cur = null; }
-            else if (key === 'paso') { if (val) t.pasos.push(val); cur = null; }
-            else if (key === 'formulario') { t.iniciaForm = true; cur = null; }
+            else if (key === 'otra') { const a = []; if (val) a.push(val); t.alts.push(a); cur = a; }
+            else if (key === 'pensando') { const s = parseFloat(val.replace(',', '.')); t.pensandoMs = s > 0 ? s * 1000 : 0; }
+            else if (key === 'paso') { if (val) t.pasos.push(val); }
+            else if (key === 'formulario') { t.iniciaForm = true; }
+            else if (key === 'id') { t.id = val.toLowerCase(); }
+            else if (key === 'ir') { t.ir = val.toLowerCase(); }
+            else if (key === 'tras') { t.tras = val.split('|').map(s => s.trim().toLowerCase()).filter(Boolean); }
+            else if (key === 'peso') { const x = parseFloat(val.replace(',', '.')); if (x > 0) t.peso = x; }
+            else if (key === 'accion') { t.accion = norm(val); }
         });
         return raices;
     }
 
+    /* ---------- Registro de ids (para "ir:") ---------- */
+    const REG = {};
+    function registrar(lista) { lista.forEach(n => { if (n.id) REG[n.id] = n; registrar(n.atajos); }); }
+    function validar(lista) {
+        lista.forEach(n => {
+            if (n.ir && !REG[n.ir]) console.warn('[PichisoftAI] "ir: ' + n.ir + '" no existe (falta un "id: ' + n.ir + '")');
+            n.tras.forEach(i => { if (!REG[i]) console.warn('[PichisoftAI] "tras: ' + i + '" no existe'); });
+            validar(n.atajos);
+        });
+    }
+
     const ACCIONES = parsear(ACCIONES_RAPIDAS, 'boton').filter(n => n.nombre);
-    const REGLAS_L = parsear(REGLAS, 'regla').filter(n => n.dice);
-    REGLAS_L.forEach(n => { n.frases = n.dice.split('|').map(norm).filter(Boolean); });
+    const REGLAS_RAW = parsear(REGLAS, 'regla').filter(n => n.dice);
     const NOENT = parsear(NO_ENTENDIDO, 'regla')[0] || null;
-    const SIN_CONFIGURAR = { texto: ['(Esta respuesta todavía no está configurada.)'], pensandoMs: 0, pasos: [], atajos: [] };
+    registrar(ACCIONES); registrar(REGLAS_RAW); if (NOENT) registrar([NOENT]);
+    validar(ACCIONES); validar(REGLAS_RAW); if (NOENT) validar([NOENT]);
+    const SIN_CONFIGURAR = { texto: ['(Esta respuesta todavía no está configurada.)'], alts: [], pensandoMs: 0, pasos: [], atajos: [] };
+
+    /* ---------- Inteligencia barata: puntaje por palabras clave + tolerancia a typos ---------- */
+    const STOP = new Set(('de la el los las un una unos unas que y o a en por para con me te se mi tu su lo al del es ' +
+        'quiero quisiera queria necesito saber acerca sobre tengo').split(' '));
+    function frase(s) {
+        const t = norm(s).split(' ').filter(Boolean);
+        let sig = t.filter(x => !STOP.has(x));
+        if (!sig.length) sig = t;
+        return { txt: t.join(' '), toks: sig, w: [], total: 0 };
+    }
+    /* cuántas reglas usan cada palabra: las palabras raras pesan más que las comunes */
+    const DF = {};
+    REGLAS_RAW.forEach(n => {
+        const vistas = {};
+        n.dice.split('|').forEach(s => frase(s).toks.forEach(t => { vistas[t] = 1; }));
+        Object.keys(vistas).forEach(t => { DF[t] = (DF[t] || 0) + 1; });
+    });
+    const pesoPalabra = t => 1 / Math.sqrt(DF[t] || 1);
+
+    function expandir(lista) {                // copia los bloques con {app} una vez por cada app
+        const out = [];
+        lista.forEach(n => {
+            if (n.dice.indexOf('{app}') === -1) { out.push(n); return; }
+            APPS.forEach(app => {
+                const rep = s => s.split('{app}').join(app), c = Object.assign({}, n);
+                c.dice = rep(n.dice); c.texto = n.texto.map(rep); c.pasos = n.pasos.map(rep);
+                c.alts = n.alts.map(a => a.map(rep)); c.id = '';
+                out.push(c);
+            });
+        });
+        return out;
+    }
+    const REGLAS_L = expandir(REGLAS_RAW);
+    REGLAS_L.forEach(n => {
+        n.titulo = n.dice.split('|')[0].trim();
+        n.frases = n.dice.split('|').map(frase).filter(f => f.txt).map(f => {
+            f.w = f.toks.map(pesoPalabra); f.total = f.w.reduce((a, b) => a + b, 0); return f;
+        });
+    });
+
+    function lev(a, b) {                      // distancia de Levenshtein (cuántas letras cambian entre dos palabras)
+        if (a === b) return 0;
+        if (Math.abs(a.length - b.length) > 2) return 9;
+        let prev = []; for (let j = 0; j <= b.length; j++) prev[j] = j;
+        for (let i = 1; i <= a.length; i++) {
+            const c = [i];
+            for (let j = 1; j <= b.length; j++) c[j] = Math.min(prev[j] + 1, c[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            prev = c;
+        }
+        return prev[b.length];
+    }
+    function afinidad(pt, toks) {             // 1 = igual · 0.8 / 0.6 = con 1 o 2 errores de tipeo · 0 = no está
+        let best = 0;
+        for (let i = 0; i < toks.length; i++) {
+            const t = toks[i];
+            if (t === pt) return 1;
+            if (pt.length >= 5 && t.length >= 5) {
+                const d = lev(pt, t), max = pt.length >= 9 ? 2 : 1;
+                if (d <= max) best = Math.max(best, 1 - 0.2 * d);
+            }
+        }
+        return best;
+    }
+
+    let ultimoId = null, ultimoNodo = null;   // memoria corta: qué respondió la IA la última vez
+    function buscar(txt) {
+        const toks = norm(txt).split(' ').filter(Boolean), T = ' ' + toks.join(' ') + ' ';
+        let mejor = null, ms = 0, mr = 0, sug = null, ss = 0;
+        REGLAS_L.forEach(r => {
+            if (r.tras.length && r.tras.indexOf(ultimoId) === -1) return;
+            let bs = 0, br = 0;
+            r.frases.forEach(f => {
+                let m, ratio;
+                if (T.indexOf(' ' + f.txt + ' ') !== -1) { m = f.total * 1.25; ratio = 1; }       // la frase aparece completa
+                else { m = 0; f.toks.forEach((t, i) => { m += f.w[i] * afinidad(t, toks); }); ratio = m / f.total; }
+                const s = m * r.peso;
+                if (s > bs) { bs = s; br = ratio; }
+            });
+            if (br >= 0.5 && bs >= 0.45) {
+                if (bs > ms + 1e-9 || (Math.abs(bs - ms) < 1e-9 && br > mr)) { mejor = r; ms = bs; mr = br; }
+            } else if (bs > ss && bs >= 0.25 && r.peso >= 1 && !r.tras.length && !r.accion) { sug = r; ss = bs; }
+        });
+        return { nodo: mejor, sug: mejor ? null : sug };
+    }
+    function noEntendido(sug) {
+        const b = NOENT || { texto: ['No entendí eso.'], alts: [], pensandoMs: 0, pasos: [], atajos: [] };
+        const n = Object.assign(nodoNuevo(0), { texto: b.texto.slice(), alts: b.alts || [], pensandoMs: b.pensandoMs, pasos: b.pasos, atajos: b.atajos.slice(), noent: true });
+        const t = sug ? limpio(sug.titulo) : '';
+        if (t) {
+            n.texto.splice(1, 0, '¿Quisiste decir [' + t + ']?');
+            const a = nodoNuevo(0); a.nombre = t; a.dice = sug.titulo; a.fn = () => responder(sug); n.atajos.push(a);
+        }
+        return n;
+    }
+
+    /* ---------- Datos dinámicos ---------- */
+    function dinamico(s) {
+        return s.replace(/\{(usuario|nombre|hora|fecha|listaapps)\}/g, (m, k) => {
+            const d = new Date(), P = window.Pichisoft, nom = limpio(P && P.user && P.user.name);
+            if (k === 'hora') return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+            if (k === 'fecha') return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            if (k === 'listaapps') return APPS.join(', ');
+            return k === 'usuario' ? (nom || 'usuario') : (nom || '(TU-NOMBRE-DE-USUARIO-EXACTO)');
+        });
+    }
 
     /* ---------- Formulario ---------- */
     const FKEY = /^\s*(pregunta|opci[oó]n|dice|rechazo|final|asunto|pensando):[ \t]?(.*)$/i;
     function parsearForm(src) {
         const F = { preguntas: [], final: [], asunto: 'Postulación al Equipo Pichisoft', pensandoMs: 1500 };
-        let q = null, o = null, cur = null;
+        let qq = null, o = null, cur = null;
         String(src).split(/\r?\n/).forEach(raw => {
             if (/^\s*\/\//.test(raw)) return;
             const m = raw.match(FKEY);
@@ -801,8 +786,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             if (k === 'asunto') F.asunto = v;
             else if (k === 'pensando') { const x = parseFloat(v.replace(',', '.')); if (x > 0) F.pensandoMs = x * 1000; }
             else if (k === 'final') { F.final = v ? [v] : []; cur = F.final; }
-            else if (k === 'pregunta') { q = { texto: v, opciones: [] }; o = null; F.preguntas.push(q); }
-            else if (k === 'opcion') { if (!q) return; o = { nombre: v, dice: '', rechazo: [] }; q.opciones.push(o); }
+            else if (k === 'pregunta') { qq = { texto: v, opciones: [] }; o = null; F.preguntas.push(qq); }
+            else if (k === 'opcion') { if (!qq) return; o = { nombre: v, dice: '', rechazo: [] }; qq.opciones.push(o); }
             else if (k === 'dice') { if (o) o.dice = v; }
             else if (k === 'rechazo') { if (o) { o.rechazo = v ? [v] : []; cur = o.rechazo; } }
         });
@@ -810,7 +795,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         return F;
     }
     const FORM_DEF = parsearForm(FORMULARIO);
-    let FORM = null;                          // { resp: [ {p, r}, ... ] }
+    let FORM = null;                          // { resp: [ {p, r}, ... ], activo: bool }
     const nodoTexto = texto => Object.assign(nodoNuevo(0), { texto: texto, pensandoMs: FORM_DEF.pensandoMs });
 
     function urlFormulario() {
@@ -822,14 +807,14 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     }
     function iniciarForm() {
         if (!FORM_DEF.preguntas.length) { responder(nodoTexto(['(El formulario todavía no está configurado.)'])); return; }
-        FORM = { resp: [] }; preguntar(0);
+        FORM = { resp: [], activo: true }; preguntar(0);
     }
     function preguntar(i) {
-        const P = FORM_DEF.preguntas, q = P[i];
-        const n = nodoTexto(['## Pregunta ' + (i + 1) + ' de ' + P.length, q.texto].concat(q.opciones.map(o => '- [' + o.nombre + ']')));
-        n.atajos = q.opciones.map(o => {
+        const P = FORM_DEF.preguntas, qq = P[i];
+        const n = nodoTexto(['## Pregunta ' + (i + 1) + ' de ' + P.length, qq.texto].concat(qq.opciones.map(o => '- [' + o.nombre + ']')));
+        n.atajos = qq.opciones.map(o => {
             const a = nodoNuevo(0); a.nombre = o.nombre; a.dice = o.dice || o.nombre;
-            a.ok = () => !!FORM && FORM.resp.length === i;          // ignora botones de preguntas viejas
+            a.ok = () => !!FORM && FORM.activo && FORM.resp.length === i;          // ignora botones de preguntas viejas
             a.fn = () => elegir(i, o);
             return a;
         });
@@ -839,20 +824,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         FORM.resp[i] = { p: FORM_DEF.preguntas[i].texto, r: o.nombre };
         if (o.rechazo.length) { FORM = null; responder(nodoTexto(o.rechazo)); }
         else if (i + 1 < FORM_DEF.preguntas.length) preguntar(i + 1);
-        else responder(nodoTexto(FORM_DEF.final));
-    }
-
-    function buscar(txt) {
-        const t = ' ' + norm(txt) + ' ';
-        let mejor = null, len = 0;
-        REGLAS_L.forEach(r => r.frases.forEach(f => {
-            if (f.length > len && t.indexOf(' ' + f + ' ') !== -1) { mejor = r; len = f.length; }
-        }));
-        return mejor || NOENT;
+        else { FORM.activo = false; responder(nodoTexto(FORM_DEF.final)); }
     }
 
     /* ---------- Render de texto enriquecido (seguro: todo con textContent) ---------- */
-    const RX = /\{(panel|copiar):([^}]*)\}|\[([^\]]+)\]\(([^)\s]+)\)|\[([^\]]+)\]|\*\*(.+?)\*\*|[`~]([^`~]+)[`~]|\*([^*]+)\*/;
+    const RX = /\{(panel|copiar):([^}]*)\}|\{apps\}|\[([^\]]+)\]\(([^)\s]+)\)|\[([^\]]+)\]|\*\*(.+?)\*\*|[`~]([^`~]+)[`~]|\*([^*]+)\*/;
 
     function copiar(txt, span) {
         const ok = () => { span.textContent = '¡Copiado!'; setTimeout(() => { span.textContent = 'Copiar'; }, 1500); };
@@ -866,8 +842,13 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         while ((m = rx.exec(txt))) {
             if (m.index > last) dest.append(txt.slice(last, m.index));
             last = rx.lastIndex;
-            if ((m[1] || m[3] || m[5]) && !full) { dest.append(m[0]); continue; }   // el usuario no puede poner botones ni links
-            if (m[1] === 'panel') {
+            if ((m[1] || m[3] || m[5] || m[0] === '{apps}') && !full) { dest.append(m[0]); continue; }   // el usuario no puede poner botones ni links
+            if (m[0] === '{apps}') {
+                APPS.forEach(a => {
+                    const b = el('button', 'pai-chipb', a); b.type = 'button';
+                    b.onclick = () => enviarTexto('Sobre ' + a + '.'); dest.append(b);
+                });
+            } else if (m[1] === 'panel') {
                 const p = m[2].split('|'), k = p[0].trim(), info = PANELES[k];
                 const b = el('button', 'pai-chipb pai-panelb', ((p[1] || '').trim() || (info && info.n) || k));
                 b.type = 'button'; b.onclick = () => abrirPanel(k); dest.append(b);
@@ -978,9 +959,28 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     function mostrarUsuario(txt) {
         const d = el('div', 'pai-msg pai-user'); inline(txt, d, false, null); log.append(d); log.scrollTop = log.scrollHeight;
     }
+    function bienvenida() {
+        const msg = el('div', 'pai-msg pai-ai'), cuerpo = el('div'), n = nodoNuevo(0);
+        bloques(CFG.bienvenida.map(dinamico), cuerpo, n); msg.append(cuerpo); log.append(msg);
+    }
+    function limpiarChat() {
+        if (busy || !log) return;
+        log.textContent = ''; FORM = null; ultimoId = null; ultimoNodo = null; bienvenida();
+    }
     function enviarTexto(txt) {
         txt = (txt || '').trim(); if (!txt || busy) return;
-        mostrarUsuario(txt); responder(buscar(txt));
+        if (FORM && FORM.activo) {            // formulario en curso: acepta escribir la opción o "cancelar"
+            const i = FORM.resp.length, P = FORM_DEF.preguntas[i], nt = norm(txt);
+            const o = P && P.opciones.find(x => norm(x.nombre) === nt || (x.dice && norm(x.dice) === nt));
+            mostrarUsuario(txt);
+            if (o) elegir(i, o);
+            else if (/^(cancelar|cancela|salir)$/.test(nt)) { FORM = null; responder(nodoTexto(['Formulario cancelado. Si quieres retomarlo, toca "Trabaja con nosotros".'])); }
+            else responder(nodoTexto(['Elige una de las opciones de la pregunta, o escribe "cancelar" para salir del formulario.']));
+            return;
+        }
+        const r = buscar(txt);
+        if (r.nodo && r.nodo.accion === 'borrar') { limpiarChat(); return; }
+        mostrarUsuario(txt); responder(r.nodo || noEntendido(r.sug));
     }
     function enviarNodo(n) {                  // botón rápido o atajo
         if (busy || (n.ok && !n.ok())) return;
@@ -989,13 +989,19 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     }
     async function responder(n) {
         busy = true; card.classList.add('busy');
-        const inicia = !!(n && n.iniciaForm);
+        let inicia = false;
         try {
+            for (let h = 0; n && n.ir && REG[n.ir] && h < 5; h++) n = REG[n.ir];                  // "ir:" reutiliza otra respuesta
+            if (n && n.accion === 'repetir') n = ultimoNodo || nodoTexto(['Todavía no te dije nada para repetir.']);
+            inicia = !!(n && n.iniciaForm);
             if (!n || !n.texto.length) n = SIN_CONFIGURAR;
+            else { ultimoId = n.id || null; if (!n.noent) ultimoNodo = n; }
+            const vars = [n.texto].concat(n.alts || []).filter(a => a.length);
+            const lineas = vars[Math.floor(Math.random() * vars.length)].map(dinamico);
             const msg = el('div', 'pai-msg pai-ai'), cuerpo = el('div');
             log.append(msg);
             await pensar(msg, n);
-            msg.append(cuerpo); bloques(n.texto, cuerpo, n);
+            msg.append(cuerpo); bloques(lineas, cuerpo, n);
             await revelar(cuerpo);
         } catch (e) { console.error(e); }
         busy = false; card.classList.remove('busy');
@@ -1053,13 +1059,13 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 .pai-q{padding:5px 12px;border-radius:999px;border:1px solid #3a3a3a;background:#161616;color:#ddd;font-size:.8rem}
 .pai-q:hover{border-color:var(--gold,#d4af37);color:var(--gold2,#f1d98a)}
 .pai-row{flex:none;display:flex;align-items:center;gap:6px;padding:10px 14px 14px}
-.pai-f{width:30px;height:36px;border-radius:8px;border:1px solid #333;background:#161616;color:#ddd;font-size:.9rem;padding:0}
+.pai-f{width:30px;height:36px;border-radius:8px;border:1px solid #333;background:#161616;color:#ddd;font-size:.9rem;padding:0;display:flex;align-items:center;justify-content:center}
 .pai-f:hover{border-color:var(--gold,#d4af37);color:var(--gold2,#f1d98a)}
 .pai-row input{flex:1;min-width:0;background:#000;border:1px solid #333;border-radius:10px;color:#fff;padding:9px 12px;font:16px Verdana,sans-serif;outline:0}
 .pai-row input:focus{border-color:var(--gold,#d4af37)}
 .pai-send{width:38px;height:38px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold2,#f1d98a),var(--gold,#d4af37));color:#1a1405;display:flex;align-items:center;justify-content:center;padding:0}
 .pai-send .pai-ico{width:17px;height:17px}
-.pai-card.busy .pai-q,.pai-card.busy .pai-send{opacity:.5;pointer-events:none}
+.pai-card.busy .pai-q,.pai-card.busy .pai-send,.pai-card.busy .pai-clear{opacity:.5;pointer-events:none}
 `;
 
     function crear() {
@@ -1070,7 +1076,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         modal.innerHTML = '<div class="pf-card pai-card"><div class="pf-header"><h2></h2>' +
             '<button class="pf-close" type="button" aria-label="Cerrar ventana">✕</button></div>' +
             '<div class="pai-desc"></div><div class="pai-log"></div><div class="pai-quick"></div>' +
-            '<div class="pai-row"><button class="pai-f" type="button" data-m="**" aria-label="Negrita"><b>B</b></button>' +
+            '<div class="pai-row"><button class="pai-f pai-clear" type="button" aria-label="Borrar chat" title="Borrar chat"><i class="pai-ico"></i></button>' +
+            '<button class="pai-f" type="button" data-m="**" aria-label="Negrita"><b>B</b></button>' +
             '<button class="pai-f" type="button" data-m="*" aria-label="Cursiva"><i>I</i></button>' +
             '<button class="pai-f" type="button" data-m="~" aria-label="Monoespaciado"><span style="font-family:monospace">&lt;/&gt;</span></button>' +
             '<input type="text" autocomplete="off" spellcheck="false"><button class="pai-send" type="button" aria-label="Enviar"><i class="pai-ico"></i></button></div></div>';
@@ -1080,6 +1087,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         modal.querySelector('.pai-desc').textContent = CFG.descripcion;
         inp.placeholder = CFG.placeholder;
         modal.querySelector('.pai-send .pai-ico').style.setProperty('--ic', mask(ICON_SEND));
+        modal.querySelector('.pai-clear .pai-ico').style.setProperty('--ic', mask(ICON_TRASH));
         const quick = modal.querySelector('.pai-quick');
         if (!ACCIONES.length) quick.style.display = 'none';
         ACCIONES.forEach(n => {
@@ -1088,9 +1096,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         });
         modal.querySelector('.pf-close').onclick = cerrar;
         modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
-        modal.querySelectorAll('.pai-f').forEach(b => b.onclick = () => envolver(b.dataset.m));
-        modal.querySelector('.pai-send').onclick = () => { const v = inp.value; inp.value = ''; enviarTexto(v); inp.focus(); };
-        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = inp.value; inp.value = ''; enviarTexto(v); } });
+        modal.querySelectorAll('.pai-f[data-m]').forEach(b => b.onclick = () => envolver(b.dataset.m));
+        modal.querySelector('.pai-clear').onclick = limpiarChat;
+        const enviar = () => { if (busy) return; const v = inp.value; inp.value = ''; enviarTexto(v); inp.focus(); };
+        modal.querySelector('.pai-send').onclick = enviar;
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); enviar(); } });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && abierto()) cerrar(); });
     }
     const abierto = () => !!(modal && modal.classList.contains('open'));
@@ -1098,6 +1108,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         crear();
         modal.classList.add('open');
         document.documentElement.style.overflow = 'hidden';
+        if (!log.children.length) bienvenida();
         setTimeout(() => inp.focus(), 50);
     }
     function cerrar() {
