@@ -1137,15 +1137,14 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         }
         return !!(bar && pie);
     }
-    function iniciar() {
+     function iniciar() {
         const P = window.Pichisoft;
         if (P && typeof P.onAuth === 'function') P.onAuth(u => { usuario = !!u; sincronizar(); });
         else usuario = !!(P && P.user);
-        /* la barra y el footer pueden aparecer un poco después: se reintenta unos segundos */
-        let n = 0; const t = setInterval(() => {
-            if (!P || typeof P.onAuth !== 'function') usuario = !!(P && P.user);
-            if ((sincronizar() && usuario) || ++n > 80) clearInterval(t);
-        }, 250);
+        
+        // En lugar de detenerse, revisa cada 1 segundo para siempre.
+        // Es una operación súper liviana y asegura que el botón vuelva si se recarga la barra.
+        setInterval(sincronizar, 1000); 
     }
     iniciar();
 
