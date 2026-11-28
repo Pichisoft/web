@@ -1,5 +1,5 @@
 /* =====================================================================
-   PICHISOFT COINS  ·  by Pichisoft  ·  v4 (2026-11-20)
+   PICHISOFT COINS  ·  by Pichisoft  ·  v NO SE CUANTA, COMO LA VERSION 42 JAJAJA (2026-11-28)
    ===================================================================== */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
@@ -73,6 +73,8 @@ Puedes juntarlos con o sin cuenta de Pichisoft. Si después te creas una cuenta,
         ['vino', 'vino', '#7f1d1d', '#fca5a5'], ['bosque', 'bosque', '#166534', '#86efac'],
         ['oceano', 'océano profundo', '#1e3a8a', '#93c5fd'], ['push', 'push', '#581c87', '#d8b4fe'],
         ['hacker', 'Hacker', '#00ff41', '#39ff14'],
+        ['oscuro', 'oscuro', '#e6e6e6', '#ffffff'],
+        ['claro', 'claro', '#1f2937', '#0b0f19'],
         ['navidad', 'navideño', '#e74c3c', '#2ecc71'] // TEMA NAVIDAD
     ];
 
@@ -492,11 +494,16 @@ body[class*="psc-own-tema_"] .pml-card { border-top-color: var(--gold); }
     const CK = ['g', 'g2', 'bg', 'tx', 'cg', 'cg2', 'cbg'];
     const okCustom = c => !!(c && typeof c.id === 'string' && c.id && CK.every(k => okHex(c[k])));
     const hexRgb = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '212,175,55'; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(','); };
+    const onColor = hex => {
+        const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#111';
+        const n = parseInt(m[1], 16);
+        return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 140 ? '#111' : '#fff';
+    };
     function varsDe(g, g2) {
         const r = hexRgb(g), r2 = hexRgb(g2);
-        return { '--gold': g, '--gold2': g2, '--gold-rgb': r, '--line': 'rgba(' + r + ',.3)', '--line-s': 'rgba(' + r + ',.5)', '--glow': 'rgba(' + r2 + ',.9)', '--dark-glow': 'rgba(' + r + ',.35)' };
+        return { '--gold': g, '--gold2': g2, '--gold-rgb': r, '--on-gold': onColor(g), '--line': 'rgba(' + r + ',.3)', '--line-s': 'rgba(' + r + ',.5)', '--glow': 'rgba(' + r2 + ',.9)', '--dark-glow': 'rgba(' + r + ',.35)' };
     }
-    const CUSTOM_KEYS = ['--gold', '--gold2', '--gold-rgb', '--line', '--line-s', '--glow', '--dark-glow', '--ctxt'];
+    const CUSTOM_KEYS = ['--gold', '--gold2', '--gold-rgb', '--on-gold', '--line', '--line-s', '--glow', '--dark-glow', '--ctxt', '--cbg'];
     const tint = s => s
         .replace(/#d4af37/gi, 'var(--gold,#d4af37)')
         .replace(/#f1d98a/gi, 'var(--gold2,#f1d98a)')
@@ -517,6 +524,11 @@ body[class*="psc-own-tema_"] .pml-card { border-top-color: var(--gold); }
         tarde: { g: '#ffa726', g2: '#ffe0b2', bg: '#2a1e10', tx: '#fff6e8' },
         tardecita: { g: '#f06292', g2: '#ffc1d6', bg: '#2a1229', tx: '#fff0f6' },
         noche: { g: '#4d8dff', g2: '#b9d2ff', bg: '#0a1326', tx: '#eaf1ff' }
+    };
+    /* Temas con fondo/texto propios (usan el mismo mecanismo que los temas propios) */
+    const PALETAS_FIJAS = {
+        tema_oscuro: { g: '#e6e6e6', g2: '#ffffff', bg: '#000000', tx: '#f2f2f2' },
+        tema_claro: { g: '#1f2937', g2: '#0b0f19', bg: '#f4f4f5', tx: '#111111' }
     };
     let previewDia = null;   // solo se usa dentro de la vista previa
     const NOMBRES_DIA = [
@@ -1295,8 +1307,9 @@ body.psc-neon-global .pcm-fab:hover {
     function cartelRacha(n, monto) {
         const t = h('div', 'psc-rk'); t.setAttribute('translate', 'no'); t.setAttribute('role', 'status');
         t.innerHTML = '<div class="psc-fl"></div><div><div class="psc-rk1"></div><div class="psc-rk2"></div></div>';
-        const est = colorCartel(S.equipped && S.equipped.cartel);
+        const est = estiloCartelActual();
         if (est) estilarCartel(t, est);
+        else if (document.body.classList.contains('psc-claro')) estilarCartel(t, estiloDe('cartel_claro'));
         t.querySelector('.psc-rk1').textContent = n === 1 ? '¡Empezó tu racha!' : '¡' + n + ' días de racha!';
         const r2 = t.querySelector('.psc-rk2'); r2.append('+', Object.assign(h('b'), { textContent: fmt(monto) }), ' PichiCoins');
         if (n > 0 && n % 7 === 0) r2.append(' · ¡semana completa!');
@@ -1348,15 +1361,40 @@ body.psc-neon-global .pcm-fab:hover {
     function estiloDe(id) {
         if (!id) return null;
         if (id.startsWith('ccartel_')) { const c = S.custom.find(x => x.id === id.slice(8)); return c ? { g: c.cg, g2: c.cg2, bg: c.cbg } : null; }
-        const t = THEMES.find(x => x[0] === id.replace(/^cartel_/, ''));
+        const k = id.replace(/^cartel_/, '');
+        const t = THEMES.find(x => x[0] === k || x[1] === k);
+        if (!t) return null;
+        if (t[0] === 'oscuro') return { g: t[2], g2: t[3], bg: '#000000' };
+        if (t[0] === 'claro') return { g: t[2], g2: t[3], claro: true };
+        return { g: t[2], g2: t[3] };
+    }
+    /* Estilo del cartel según el tema equipado (si no hay cartel propio equipado) */
+    function estiloTemaActual() {
+        const id = S.equipped && S.equipped.tema;
+        if (!id || !posee(id)) return null;
+        if (id === 'tema_dia') { const p = paletaDia(); return { g: p.g, g2: p.g2 }; }
+        if (typeof PALETAS_FIJAS !== 'undefined' && PALETAS_FIJAS[id]) {
+            const p = PALETAS_FIJAS[id];
+            return id === 'tema_claro' ? { g: p.g, g2: p.g2, claro: true } : { g: p.g, g2: p.g2, bg: '#000000' };
+        }
+        if (id.startsWith('ctema_')) { const c = S.custom.find(x => x.id === id.slice(6)); return c ? { g: c.g, g2: c.g2 } : null; }
+        const t = THEMES.find(x => 'tema_' + x[0] === id);
         return t ? { g: t[2], g2: t[3] } : null;
     }
+    const estiloCartelActual = () => colorCartel(S.equipped && S.equipped.cartel) || estiloTemaActual();
     function colorCartel(id) { return (id && S.bought[id] !== undefined) ? estiloDe(id) : null; }
     function estilarCartel(el, e) {
         const v = varsDe(e.g, e.g2); for (const k in v) el.style.setProperty(k, v[k]);
         el.style.borderColor = e.g;
-        el.style.background = e.bg ? 'linear-gradient(160deg,' + e.bg + ',#050302 85%)'
-            : 'linear-gradient(160deg,rgba(' + hexRgb(e.g) + ',.22),transparent 80%),linear-gradient(160deg,#0d0a04,#050302)';
+        if (e.claro) {
+            el.classList.add('psc-t-claro');
+            el.style.background = 'linear-gradient(160deg,#ffffff,#e4e4e7 85%)';
+            el.style.color = '#111';
+        } else {
+            el.classList.remove('psc-t-claro');
+            el.style.background = e.bg ? 'linear-gradient(160deg,' + e.bg + ',#050302 85%)'
+                : 'linear-gradient(160deg,rgba(' + hexRgb(e.g) + ',.22),transparent 80%),linear-gradient(160deg,#0d0a04,#050302)';
+        }
         el.style.boxShadow = '0 18px 50px rgba(0,0,0,.7),0 0 34px ' + v['--dark-glow'];
     }
     function cartel(o) { cola.push(o); if (!mostrando) siguiente(); }
@@ -1366,8 +1404,9 @@ body.psc-neon-global .pcm-fab:hover {
         mostrando = true;
         const t = h('div', 'psc-t'); t.setAttribute('translate', 'no'); t.setAttribute('role', 'status');
         t.innerHTML = '<div class="psc-coin">P</div><div><div class="psc-t1"></div><div class="psc-t2"></div></div><div class="psc-bar"></div>' + '<i class="psc-sp"></i>'.repeat(6);
-        const est = colorCartel(S.equipped && S.equipped.cartel);
+        const est = estiloCartelActual();
         if (est) estilarCartel(t, est);
+        else if (document.body.classList.contains('psc-claro')) estilarCartel(t, estiloDe('cartel_claro'));
         const t1 = t.querySelector('.psc-t1'), t2 = t.querySelector('.psc-t2');
         if (o.titulo) { t1.textContent = o.titulo; }
         else { t1.append('¡Ganaste ', Object.assign(h('b'), { textContent: fmt(o.monto) }), ' PichiCoins!'); }
@@ -1999,7 +2038,7 @@ body.psc-neon-global .pcm-fab:hover {
         t.innerHTML = '<div class="psc-coin">P</div><div><div class="psc-t1">¡Ganaste <b>100</b> PichiCoins!</div><div class="psc-t2">por probar este ítem</div></div><div class="psc-bar"></div>' + '<i class="psc-sp"></i>'.repeat(6);
         const est = previewState && previewState.item.slot === 'cartel'
             ? estiloDe(previewState.item.id)
-            : colorCartel(S.equipped && S.equipped.cartel);
+            : estiloCartelActual();
         if (est) estilarCartel(t, est);
         document.body.append(t);
         setTimeout(() => { if (t.parentNode) t.remove(); }, 4600);
@@ -2168,14 +2207,14 @@ body.psc-neon-global .pcm-fab:hover {
         if (esIndex) { r.style.removeProperty('background-color'); r.style.removeProperty('color'); }
         if (!c) return;
         const v = varsDe(c.g, c.g2); for (const k in v) b.style.setProperty(k, v[k]);
-        if (esIndex) { b.style.setProperty('--ctxt', c.tx); r.style.backgroundColor = c.bg; r.style.color = c.tx; }
+        if (esIndex) { b.style.setProperty('--ctxt', c.tx); b.style.setProperty('--cbg', c.bg); r.style.backgroundColor = c.bg; r.style.color = c.tx; }
     }
     function aplicarEfectos(over) {
         /* Los temas, marcos y el modo neón son SOLO para PichonApps (index). En las apps no se aplica nada. */
         if (!esIndex) return;
         const b = document.body, eq = Object.assign({}, S.equipped || {});
         if (over) eq[over.slot] = over.id;
-        [...b.classList].filter(c => c.startsWith('psc-own-') || c === 'psc-neon-global' || c === 'psc-neon-dual' || c === 'psc-neon-dual-3' || c === 'psc-neon-dual-4').forEach(c => b.classList.remove(c));
+        [...b.classList].filter(c => c.startsWith('psc-own-') || c === 'psc-claro' || c === 'psc-neon-global' || c === 'psc-neon-dual' || c === 'psc-neon-dual-3' || c === 'psc-neon-dual-4').forEach(c => b.classList.remove(c));
         b.style.removeProperty('--nd1'); b.style.removeProperty('--nd2'); b.style.removeProperty('--nd3'); b.style.removeProperty('--nd4');
         let cus = null;
 
@@ -2212,6 +2251,8 @@ body.psc-neon-global .pcm-fab:hover {
                 const temaId = eq.neon_tema_id || eq.tema || 'tema_esmeralda';
                 if (temaId === 'tema_dia') { const p = paletaDia(); hex = p.g; hex2 = p.g2; }
                 else if (temaId.startsWith('ctema_')) { const c = S.custom.find(x => x.id === temaId.slice(6)); if (c) { hex = c.g; hex2 = c.g2; } }
+                else if (temaId === 'tema_claro') { hex = '#ffffff'; hex2 = '#e5e5e5'; }
+                else if (temaId === 'tema_oscuro') { hex = '#ffffff'; hex2 = '#ffffff'; }
                 else { const t = THEMES.find(x => 'tema_' + x[0] === temaId); if (t) { hex = t[2]; hex2 = t[3]; } }
             }
 
@@ -2237,7 +2278,7 @@ body.psc-neon-global .pcm-fab:hover {
         }
 
         if (!globalNeonApplied) {
-            ['--gold', '--gold2', '--line', '--line-s', '--glow', '--dark-glow'].forEach(k => b.style.removeProperty(k));
+            ['--gold', '--gold2', '--on-gold', '--line', '--line-s', '--glow', '--dark-glow'].forEach(k => b.style.removeProperty(k));
         }
 
         for (const slot in eq) {
@@ -2247,6 +2288,7 @@ body.psc-neon-global .pcm-fab:hover {
             if (id === 'marco_neon') id = 'marco_neon_cian';
             if (!id || slot === 'cartel') continue;
             if (!(over && over.slot === slot) && !posee(id)) continue;
+            if (PALETAS_FIJAS[id]) { cus = PALETAS_FIJAS[id]; b.classList.add('psc-own-tema_custom'); if (id === 'tema_claro') b.classList.add('psc-claro'); continue; }
             if (id === 'tema_dia') { cus = paletaDia(); b.classList.add('psc-own-tema_custom'); continue; }
             if (id.startsWith('ctema_')) { cus = S.custom.find(x => x.id === id.slice(6)) || null; if (cus) b.classList.add('psc-own-tema_custom'); continue; }
             b.classList.add('psc-own-' + id);
@@ -2347,6 +2389,86 @@ body.psc-neon-global .pcm-fab:hover {
     } else {
         escanearAppsNuevas();
     }
+    const T = 'body[class*="psc-own-tema_"]', N = 'body.psc-neon-global';
+    const shareCSS = (P, on) => `
+${P} #pf-share-btn{background:var(--gold)!important;color:${on}!important;border-color:var(--gold2)!important}
+${P} #pf-share-btn:hover{background:${on}!important;color:var(--gold)!important;border-color:var(--gold)!important}
+${P} #pf-share-box{border-color:var(--gold)!important}
+${P} #pf-share-box h2,${P} .pf-share-sub{color:var(--gold2)!important}
+${P} #pf-share-link{color:var(--gold2);border-color:var(--line-s)}
+${P} #pf-share-copy{background:var(--gold);color:${on}}
+${P} #pf-share-copy:hover{background:${on};color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+${P} #pf-share-apps a,${P} #pf-share-native{border-color:var(--line-s)}
+${P} #pf-share-apps a:hover,${P} #pf-share-native:hover{background:var(--gold)!important;color:${on}!important;border-color:var(--gold)!important}
+${P} #pf-share-close{border-color:var(--line-s)}
+${P} #pf-share-close:hover{background:var(--gold);color:${on};border-color:var(--gold)}`;
+
+    const CSS5 = `
+/* ===== HOVER: fondo y texto siempre opuestos al estado normal ===== */
+${T} #psc-btn.cuenta:hover{color:var(--on-gold,#111)!important;border-color:var(--gold2)}
+${N} #psc-btn.cuenta:hover{color:#050505!important}
+${T} #psi-btn{color:var(--on-gold,#111)}
+${T} .pcm-fab:hover,${T} .pcm-send:hover:not(:disabled),${T} .pcm-down:hover,${T} .pcm-vid:hover,${T} .pcm-hs:hover,
+${T} .pf-close:hover,${T} .ps-cb-btn-sec:hover,${T} .ps-cb-btn-pri{color:var(--on-gold,#111)!important}
+${T} .ps-cb-btn-pri:hover{background:var(--gold2)!important;color:var(--on-gold,#111)!important}
+.psc-x:hover::before,.psc-x:hover::after,.psc-pv-x:hover::before,.psc-pv-x:hover::after{background:var(--on-gold,#111)}
+${T} .psc-buy.ok{color:var(--on-gold,#111)}
+${T} .psc-eq-item.equipped .psc-eq-btn,${T} .psc-eq-item.equipped .psc-eq-btn:hover{color:var(--on-gold,#111)}
+${N} .pf-close:hover,${N} .psi-x:hover,${N} .pcm-x:hover{color:#050505!important}
+
+/* ===== BOTÓN Y PANEL COMPARTIR ===== */
+${shareCSS(T, 'var(--on-gold,#111)')}
+${shareCSS(N, '#050505')}
+
+/* ===== TEMA CLARO ===== */
+.psc-t-claro .psc-t2,.psc-t-claro .psc-rk2{color:#333}
+.psc-t-claro .psc-t1 b,.psc-t-claro .psc-rk2 b{color:#000;text-shadow:none}
+body.psc-claro .by{color:#555}
+body.psc-claro #psc-racha small{color:#555}
+@media(max-width:600px){body.psc-claro #psc-racha{background:rgba(255,255,255,.85)!important}}
+
+body.psc-claro .psc-card,body.psc-claro .pf-card,body.psc-claro #pf-share-box,body.psc-claro .psc-pv-card,body.psc-claro .psc-reset-card{background:#fff!important;color:#111}
+body.psc-claro .psc-hd,body.psc-claro .pf-header{background:rgba(0,0,0,.04);border-bottom-color:rgba(0,0,0,.2)}
+body.psc-claro .psc-hd h2,body.psc-claro .pf-header h2,body.psc-claro .pf-body h3,body.psc-claro .psc-h4,body.psc-claro .psc-tt,body.psc-claro .psc-pv-hd h2,body.psc-claro .psc-big{color:var(--gold2)!important;text-shadow:none}
+body.psc-claro .psc-big b{color:#000}
+body.psc-claro .psc-tx,body.psc-claro .psc-row,body.psc-claro .pf-body,body.psc-claro .pf-body p,body.psc-claro .psc-pv-desc,body.psc-claro .psc-eq-desc{color:#333}
+body.psc-claro .psc-row small,body.psc-claro .psc-empty{color:#666}
+body.psc-claro .psc-acc{background:#f4f4f5;border-color:rgba(0,0,0,.2)}
+body.psc-claro .psc-acc-h{color:#111}
+body.psc-claro .psc-acc-h:hover{background:rgba(0,0,0,.06)}
+body.psc-claro .psc-item{background:#f7f7f8;border-color:#d4d4d8}
+body.psc-claro .psc-item.own{background:rgba(0,0,0,.06);border-color:var(--gold)}
+body.psc-claro .psc-item-t{color:#111}
+body.psc-claro .psc-item p{color:#52525b}
+body.psc-claro .psc-price-old{color:#777}
+body.psc-claro .psc-buy{background:#111;color:#fff;border-color:#111}
+body.psc-claro .psc-buy:hover:not(:disabled){background:#fff;color:#111}
+body.psc-claro .psc-buy.ok{background:var(--gold);color:#fff;border-color:var(--gold)}
+body.psc-claro .psc-pv{background:#e4e4e7;color:#111;border-color:#a1a1aa}
+body.psc-claro .psc-pv:hover{background:#fff;color:#111;border-color:#111}
+body.psc-claro .psc-eq-item{border-bottom-color:#d4d4d8}
+body.psc-claro .psc-eq-name,body.psc-claro .psc-pv-name{color:#111}
+body.psc-claro .psc-eq-btn,body.psc-claro .psc-pv-close{background:#e4e4e7;color:#111;border-color:#a1a1aa}
+body.psc-claro .psc-eq-btn:hover,body.psc-claro .psc-pv-close:hover{background:#111;color:#fff}
+body.psc-claro .psc-eq-item.equipped .psc-eq-name{color:var(--gold2)}
+body.psc-claro .psc-eq-item.equipped .psc-eq-btn{background:var(--gold);color:#fff;border-color:var(--gold)}
+body.psc-claro .psc-eq-item.equipped .psc-eq-btn:hover{background:#000;color:#fff}
+body.psc-claro .psc-pv-demo{background:#f4f4f5;border-color:#d4d4d8}
+body.psc-claro #psc-btn.cuenta{background:#fff;border-color:var(--gold)}
+body.psc-claro #psc-btn.cuenta:hover{background:linear-gradient(135deg,var(--gold2),var(--gold))}
+
+/* Barra superior, pie, cookies y Compartir en claro */
+body.psc-claro #pichisoft-topbar{background:rgba(255,255,255,.92)}
+body.psc-claro #pichisoft-topbar>*:hover{color:#000!important;text-shadow:none!important}
+body.psc-claro .pf-footer{background:#fff;border-color:var(--gold)}
+body.psc-claro .pf-btn:hover{color:#000!important;text-shadow:none}
+body.psc-claro .pf-body a:hover,body.psc-claro .ps-cb-text a:hover{color:#000!important;text-shadow:none}
+body.psc-claro #ps-cookie-banner{background:#fff}
+body.psc-claro .ps-cb-text{color:#333}
+body.psc-claro #pf-share-link{background:#f4f4f5}
+body.psc-claro #pf-share-apps a,body.psc-claro #pf-share-native{background:#f4f4f5;color:#111!important}
+body.psc-claro #pf-share-close{background:#e4e4e7;color:#111}
+`;
     /* ================================== INICIO ================================== */
     const st = document.createElement('style'); st.id = 'psc-style'; st.textContent = tint(CSS); document.head.appendChild(st);
     const CSS_PREVIEW = `
@@ -2499,7 +2621,7 @@ body.psc-preview-mode:has(.pf-modal.open) #psc-preview-bar {
 }
 
 `;
-    const st2 = document.createElement('style'); st2.id = 'psc-style2'; st2.textContent = CSS2 + CSS3 + CSS4 + CSS_PREVIEW; document.head.appendChild(st2);
+    const st2 = document.createElement('style'); st2.id = 'psc-style2'; st2.textContent = CSS2 + CSS3 + CSS4 + CSS_PREVIEW + CSS5; document.head.appendChild(st2);
     if (esIndex) {
         document.body.classList.add('psc-idx');
 
