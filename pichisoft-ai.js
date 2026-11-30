@@ -77,6 +77,8 @@
 
     /* ============ 1) CONFIGURACIÓN GENERAL ============ */
     const CFG = {
+        // ← NUEVO: URL de tu Worker de Cloudflare
+        workerUrl: "https://rai-pichisoft.rainierodaniele.workers.dev/",
         nombre: 'rAI',
         descripcion: '¿Necesitas ayuda con algo que tenga que ver con Pichisoft? Habla con la rAI.',
         tooltip: 'Chat con la RAI',
@@ -967,6 +969,43 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         if (busy || !log) return;
         log.textContent = ''; FORM = null; ultimoId = null; ultimoNodo = null; bienvenida();
     }
+    /* ---------- Llamada a la IA real (Gemini a través del Worker) ---------- */
+    async function preguntarIA(texto) {
+        const historial = [];
+        // Tomamos los últimos mensajes del chat para que tenga contexto
+        if (log) {
+            const msgs = log.querySelectorAll('.pai-msg');
+            msgs.forEach(m => {
+                const esUser = m.classList.contains('pai-user');
+                const txt = m.innerText.trim();
+                if (txt) historial.push({
+                    role: esUser ? 'user' : 'assistant',
+                    content: txt
+                });
+            });
+        }
+
+        const nombre = (window.Pichisoft && window.Pichisoft.user && window.Pichisoft.user.name) || 'usuario';
+
+        try {
+            const res = await fetch(CFG.workerUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: texto,
+                    history: historial.slice(-8),
+                    userName: nombre
+                })
+            });
+
+            const data = await res.json();
+            if (data.reply) return data.reply;
+            return data.error || 'No pude obtener respuesta de la IA.';
+        } catch (e) {
+            console.error(e);
+            return 'No tengo conexión con la IA en este momento. Podés intentar de nuevo o escribir "ayuda".';
+        }
+    }
     function enviarTexto(txt) {
         txt = (txt || '').trim(); if (!txt || busy) return;
         if (FORM && FORM.activo) {            // formulario en curso: acepta escribir la opción o "cancelar"
@@ -980,7 +1019,16 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         }
         const r = buscar(txt);
         if (r.nodo && r.nodo.accion === 'borrar') { limpiarChat(); return; }
-        mostrarUsuario(txt); responder(r.nodo || noEntendido(r.sug));
+        mostrarUsuario(txt);
+
+        // Si el motor local encontró una buena respuesta → usamos esa
+        if (r.nodo && !r.nodo.noent) {
+            responder(r.nodo);
+            return;
+        }
+
+        // Si no entendió → preguntamos a la IA real
+        responderConIA(txt);
     }
     function enviarNodo(n) {                  // botón rápido o atajo
         if (busy || (n.ok && !n.ok())) return;
@@ -1006,6 +1054,39 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         } catch (e) { console.error(e); }
         busy = false; card.classList.remove('busy');
         if (inicia) iniciarForm();
+    }
+    async function responderConIA(textoUsuario) {
+        busy = true;
+        card.classList.add('busy');
+
+        const msg = el('div', 'pai-msg pai-ai');
+        const cuerpo = el('div');
+        log.append(msg);
+
+        // Mostramos "Pensando..."
+        const think = el('div', 'pai-think');
+        think.append(el('span', 'pai-live', 'Pensando con la IA...'));
+        msg.append(think);
+        log.scrollTop = log.scrollHeight;
+
+        try {
+            const respuesta = await preguntarIA(textoUsuario);
+            think.remove();
+
+            // Convertimos la respuesta de Gemini a líneas para el motor de formato
+            const lineas = respuesta.split('\n');
+            msg.append(cuerpo);
+            bloques(lineas, cuerpo, nodoNuevo(0));
+            await revelar(cuerpo);
+        } catch (e) {
+            think.remove();
+            cuerpo.textContent = 'Ocurrió un error al consultar la IA.';
+            msg.append(cuerpo);
+            console.error(e);
+        }
+
+        busy = false;
+        card.classList.remove('busy');
     }
     function abrirPanel(k) {
         const p = PANELES[k]; if (!p) return;
@@ -1137,14 +1218,14 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         }
         return !!(bar && pie);
     }
-     function iniciar() {
+    function iniciar() {
         const P = window.Pichisoft;
         if (P && typeof P.onAuth === 'function') P.onAuth(u => { usuario = !!u; sincronizar(); });
         else usuario = !!(P && P.user);
-        
+
         // En lugar de detenerse, revisa cada 1 segundo para siempre.
         // Es una operación súper liviana y asegura que el botón vuelva si se recarga la barra.
-        setInterval(sincronizar, 1000); 
+        setInterval(sincronizar, 1000);
     }
     iniciar();
 
