@@ -388,7 +388,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     }
 
     /* ---------- Render de texto enriquecido (todo con textContent) ---------- */
-    const RX = /\{(panel|copiar):([^}]*)\}|\[([^\]]+)\]\(([^)\s]+)\)|\[([^\]]+)\]|\*\*(.+?)\*\*|[`~]([^`~]+)[`~]|\*([^*]+)\*/;
+    const RX = /\{(panel|copiar):([^}]*)\}|\[([^\]]+)\]\(([^)]+)\)|\[([^\]]+)\]|\*\*(.+?)\*\*|[`~]([^`~]+)[`~]|\*([^*]+)\*/;
 
     function copiar(txt, span) {
         const ok = () => { span.textContent = '¡Copiado!'; setTimeout(() => { span.textContent = 'Copiar'; }, 1500); };
@@ -414,7 +414,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 b.onclick = () => copiar(m[2].trim(), s);
                 w.append(c, b); dest.append(w);
             } else if (m[3]) {
-                const href = m[4] === 'gmail' ? GMAIL : m[4] === 'formulario' ? urlFormulario() : m[4];
+                let href = m[4].trim();
+                href = href === 'gmail' ? GMAIL : href === 'formulario' ? urlFormulario() : href.replace(/\s/g, '%20');
                 if (/^https?:\/\//i.test(href)) {
                     const a = el('a', null, m[3]); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; dest.append(a);
                 } else dest.append(m[0]);
@@ -679,10 +680,20 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
     /* ---------- Dibujar / restaurar ---------- */
     const plano = s => s.replace(/^(\s*-\s+)\[([^\]]+)\]\s*$/, '$1$2');
+    function cajaPenso(secs, th) {
+        const w = el('div', 'pai-think'), txt = 'Pensó durante ' + secs + ' s';
+        const ls = String(th || '').replace(/\*\*/g, '').split('\n').map(s => s.trim()).filter(Boolean);
+        if (!ls.length) { w.append(el('span', null, txt)); return w; }
+        const b = el('button', 'pai-think-b', txt), l = el('div', 'pai-steps');
+        b.type = 'button'; ls.forEach(s => l.append(el('div', null, s)));
+        b.onclick = () => { l.classList.toggle('open'); b.classList.toggle('open'); log.scrollTop = log.scrollHeight; };
+        w.append(b, l); return w;
+    }
     function dibujarUsuario(txt) { const d = el('div', 'pai-msg pai-user'); inline(txt, d, false, null); log.append(d); }
-    function dibujarIA(lineas, k) {
+    function dibujarIA(lineas, k, meta) {
         const nd = (k && REGK[k]) || (!k && recuperar(lineas)) || null;
         const m = el('div', 'pai-msg pai-ai'), b = el('div');
+        if (meta && meta.s) m.append(cajaPenso(meta.s, meta.th));
         bloques(nd ? lineas : lineas.map(plano), b, nd || nodoNuevo(0)); m.append(b); log.append(m);
     }
     function mostrarUsuario(txt) {
@@ -697,7 +708,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         log.textContent = ''; FORM = null;
         const c = act();
         if (!c.msgs.length) bienvenida();
-        else c.msgs.forEach(m => m.r === 'u' ? dibujarUsuario(m.t) : dibujarIA(m.l, m.k));
+        else c.msgs.forEach(m => m.r === 'u' ? dibujarUsuario(m.t) : dibujarIA(m.l, m.k, m));
         log.scrollTop = log.scrollHeight;
         pintarLista();
     }
@@ -733,7 +744,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         if (id !== CH.act) { CH.act = id; guardar(); pintarChat(); }
         cerrarChats();
     }
-    function nuevoChat() { if (busy) return; crearChat(); pintarChat(); cerrarChats(); inp.focus(); }
+    function nuevoChat() { if (busy) return; crearChat(); pintarChat(); cerrarChats(); enfocar(); }
     async function renombrar(id) {
         if (busy) return;
         const c = CH.chats.find(x => x.id === id); if (!c) return;
@@ -863,7 +874,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
     /* ---------- Chat ---------- */
     let modal = null, log = null, inp = null, card = null, busy = false;
-
+    let actualizarInput = () => { };
+    const enfocar = () => { if (!matchMedia('(pointer: coarse)').matches) inp.focus(); };   // en móvil no abre el teclado solo
     function enviarTexto(txt) {
         txt = (txt || '').trim(); if (!txt || busy) return;
         if (FORM && FORM.activo) {
@@ -911,12 +923,15 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         const think = el('div', 'pai-think');
         think.append(el('span', 'pai-live', 'Pensando...'));
         msg.append(think); log.scrollTop = log.scrollHeight;
+        const t0 = Date.now();
         try {
             const r = await preguntarIA(texto);
             think.remove();
+            const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+            if (r.ok) msg.append(cajaPenso(secs, r.th));
             const lineas = r.t.split('\n');
             msg.append(cuerpo); bloques(lineas, cuerpo, nodoNuevo(0));
-            if (r.ok) guardarMsg({ r: 'a', l: lineas, k: '' });
+            if (r.ok) guardarMsg({ r: 'a', l: lineas, k: '', s: secs, th: r.th || '' });
             await revelar(cuerpo);
         } catch (e) {
             think.remove();
@@ -933,7 +948,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         const s = inp.selectionStart, e = inp.selectionEnd, v = inp.value;
         inp.value = v.slice(0, s) + m + v.slice(s, e) + m + v.slice(e);
         const pos = s === e ? s + m.length : e + m.length * 2;
+        actualizarInput();
         inp.focus(); inp.setSelectionRange(pos, pos);
+
     }
 
     const CSS = `
@@ -1017,6 +1034,15 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 .pai-dlgr .pai-f{width:auto;padding:0 14px;height:34px}
 .pai-danger{border-color:#c0392b!important;color:#ff8a80!important}
 .pai-danger:hover{background:#c0392b!important;color:#fff!important}
+.pai-row{align-items:flex-end}
+.pai-row textarea{flex:1;min-width:0;box-sizing:border-box;height:38px;max-height:140px;resize:none;overflow-y:auto;line-height:1.4;background:#000;border:1px solid #333;border-radius:10px;color:#fff;padding:8px 12px;font:16px/1.4 Verdana,sans-serif;outline:0}
+.pai-row textarea:focus{border-color:var(--gold,#d4af37)}
+.pai-user{white-space:pre-wrap}
+.pai-send:disabled{opacity:.3;cursor:not-allowed;filter:grayscale(.6)}
+.pai-ai a,.pai-chipb{transition:transform .18s,box-shadow .18s,background .18s,color .18s,border-color .18s}
+.pai-ai a{display:inline-block;padding:0 10px;margin:1px;border-radius:999px;text-decoration:none;color:var(--gold2,#e8c872);background:rgba(255,255,255,.05);background:color-mix(in srgb,var(--gold,#d4af37) 14%,transparent);border:1px solid rgba(255,255,255,.14);border:1px solid color-mix(in srgb,var(--gold,#d4af37) 45%,transparent)}
+.pai-ai a:hover,.pai-ai a:focus-visible,.pai-chipb:hover{background:linear-gradient(135deg,var(--gold2,#f3d98b),var(--gold,#d4af37))!important;color:#15110a!important;border-color:transparent!important;transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.35);box-shadow:0 6px 18px color-mix(in srgb,var(--gold,#d4af37) 40%,transparent)}
+.pai-ai a:active,.pai-chipb:active{transform:translateY(0) scale(.98)}
 `;
 
     function crear() {
@@ -1031,9 +1057,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             '<button class="pai-f" type="button" data-m="**" aria-label="Negrita"><b>B</b></button>' +
             '<button class="pai-f" type="button" data-m="*" aria-label="Cursiva"><i>I</i></button>' +
             '<button class="pai-f" type="button" data-m="~" aria-label="Monoespaciado"><span style="font-family:monospace">&lt;/&gt;</span></button>' +
-            '<input type="text" autocomplete="off" spellcheck="false"><button class="pai-send" type="button" aria-label="Enviar"><i class="pai-ico"></i></button></div></div>';
+            '<textarea rows="1" autocomplete="off" spellcheck="false"></textarea><button class="pai-send" type="button" aria-label="Enviar" disabled><i class="pai-ico"></i></button></div></div>';
         document.body.append(modal);
-        card = modal.querySelector('.pai-card'); log = modal.querySelector('.pai-log'); inp = modal.querySelector('input');
+        card = modal.querySelector('.pai-card'); log = modal.querySelector('.pai-log'); inp = modal.querySelector('.pai-row textarea');
         inp.maxLength = 800;
         modal.querySelector('h2').textContent = CFG.nombre;
         modal.querySelector('.pai-desc').textContent = CFG.descripcion;
@@ -1049,9 +1075,19 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         modal.querySelector('.pf-close').onclick = cerrar;
         modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
         modal.querySelectorAll('.pai-f[data-m]').forEach(b => b.onclick = () => envolver(b.dataset.m));
-        const enviar = () => { if (busy) return; const v = inp.value; inp.value = ''; enviarTexto(v); inp.focus(); };
-        modal.querySelector('.pai-send').onclick = enviar;
-        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); enviar(); } });
+        const send = modal.querySelector('.pai-send');
+        const ajustar = () => {
+            inp.style.height = 'auto';
+            inp.style.height = Math.min(inp.scrollHeight + 2, 140) + 'px';
+            send.disabled = !inp.value.trim();
+        };
+        actualizarInput = ajustar;
+        const enviar = () => { if (busy || !inp.value.trim()) return; const v = inp.value; inp.value = ''; ajustar(); enviarTexto(v); enfocar(); };
+        send.onclick = enviar;
+        inp.addEventListener('input', ajustar);
+        inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); }   // Shift+Enter = nueva línea
+        });
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape' && abierto()) { if (side && side.classList.contains('open')) cerrarChats(); else cerrar(); }
         });
@@ -1064,7 +1100,6 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         document.documentElement.style.overflow = 'hidden';
         if (!CH || CH.uid !== uidK()) { cargar(); pintarChat(); }
         else if (Date.now() - ultNube > 60000) cargarNube();
-        setTimeout(() => inp.focus(), 50);
     }
     function cerrar() {
         if (!modal) return;
