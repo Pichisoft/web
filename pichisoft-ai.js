@@ -966,44 +966,29 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         bloques(CFG.bienvenida.map(dinamico), cuerpo, n); msg.append(cuerpo); log.append(msg);
     }
     function limpiarChat() {
+        HIST.length = 0;
         if (busy || !log) return;
         log.textContent = ''; FORM = null; ultimoId = null; ultimoNodo = null; bienvenida();
     }
     /* ---------- Llamada a la IA real (Gemini a través del Worker) ---------- */
+
+    const HIST = [];   // arriba, junto a "let ultimoId..."
+
     async function preguntarIA(texto) {
-        const historial = [];
-        // Tomamos los últimos mensajes del chat para que tenga contexto
-        if (log) {
-            const msgs = log.querySelectorAll('.pai-msg');
-            msgs.forEach(m => {
-                const esUser = m.classList.contains('pai-user');
-                const txt = m.innerText.trim();
-                if (txt) historial.push({
-                    role: esUser ? 'user' : 'assistant',
-                    content: txt
-                });
-            });
-        }
-
         const nombre = (window.Pichisoft && window.Pichisoft.user && window.Pichisoft.user.name) || 'usuario';
-
         try {
             const res = await fetch(CFG.workerUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    message: texto,
-                    history: historial.slice(-8),
-                    userName: nombre
-                })
+                body: JSON.stringify({ message: texto, history: HIST.slice(-8), userName: nombre })
             });
-
             const data = await res.json();
-            if (data.reply) return data.reply;
-            return data.error || 'No pude obtener respuesta de la IA.';
+            const reply = data.reply || data.error || 'No pude obtener respuesta de la IA.';
+            if (data.reply) { HIST.push({ role: 'user', content: texto }, { role: 'assistant', content: data.reply }); }
+            return reply;
         } catch (e) {
             console.error(e);
-            return 'No tengo conexión con la IA en este momento. Podés intentar de nuevo o escribir "ayuda".';
+            return 'No tengo conexión con la IA en este momento. Puedes intentar de nuevo o escribir "ayuda".';
         }
     }
     function enviarTexto(txt) {
