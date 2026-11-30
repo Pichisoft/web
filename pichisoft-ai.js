@@ -965,32 +965,51 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         const msg = el('div', 'pai-msg pai-ai'), cuerpo = el('div'), n = nodoNuevo(0);
         bloques(CFG.bienvenida.map(dinamico), cuerpo, n); msg.append(cuerpo); log.append(msg);
     }
+    const HIST = [];
+
     function limpiarChat() {
-        HIST.length = 0;
         if (busy || !log) return;
+        HIST.length = 0;
         log.textContent = ''; FORM = null; ultimoId = null; ultimoNodo = null; bienvenida();
     }
-    /* ---------- Llamada a la IA real (Gemini a través del Worker) ---------- */
 
-    const HIST = [];   // arriba, junto a "let ultimoId..."
+    /* ---------- Llamada a la IA real (Gemini a través del Worker) ---------- */
+    async function getIdToken() {
+        const vias = [
+            () => {
+                const a = window.PichisoftFirebase && window.PichisoftFirebase.auth;
+                return a && a.currentUser && a.currentUser.getIdToken();
+            },
+            () => {
+                const P = window.Pichisoft;
+                return P && typeof P.getIdToken === 'function' && P.getIdToken();
+            }
+        ];
+        for (const v of vias) {
+            try { const t = await v(); if (t) return t; } catch (e) { }
+        }
+        return '';
+    }
 
     async function preguntarIA(texto) {
         const nombre = (window.Pichisoft && window.Pichisoft.user && window.Pichisoft.user.name) || 'usuario';
         try {
+            const idToken = await getIdToken();
             const res = await fetch(CFG.workerUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: texto, history: HIST.slice(-8), userName: nombre })
+                body: JSON.stringify({ message: texto, history: HIST.slice(-8), userName: nombre, idToken })
             });
             const data = await res.json();
             const reply = data.reply || data.error || 'No pude obtener respuesta de la IA.';
-            if (data.reply) { HIST.push({ role: 'user', content: texto }, { role: 'assistant', content: data.reply }); }
+            if (data.reply) HIST.push({ role: 'user', content: texto }, { role: 'assistant', content: data.reply });
             return reply;
         } catch (e) {
             console.error(e);
             return 'No tengo conexión con la IA en este momento. Puedes intentar de nuevo o escribir "ayuda".';
         }
     }
+
     function enviarTexto(txt) {
         txt = (txt || '').trim(); if (!txt || busy) return;
         if (FORM && FORM.activo) {            // formulario en curso: acepta escribir la opción o "cancelar"
@@ -1007,7 +1026,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         mostrarUsuario(txt);
 
         // Si el motor local encontró una buena respuesta → usamos esa
-        if (r.nodo && !r.nodo.noent) {
+        if (r.nodo && !r.nodo.noent && norm(txt).split(' ').length <= 6) {
             responder(r.nodo);
             return;
         }
