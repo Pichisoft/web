@@ -636,10 +636,12 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     async function pintarPanelModo() {
         if (!modoPanel) return;
         modoPanel.textContent = '';
-        const owned = modosComprados(), act2 = modoActivo();
+        const owned = modosComprados();
         const refrescando = el('div', 'pai-mref', 'Actualizando…'); modoPanel.append(refrescando);
         const ownedFresh = await refrescarComprados();
         refrescando.remove();
+        const act2 = modoActivo();
+        actualizarBotonModo();
         ORDEN.forEach(key => {
             const info = MODOS[key], tiene = key === 'simple' || ownedFresh.includes(key);
             const card2 = el('div', 'pai-mcard' + (act2 === key ? ' on' : ''));
@@ -1159,7 +1161,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             const data = await res.json();
             if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: data.thoughts || '', calls: data.calls || [], sources: data.sources || [] };
             return { ok: false, t: data.error || 'No pude obtener respuesta de la IA.' };
-        } catch (e) { console.error(e); return { ok: false, t: 'No tengo conexión en este momento. Intenta de nuevo.' }; }
+        } catch (e) {
+            if (e && e.name === 'AbortError') throw e;
+            console.error(e);
+            return { ok: false, t: 'No tengo conexión en este momento. Intenta de nuevo.' };
+        }
     }
     function detener() {
         stopRequested = true;
@@ -1186,19 +1192,10 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
     function crearPasosEnVivo() {
         const wrap = el('div', 'pai-think');
-        const b = el('button', 'pai-think-b open', 'Pensando…');
+        const b = el('button', 'pai-think-b', 'Pensando…');
         b.type = 'button';
-        const steps = el('div', 'pai-steps open');
-        wrap.append(b, steps);
-        const pasos = ['Analizando tu mensaje…', 'Consultando información…', 'Redactando respuesta…'];
-        let i = 0;
-        const t = setInterval(() => {
-            if (i >= pasos.length) { clearInterval(t); return; }
-            steps.append(el('div', null, pasos[i++]));
-            log.scrollTop = log.scrollHeight;
-        }, 1700);
-        b.onclick = () => { steps.classList.toggle('open'); b.classList.toggle('open'); };
-        wrap._stop = () => clearInterval(t);
+        wrap.append(b);
+        wrap._stop = () => { };
         return wrap;
     }
     async function responderConIA(texto, esReintento) {
@@ -1223,7 +1220,12 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         const t0 = Date.now();
         try {
             let r = await llamarIA(texto, imgsEnviar, textosEnviar, abortCtrl.signal);
-            if (stopRequested) return;
+            if (stopRequested) {
+                think._stop?.();
+                holder.textContent = '';
+                holder.append(el('div', null, 'Has interrumpido a la rAI.'));
+                return;
+            }
             registrarEnvio(activo);
             let extraTotal = '';
             if (r.ok && r.calls && r.calls.length) {
@@ -1239,9 +1241,12 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                     if (r2.ok) r = r2;
                 }
             }
-            if (stopRequested) return;
-            think._stop?.();
-            think.remove();
+            if (stopRequested) {
+                think._stop?.();
+                holder.textContent = '';
+                holder.append(el('div', null, 'Has interrumpido a la rAI.'));
+                return;
+            }
             if (!holder.parentNode) return;
             const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
             if (r.ok) {
@@ -1263,8 +1268,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             }
         } catch (e) {
             think._stop?.();
-            if (e.name === 'AbortError') {
-                holder.remove();
+            if (e.name === 'AbortError' || stopRequested) {
+                holder.textContent = '';
+                holder.append(el('div', null, 'Has interrumpido a la rAI.'));
             } else {
                 console.error(e);
                 think.remove();
@@ -1403,7 +1409,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 .pai-send{width:38px;height:38px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold2,#f1d98a),var(--gold,#d4af37));color:#1a1405;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pai-send:disabled{opacity:.3;cursor:not-allowed}
 .pai-send .pai-ico,.pai-f .pai-ico{width:17px;height:17px}
-.pai-card.busy .pai-send,.pai-card.busy .pai-f,.pai-card.busy .pai-modob{opacity:.5;pointer-events:none}
+.pai-card.busy .pai-f,.pai-card.busy .pai-modob{opacity:.5;pointer-events:none}
+.pai-card.busy .pai-send{opacity:1;pointer-events:auto}
 .pai-adjs{padding:0 14px}
 /* menú chats */
 .pai-menub{width:auto!important;padding:0 10px!important;margin-right:4px;height:30px!important;font-size:.78rem!important}
@@ -1489,6 +1496,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         const h2 = hdr.querySelector('h2'); h2.textContent = CFG.nombre;
         modoBtn = el('button', 'pai-f pai-modob');
         modoBtn.type = 'button'; modoBtn.append(el('span', 'pai-modo-txt', 'Tu modo: rAI Simple'));
+        actualizarBotonModo();
         modoBtn.onclick = () => { if (!busy) (modoPanel.classList.contains('open') ? cerrarModoPanel() : abrirModoPanel()); };
         hdr.insertBefore(modoBtn, hdr.querySelector('.pf-close'));
         const mb = el('button', 'pai-f pai-menub', '☰'); mb.type = 'button'; mb.title = 'Chats';
