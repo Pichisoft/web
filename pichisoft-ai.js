@@ -23,19 +23,340 @@
             desc: 'Charlas largas con su propio carácter.'
         },
         code: {
-            nombre: 'rAI Code', precio: 250, msjs: 15, costo: 100 / 15, cooldown: 2000, adj: 5,
+            nombre: 'rAI Code', precio: 70, msjs: 15, costo: 100 / 15, cooldown: 2000, adj: 5,
             desc: 'Simple + programar: archivos completos, arreglos de código con colores de sintaxis.'
         },
         mega: {
-            nombre: 'rAI Mega', precio: 600, msjs: 20, costo: 5, cooldown: 2000, adj: 8,
+            nombre: 'rAI Mega', precio: 120, msjs: 20, costo: 5, cooldown: 2000, adj: 8,
             desc: 'Code + crea alarmas, eventos, listas y notas por ti, y lee lo que ya guardaste.'
         },
         pro: {
-            nombre: 'rAI Pro', precio: 900, msjs: 30, costo: 100 / 30, cooldown: 1000, adj: 15,
+            nombre: 'rAI Pro', precio: 170, msjs: 30, costo: 100 / 30, cooldown: 1000, adj: 15,
             desc: 'Mega + memoria entre chats, se acuerda de vos y busca en la web.'
         }
     };
     const ORDEN = ['simple', 'code', 'mega', 'pro'];
+
+
+    const ACCIONES_RAPIDAS = `
+
+boton: Sobre la rAI
+id: rai
+dice: Quiero saber acerca de la rAI.
+pensando: 4
+paso: Buscando información sobre la rAI
+paso: Formulando respuesta...
+responde: ¡Hola! Por supuesto, aquí tienes información sobre la rAI.
+---
+# La rAI
+---
+La rAI es la asistente de Pichisoft: conoce Pichisoft y sus apps, te ayuda a contactar al equipo y también puede conversar contigo de cualquier tema. Escríbele lo que quieras.
+¿Quieres [saber acerca de Pichisoft]?
+
+atajo: saber acerca de Pichisoft
+dice: Quiero saber acerca de Pichisoft.
+ir: pichisoft
+
+
+boton: Trabaja con nosotros
+id: postular
+dice: Quiero trabajar con Pichisoft.
+pensando: 5
+paso: El usuario quiere postularse en el equipo Pichisoft, tendría que prepararme para hacerle un formulario.
+paso: Formulando respuesta...
+responde: ¡Hola! Perfecto.
+Dime si quieres que te [cree un formulario] para que te postules al Equipo Pichisoft.
+
+atajo: cree un formulario
+dice: Haceme un formulario por favor.
+pensando: 12
+paso: Permitir acceso a ser Admin
+paso: Interpretando nombre de usuario
+paso: Interpretando UID
+paso: Preparando preguntas
+paso: Creando un formulario
+paso: Compartiendo formulario...
+formulario: iniciar
+responde: Perfecto. Te haré unas preguntas para sumarte al Equipo Pichisoft.
+
+
+boton: Comunícate con nosotros
+id: contacto
+dice: Quiero comunicarme con el Equipo Pichisoft.
+pensando: 4
+paso: El usuario quiere comunicarse con nosotros. Necesito averiguar el email de Pichisoft.
+paso: Compartiendo email
+paso: Formulando respuesta...
+responde: ¡Hola! Por supuesto, comunícate aquí: **[contacto@pichisoft.cc](gmail)**.
+¿Quieres que te ayude a redactar el mensaje? Toca [Sí, ayúdame] o cuéntame de qué trata.
+
+atajo: Sí, ayúdame
+dice: Sí, quiero que me ayudes a redactar el mensaje.
+ia: Quiero escribirle un email al Equipo Pichisoft. Ayúdame a redactarlo.
+
+
+boton: Sobre Pichisoft
+id: pichisoft
+dice: Quiero saber acerca de Pichisoft.
+pensando: 5
+paso: El usuario quiere saber más acerca de Pichisoft. Debería ofrecerme para más ayuda, quizás ofreciéndole que lea nuestros paneles aquí mismo.
+paso: Buscando información sobre Pichisoft
+paso: Formulando respuesta...
+responde: ¡Por supuesto! Aquí tienes información sobre Pichisoft:
+---
+# Pichisoft
+---
+Pichisoft es la página independiente que administra **todo** PichonApps y sus aplicaciones y juegos. Fue creada el 10 de mayo de 2026.
+¿Quieres que [te pase los links a sus paneles]?
+
+atajo: te pase los links a sus paneles
+id: paneles
+dice: Sí, por favor. Quiero que me pases los links para ver sus paneles.
+pensando: 5
+paso: Recopilando información sobre cada panel
+paso: Creando links para los paneles
+paso: Formulando respuesta...
+responde: ¡Por supuesto! Aquí tienes los links a los paneles de Pichisoft.
+---
+**Sobre nosotros:** {panel:sobre}
+
+**Preguntas frecuentes:** {panel:faq}
+
+**Información general:** {panel:info}
+
+**Nuestras reglas:** {panel:reglas}
+
+**Política de Privacidad:** {panel:privacidad}
+
+**Política de Cookies:** {panel:cookies}
+
+**Ayuda:** {panel:ayuda}
+
+**Consola:** {panel:consola}
+
+**PichiCoins:** {panel:coins}
+
+**Configuración:** {panel:config}
+
+**Traducir:** {panel:traducir}
+
+**Mensajería:** {panel:mensajeria}
+
+**Compartir:** {panel:compartir}
+
+`;
+
+    const FORMULARIO = `
+
+pensando: 1.5
+asunto: Postulación al Equipo Pichisoft
+final: ¡Has pasado nuestro test! Ya puedes [enviar el formulario al Equipo Pichisoft](formulario). ¡Suerte y felicidades!
+
+pregunta: ¿Te caracterizas por...?
+opcion: Atención al cliente
+dice: Me caracterizo por la atención al cliente.
+opcion: Administración de cuentas
+dice: Me caracterizo por la administración de cuentas.
+opcion: Solución de problemas
+dice: Me caracterizo por la solución de problemas.
+opcion: Una mezcla de todo eso
+dice: Me caracterizo por una mezcla de todo eso.
+
+pregunta: Aproximadamente, ¿desde hace cuánto tiempo usas Pichisoft?
+opcion: Menos de 1 mes
+dice: Desde hace menos de 1 mes.
+rechazo: Lo siento, no puedes ser admin de Pichisoft con una experiencia de menos de 1 mes.
+opcion: Entre 1 y 3 meses
+dice: Desde hace entre 1 y 3 meses.
+opcion: Entre 3 y 6 meses
+dice: Desde hace entre 3 y 6 meses.
+opcion: Hace más de 6 meses
+dice: Desde hace más de 6 meses.
+
+pregunta: ¿Con qué frecuencia usas Pichisoft?
+opcion: Todos los días
+dice: Uso Pichisoft todos los días.
+opcion: Varias veces por semana
+dice: Uso Pichisoft varias veces por semana.
+opcion: Una vez por semana
+dice: Uso Pichisoft una vez por semana.
+opcion: Casi nunca
+dice: No suelo usar Pichisoft.
+rechazo: Lo siento, tienes que usar frecuentemente Pichisoft (o al menos una vez por semana) para que puedas postularte a nuestro Equipo.
+
+pregunta: ¿Cuánto tiempo a la semana podrías dedicar al Equipo Pichisoft?
+opcion: Menos de 2 horas
+dice: Podría dedicarle menos de 2 horas a la semana.
+opcion: Entre 2 y 5 horas
+dice: Podría dedicarle entre 2 y 5 horas.
+opcion: Entre 5 y 10 horas
+dice: Podría dedicarle entre 5 y 10 horas.
+opcion: Más de 10 horas
+dice: Podría dedicarle más de 10 horas a la semana.
+
+pregunta: ¿Qué parte de Pichisoft conoces mejor?
+opcion: PichonApps y sus apps
+dice: Conozco mejor PichonApps y sus apps.
+opcion: PichiCoins y temas
+dice: Conozco mejor los PichiCoins y sus temas.
+opcion: Mensajería y comunidad
+dice: Conozco mejor la Mensajería y comunidad.
+opcion: Cuentas y configuración
+dice: Conozco mejor las cuentas y configuración.
+opcion: Una mezcla de todo.
+dice: Conozco todo.
+
+pregunta: ¿Has ayudado antes a otros usuarios con algún problema?
+opcion: Sí, muchas veces
+dice: He ayudado muchas veces a otros usuarios con algún problema.
+opcion: Sí, alguna vez
+dice: He ayudado algunas veces a otros usuarios con algún problema.
+opcion: Nunca, pero quiero hacerlo
+dice: ¡Deseo ayudar a otros usuarios de Pichisoft!
+
+pregunta: Si un usuario se queja con enojo, ¿qué harías?
+opcion: Escucharlo con calma y buscar una solución
+dice: Escucharlo con calma y buscar una solución.
+opcion: Derivarlo a otro miembro del equipo
+dice: Lo derivaría a otro miembro del equipo.
+opcion: Pedirle que escriba su reclamo por email
+dice: Le pediría que escriba su reclamo formalmente por email.
+opcion: Ignorarlo hasta que se calme
+dice: Lo ignoraría hasta que se calme.
+rechazo: Esa no es la actitud que buscamos en el Equipo Pichisoft.
+
+pregunta: ¿Aceptas mantener un lenguaje profesional, adecuado, respetuoso y formal ante cualquier usuario/admin de Pichisoft?
+opcion: Sí, acepto.
+dice: Sí, acepto.
+opcion: No acepto.
+dice: No acepto.
+rechazo: Para formar parte del Equipo Pichisoft es obligatorio ser respetuoso ante los representantes de Pichisoft.
+
+pregunta: ¿Aceptas cumplir Nuestras reglas y mantener la confidencialidad de los datos de los usuarios?
+opcion: Sí, acepto
+dice: Sí, acepto.
+opcion: No acepto
+dice: No acepto.
+rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la confidencialidad.
+`;
+
+    /* ---------- Lector de bloques ---------- */
+    const KEY_RX = /^(\s*)(bot[oó]n|dice|responde|atajo|pensando|paso|formulario|id|ir|ia):[ \t]?(.*)$/i;
+    function nodoNuevo(ind) {
+        return {
+            indent: ind, nombre: '', dice: null, resp: false, texto: [], pensandoMs: 0, pasos: [], atajos: [],
+            iniciaForm: false, fn: null, ok: null, id: '', ir: '', ia: '', key: '', nohist: false
+        };
+    }
+    function parsear(src) {
+        const raices = [], pila = [];
+        let cur = null;
+        const top = () => pila[pila.length - 1];
+        String(src).split(/\r?\n/).forEach(raw => {
+            if (/^\s*\/\//.test(raw)) return;
+            const m = raw.match(KEY_RX);
+            if (!m) { if (raw.trim() && cur) cur.push(raw.trim()); return; }
+            const ind = m[1].replace(/\t/g, '    ').length, key = m[2].toLowerCase().replace('ó', 'o'), val = m[3].trim();
+            if (key === 'boton') { const n = nodoNuevo(ind); n.nombre = val; raices.push(n); pila.length = 0; pila.push(n); cur = null; return; }
+            if (key === 'atajo') {
+                if (!pila.length) return;
+                while (pila.length > 1 && top().indent >= ind) pila.pop();
+                const n = nodoNuevo(ind); n.nombre = val; top().atajos.push(n); pila.push(n); cur = null; return;
+            }
+            const t = top(); if (!t) return;
+            cur = null;
+            if (key === 'dice') t.dice = val;
+            else if (key === 'responde') { t.resp = true; t.texto = []; if (val) t.texto.push(val); cur = t.texto; }
+            else if (key === 'pensando') { const s = parseFloat(val.replace(',', '.')); t.pensandoMs = s > 0 ? s * 1000 : 0; }
+            else if (key === 'paso') { if (val) t.pasos.push(val); }
+            else if (key === 'formulario') t.iniciaForm = true;
+            else if (key === 'id') t.id = val.toLowerCase();
+            else if (key === 'ir') t.ir = val.toLowerCase();
+            else if (key === 'ia') t.ia = val;
+        });
+        return raices;
+    }
+
+    /* ---------- Registro: ids (para "ir:") y claves estables (para restaurar atajos) ---------- */
+    const ACCIONES = parsear(ACCIONES_RAPIDAS).filter(n => n.nombre);
+    const REG = {}, REGK = {};
+    const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+    (function reg(l) {
+        l.forEach(n => {
+            if (n.id) REG[n.id] = n;
+            n.key = 'k' + hash(n.nombre + '|' + (n.dice || '') + '|' + n.texto.join('\n'));
+            REGK[n.key] = n; reg(n.atajos);
+        });
+    })(ACCIONES);
+    const SIN_CONFIGURAR = Object.assign(nodoNuevo(0), { texto: ['(Esta respuesta todavía no está configurada.)'], nohist: true });
+    const recuperar = l => Object.keys(REGK).map(k => REGK[k]).find(n => n.texto.length && n.texto[0] === l[0]);
+
+    /* ---------- Datos dinámicos ---------- */
+    function dinamico(s) {
+        return s.replace(/\{(usuario|nombre|hora|fecha)\}/g, (m, k) => {
+            const d = new Date(), P = window.Pichisoft, nom = limpio(P && P.user && P.user.name);
+            if (k === 'hora') return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+            if (k === 'fecha') return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            return k === 'usuario' ? (nom || 'usuario') : (nom || '(TU-NOMBRE-DE-USUARIO-EXACTO)');
+        });
+    }
+
+    /* ---------- Formulario ---------- */
+    const FKEY = /^\s*(pregunta|opci[oó]n|dice|rechazo|final|asunto|pensando):[ \t]?(.*)$/i;
+    function parsearForm(src) {
+        const F = { preguntas: [], final: [], asunto: 'Postulación al Equipo Pichisoft', pensandoMs: 1500 };
+        let qq = null, o = null, cur = null;
+        String(src).split(/\r?\n/).forEach(raw => {
+            if (/^\s*\/\//.test(raw)) return;
+            const m = raw.match(FKEY);
+            if (!m) { if (raw.trim() && cur) cur.push(raw.trim()); return; }
+            const k = m[1].toLowerCase().replace('ó', 'o'), v = m[2].trim(); cur = null;
+            if (k === 'asunto') F.asunto = v;
+            else if (k === 'pensando') { const x = parseFloat(v.replace(',', '.')); if (x > 0) F.pensandoMs = x * 1000; }
+            else if (k === 'final') { F.final = v ? [v] : []; cur = F.final; }
+            else if (k === 'pregunta') { qq = { texto: v, opciones: [] }; o = null; F.preguntas.push(qq); }
+            else if (k === 'opcion') { if (!qq) return; o = { nombre: v, dice: '', rechazo: [] }; qq.opciones.push(o); }
+            else if (k === 'dice') { if (o) o.dice = v; }
+            else if (k === 'rechazo') { if (o) { o.rechazo = v ? [v] : []; cur = o.rechazo; } }
+        });
+        F.preguntas = F.preguntas.filter(x => x.opciones.length);
+        return F;
+    }
+    const FORM_DEF = parsearForm(FORMULARIO);
+    let FORM = null;
+    const nodoTexto = texto => Object.assign(nodoNuevo(0), { texto: texto, pensandoMs: FORM_DEF.pensandoMs, nohist: true });
+
+    function urlFormulario() {
+        const P = window.Pichisoft, u = (P && P.user) || {}, nombre = u.name || 'Usuario', uid = (P && P.uid) || 'No disponible';
+        const L = ['Hola, Equipo Pichisoft. Dejo este formulario mío hecho por la rAI.', '', 'Nombre de usuario: ' + nombre, 'UID: ' + uid, ''];
+        ((FORM && FORM.resp) || []).forEach((x, i) => { if (x) L.push('Pregunta ' + (i + 1) + ': ' + x.p, 'Respuesta: ' + x.r, ''); });
+        L.push('Saludos cordiales,', nombre);
+        return GMAIL + '&su=' + encodeURIComponent(FORM_DEF.asunto) + '&body=' + encodeURIComponent(L.join('\n'));
+    }
+    function iniciarForm() {
+        if (!FORM_DEF.preguntas.length) { responder(nodoTexto(['(El formulario todavía no está configurado.)'])); return; }
+        FORM = { resp: [], activo: true }; preguntar(0);
+    }
+    function preguntar(i) {
+        const P = FORM_DEF.preguntas, qq = P[i];
+        const n = nodoTexto(['## Pregunta ' + (i + 1) + ' de ' + P.length, qq.texto].concat(qq.opciones.map(o => '- [' + o.nombre + ']')));
+        n.atajos = qq.opciones.map(o => {
+            const a = nodoNuevo(0); a.nombre = o.nombre; a.dice = o.dice || o.nombre;
+            a.ok = () => !!FORM && FORM.activo && FORM.resp.length === i;
+            a.fn = () => elegir(i, o);
+            return a;
+        });
+        responder(n);
+    }
+    function elegir(i, o) {
+        FORM.resp[i] = { p: FORM_DEF.preguntas[i].texto, r: o.nombre };
+        if (o.rechazo.length) { FORM = null; responder(nodoTexto(o.rechazo)); }
+        else if (i + 1 < FORM_DEF.preguntas.length) preguntar(i + 1);
+        else { FORM.activo = false; responder(nodoTexto(FORM_DEF.final)); }
+    }
+
+
+
 
     /* ============ ÍCONOS ============ */
     const ICON_AI = '<path d="M2 19 7.5 5 13 19"/><path d="M4 14.5h7"/><path d="M17 5v14"/><path d="M14.5 5h5"/><path d="M14.5 19h5"/>';
@@ -48,7 +369,7 @@
     const ICON_PAPERCLIP = '<path d="M21.4 11.4 12 20.8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/>';
     const ICON_DOWNARROW = '<path d="M12 5v14"/><path d="m5 12 7 7 7-7"/>';
     const ICON_X = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
-
+    const ICON_STOP = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
     const mask = inner => 'url("data:image/svg+xml,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>') + '")';
     const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -79,6 +400,20 @@
             return own;
         } catch (e) { return modosComprados(); }
     }
+    async function cargarModoNube() {
+        try {
+            if (!nubeOk() || !FB().getDoc) return;
+            const f = FB();
+            const d = await f.getDoc(f.doc(f.db, 'users', f.auth.currentUser.uid, 'data', 'rai_prefs'));
+            if (d.exists()) {
+                const modo = (d.data() || {}).modo;
+                if (modo && ['simple', 'code', 'mega', 'pro'].includes(modo)) {
+                    lsSet('pai_modo_' + uidK(), modo);
+                    actualizarBotonModo();
+                }
+            }
+        } catch (e) { }
+    }
     function modosEfectivos(activo) {
         // El modo activo manda qué capacidades se piden al servidor
         if (activo === 'pro') return ['code', 'mega', 'pro'];
@@ -86,9 +421,22 @@
         if (activo === 'code') return ['code'];
         return [];
     }
-    function modoActivo() { return lsGet('pai_modo_' + uidK()) || 'simple'; }
-    function setModoActivo(m) { lsSet('pai_modo_' + uidK(), m); }
+    function modoActivo() {
+        return lsGet('pai_modo_' + uidK()) || 'simple';
+    }
 
+    function setModoActivo(m) {
+        lsSet('pai_modo_' + uidK(), m);
+        // Guardar también en la nube
+        if (nubeOk()) {
+            const f = FB();
+            try {
+                f.setDoc(f.doc(f.db, 'users', f.auth.currentUser.uid, 'data', 'rai_prefs'), {
+                    modo: m
+                }, { merge: true }).catch(() => { });
+            } catch (e) { }
+        }
+    }
     async function comprarModo(key) {
         if (!nubeOk()) return { error: 'Necesitas una cuenta de Pichisoft con sesión iniciada.' };
         const info = MODOS[key];
@@ -98,9 +446,16 @@
         const d = snap.exists() ? (snap.data() || {}) : {};
         const bought = Object.assign({}, d.bought || {}), earned = d.earned || {};
         if (('rai_' + key) in bought) return { ya: true };
-        const totalRai = ['code', 'mega', 'pro'].reduce((a, k2) => a + (+bought['rai_' + k2] || 0), 0);
         const saldo = Object.values(earned).reduce((a, v) => a + (+v || 0), 0) - Object.values(bought).reduce((a, v) => a + (+v || 0), 0);
-        const costo = Math.max(0, info.precio - totalRai);
+
+        // Descuento si ya tiene un modo superior
+        const tieneSuperior = {
+            code: !!bought['rai_mega'] || !!bought['rai_pro'],
+            mega: !!bought['rai_pro'],
+            pro: false
+        };
+        const descuento = tieneSuperior[key] ? 65 : 0;   // 65 PichiCoins de descuento
+        const costo = Math.max(0, info.precio - descuento);
         if (saldo < costo) return { error: 'faltan', faltan: costo - saldo };
         bought['rai_' + key] = costo;
         try { await f.setDoc(ref, { bought }, { merge: true }); } catch (e) { return { error: 'No se pudo completar la compra.' }; }
@@ -154,6 +509,7 @@
     /* ================= CHATS (local, uno por modo no hace falta: comparten historial) ================= */
     const MAX_CHATS = 30, MAX_MSGS = 120;
     let CH = null, ultUser = '';
+    // FORM ya está declarado en el bloque que pegaste en 1.2; no lo declares acá.
     const KC = () => 'pai_chats_' + uidK();
     const act = () => CH.chats.find(c => c.id === CH.act);
     const nuevoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -426,14 +782,18 @@
                 href = href === 'gmail' ? GMAIL : href.replace(/\s/g, '%20');
                 if (/^https?:\/\//i.test(href)) { const a = el('a', null, m[2]); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; dest.append(a); }
                 else dest.append(m[0]);
-            } else if (m[4]) dest.append(m[0]);
+            } else if (m[4]) {
+                const at = ctx && ctx.atajos && ctx.atajos.find(a => norm(a.nombre) === norm(m[4]));
+                if (at) { const b = el('button', 'pai-chipb', m[4]); b.type = 'button'; b.onclick = () => enviarNodo(at); dest.append(b); }
+                else dest.append(m[0]);
+            }
             else if (m[5] != null) { const s = el('strong'); inline(m[5], s, ctx); dest.append(s); }
             else if (m[6] != null) dest.append(el('code', 'pai-mono', m[6]));
             else if (m[7] != null) { const s = el('em'); inline(m[7], s, ctx); dest.append(s); }
         }
         if (last < txt.length) dest.append(txt.slice(last));
     }
-    function parsearMensaje(texto, dest) {
+    function parsearMensaje(texto, dest, ctx) {
         const FENCE = /```([a-zA-Z0-9]*)(?:\s+archivo=([^\n]+))?\n([\s\S]*?)```/g;
         let last = 0, m;
         while ((m = FENCE.exec(texto))) {
@@ -443,7 +803,7 @@
         }
         if (last < texto.length) bloques(texto.slice(last).split('\n'), dest);
     }
-    function bloques(L, dest) {
+    function bloques(L, dest, ctx) {
         let i = 0;
         while (i < L.length) {
             const l = L[i];
@@ -473,6 +833,14 @@
             dest.append(d);
         }
     }
+
+    function copiar(txt, span) {
+        const ok = () => { span.textContent = '¡Copiado!'; setTimeout(() => { span.textContent = 'Copiar'; }, 1500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, ok);
+        else { const t = el('textarea'); t.value = txt; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (e) { } t.remove(); ok(); }
+    }
+
+
     function abrirPanel(k) {
         const map = { config: '#pGear', traducir: null, mensajeria: null, compartir: '#pf-share-btn', coins: null, sobre: '.pf-btn[data-pf="sobre"]', faq: '.pf-btn[data-pf="faq"]', info: '.pf-btn[data-pf="info"]', reglas: '.pf-btn[data-pf="reglas"]', privacidad: '.pf-btn[data-pf="privacidad"]', cookies: '.pf-btn[data-pf="cookies"]', ayuda: '.pf-btn[data-pf="ayuda"]' };
         cerrar();
@@ -597,7 +965,68 @@
     }
 
     /* ================= CHAT: envío / render ================= */
+
+    function pensar(holder, n) {
+        const ms = n.pensandoMs || 3000, pasos = n.pasos;
+        const wrap = el('div', 'pai-think'); holder.append(wrap);
+        log.scrollTop = log.scrollHeight;
+        if (!pasos.length) {
+            wrap.append(el('span', 'pai-live', 'Pensando...'));
+            return new Promise(r => setTimeout(() => { wrap.remove(); r(); }, ms));
+        }
+        const b = el('button', 'pai-think-b'), t = el('span', 'pai-live', 'Pensando...'), l = el('div', 'pai-steps');
+        b.type = 'button'; b.append(t); wrap.append(b, l);
+        b.onclick = () => { l.classList.toggle('open'); b.classList.toggle('open'); log.scrollTop = log.scrollHeight; };
+        const tms = [];
+        pasos.forEach((s, i) => tms.push(setTimeout(() => { l.append(el('div', null, s)); }, Math.floor(ms * i / pasos.length))));
+        return new Promise(r => setTimeout(() => {
+            tms.forEach(clearTimeout);
+            if (l.children.length < pasos.length) { l.textContent = ''; pasos.forEach(s => l.append(el('div', null, s))); }
+            t.className = ''; t.textContent = 'Pensó durante ' + Math.round(ms / 1000) + ' s';
+            r();
+        }, ms));
+    }
+
+    function enviarNodo(n, label) {
+        if (busy || (n.ok && !n.ok())) return;
+        const txt = label || n.dice || n.nombre;
+        ultUser = txt;
+        dibujarUsuario(txt);
+        guardarMsg({ r: 'u', t: txt });
+        pintarLista();
+        if (n.fn) n.fn();
+        else if (n.ia) responderConIA(n.ia);
+        else responder(n);
+    }
+
+    async function responder(n) {
+        busy = true; card.classList.add('busy');
+        stopRequested = false; abortAnim = false;
+        abortCtrl = new AbortController();
+        actualizarBotonEnvio();
+        let inicia = false;
+        try {
+            for (let h = 0; n && n.ir && REG[n.ir] && h < 5; h++) n = REG[n.ir];
+            inicia = !!(n && n.iniciaForm);
+            if (!n || !n.texto.length) n = SIN_CONFIGURAR;
+            const lineas = n.texto.map(dinamico);
+            const msg = el('div', 'pai-msg pai-ai'), cuerpo = el('div');
+            log.append(msg);
+            await pensar(msg, n);
+            if (stopRequested) { msg.remove(); return; }
+            msg.append(cuerpo);
+            parsearMensaje(lineas.join('\n'), cuerpo, n);
+            guardarMsg({ r: 'a', l: lineas, k: (n.key && REGK[n.key] === n) ? n.key : '' });
+            if (!n.nohist && ultUser) pushHist(ultUser, lineas.join('\n'));
+            if (!abortAnim) await revelar(cuerpo);
+        } catch (e) { console.error(e); }
+        busy = false; card.classList.remove('busy');
+        abortCtrl = null; actualizarBotonEnvio();
+        log.scrollTop = log.scrollHeight;
+        if (inicia) iniciarForm();
+    }
     let modal = null, log = null, inp = null, card = null, busy = false;
+    let abortCtrl = null, abortAnim = false, stopRequested = false;
     let actualizarInput = () => { };
     const enfocar = () => { if (!matchMedia('(pointer: coarse)').matches) inp.focus(); };
 
@@ -609,7 +1038,7 @@
         const cp = el('button', 'pai-mact', ''); cp.type = 'button'; const cpi = el('i', 'pai-ico'); cpi.style.setProperty('--ic', mask(ICON_COPY)); cp.append(cpi);
         cp.title = 'Copiar'; cp.onclick = () => copiarTexto(txt, { set textContent(v) { } });
         const ed = el('button', 'pai-mact', ''); ed.type = 'button'; const edi = el('i', 'pai-ico'); edi.style.setProperty('--ic', mask(ICON_EDIT)); ed.append(edi);
-        ed.title = 'Editar'; ed.onclick = () => { inp.value = txt; actualizarInput(); inp.focus(); };
+        ed.title = 'Editar'; ed.onclick = () => editarMensaje(d, txt);
         const dl = el('button', 'pai-mact', ''); dl.type = 'button'; const dli = el('i', 'pai-ico'); dli.style.setProperty('--ic', mask(ICON_TRASH)); dl.append(dli);
         dl.title = 'Eliminar'; dl.onclick = () => { borrarPar(d); };
         acts.append(cp, ed, dl); d.append(acts);
@@ -617,6 +1046,27 @@
         d.dataset.txt = txt;
         return d;
     }
+
+    function editarMensaje(nodoUser, txt) {
+        if (busy) detener();
+        const next = nodoUser.nextSibling;
+        nodoUser.remove();
+        if (next && next.classList && next.classList.contains('pai-ai')) next.remove();
+        const c = act();
+        const idx = c.msgs.findIndex(m => m.r === 'u' && m.t === txt);
+        if (idx !== -1) c.msgs.splice(idx, (c.msgs[idx + 1] && c.msgs[idx + 1].r === 'a') ? 2 : 1);
+        for (let i = c.hist.length - 1; i >= 0; i--) {
+            if (c.hist[i].role === 'user' && c.hist[i].content === txt) {
+                c.hist.splice(i, (c.hist[i + 1] && c.hist[i + 1].role === 'assistant') ? 2 : 1);
+                break;
+            }
+        }
+        guardar();
+        inp.value = txt;
+        actualizarInput();
+        enfocar();
+    }
+
     function borrarPar(nodoUser) {
         const next = nodoUser.nextSibling;
         const c = act();
@@ -624,10 +1074,15 @@
         if (idx !== -1) { c.msgs.splice(idx, idx + 2 <= c.msgs.length && c.msgs[idx + 1] && c.msgs[idx + 1].r === 'a' ? 2 : 1); guardar(); }
         nodoUser.remove(); if (next && next.classList && next.classList.contains('pai-ai')) next.remove();
     }
-    function dibujarIA(lineas, meta, puedeReintentar, textoOrigUser) {
+
+    const plano = s => s.replace(/^(\s*-\s+)\[([^\]]+)\]\s*$/, '$1$2');
+
+
+    function dibujarIA(lineas, meta, puedeReintentar, textoOrigUser, k) {
         const m = el('div', 'pai-msg pai-ai'), b = el('div');
         if (meta && meta.s) m.append(cajaPenso(meta.s, meta.th));
-        parsearMensaje(lineas.join('\n'), b);
+        const nd = (k && REGK[k]) || (!k && recuperar(lineas)) || null;
+        parsearMensaje(nd ? lineas.join('\n') : lineas.map(plano).join('\n'), b, nd || nodoNuevo(0));
         if (meta && meta.sources && meta.sources.length) {
             const sw = el('div', 'pai-sources');
             sw.append(el('span', 'pai-srcl', 'Fuentes: '));
@@ -656,7 +1111,7 @@
         if (!c.msgs.length) bienvenida();
         else c.msgs.forEach((m, idx) => {
             if (m.r === 'u') dibujarUsuario(m.t, m.adjs);
-            else dibujarIA(m.l, m, false, '');
+            else dibujarIA(m.l, m, false, '', m.k);
         });
         log.scrollTop = log.scrollHeight;
         pintarLista();
@@ -666,7 +1121,7 @@
         try { const a = FB() && FB().auth; if (a && a.currentUser) return await a.currentUser.getIdToken(); } catch (e) { }
         return '';
     }
-    async function llamarIA(texto, imgsArr, textosArr) {
+    async function llamarIA(texto, imgsArr, textosArr, signal) {
         const nombre = (window.Pichisoft && window.Pichisoft.user && window.Pichisoft.user.name) || 'usuario';
         const activo = modoActivo();
         let mensajeFinal = texto;
@@ -675,18 +1130,59 @@
             const idToken = await getIdToken();
             const res = await fetch(CFG.workerUrl, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
+
                 body: JSON.stringify({
                     message: mensajeFinal, history: act().hist.slice(-8), userName: nombre, apodo: getApodo(), idToken,
                     modos: modosEfectivos(activo), imgs: (imgsArr || []).map(i => ({ mime: i.mime, data: i.data })),
                     memoria: activo === 'pro' ? memoriaLeer() : []
-                })
+                }), signalx
+
             });
             const data = await res.json();
             if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: data.thoughts || '', calls: data.calls || [], sources: data.sources || [] };
             return { ok: false, t: data.error || 'No pude obtener respuesta de la IA.' };
         } catch (e) { console.error(e); return { ok: false, t: 'No tengo conexión en este momento. Intenta de nuevo.' }; }
     }
+    function detener() {
+        stopRequested = true;
+        abortAnim = true;
+        abortCtrl?.abort();
+    }
 
+    function actualizarBotonEnvio() {
+        const send = modal && modal.querySelector('.pai-send');
+        if (!send) return;
+        const ico = send.querySelector('.pai-ico');
+        if (busy) {
+            ico.style.setProperty('--ic', mask(ICON_STOP));
+            send.setAttribute('aria-label', 'Detener');
+            send.disabled = false;
+            send.classList.add('pai-stop');
+        } else {
+            ico.style.setProperty('--ic', mask(ICON_SEND));
+            send.setAttribute('aria-label', 'Enviar');
+            send.disabled = !(inp.value.trim() || adjuntos.length);
+            send.classList.remove('pai-stop');
+        }
+    }
+
+    function crearPasosEnVivo() {
+        const wrap = el('div', 'pai-think');
+        const b = el('button', 'pai-think-b open', 'Pensando…');
+        b.type = 'button';
+        const steps = el('div', 'pai-steps open');
+        wrap.append(b, steps);
+        const pasos = ['Analizando tu mensaje…', 'Consultando información…', 'Redactando respuesta…'];
+        let i = 0;
+        const t = setInterval(() => {
+            if (i >= pasos.length) { clearInterval(t); return; }
+            steps.append(el('div', null, pasos[i++]));
+            log.scrollTop = log.scrollHeight;
+        }, 1700);
+        b.onclick = () => { steps.classList.toggle('open'); b.classList.toggle('open'); };
+        wrap._stop = () => clearInterval(t);
+        return wrap;
+    }
     async function responderConIA(texto, esReintento) {
         const activo = modoActivo();
         const q = cuota();
@@ -696,50 +1192,88 @@
             msg.append(b); log.append(msg); log.scrollTop = log.scrollHeight; return;
         }
         busy = true; card.classList.add('busy');
-        const think = el('div', 'pai-think'); think.append(el('span', 'pai-live', 'Pensando...'));
-        const holder = el('div', 'pai-msg pai-ai'); holder.append(think); log.append(holder); log.scrollTop = log.scrollHeight;
+        stopRequested = false; abortAnim = false;
+        abortCtrl = new AbortController();
+        actualizarBotonEnvio();
+
+        const holder = el('div', 'pai-msg pai-ai');
+        const think = crearPasosEnVivo();
+        holder.append(think);
+        log.append(holder); log.scrollTop = log.scrollHeight;
 
         const imgsEnviar = adjuntos.filter(a => a.mime), textosEnviar = adjuntos.filter(a => a.texto);
         const t0 = Date.now();
         try {
-            let r = await llamarIA(texto, imgsEnviar, textosEnviar);
+            let r = await llamarIA(texto, imgsEnviar, textosEnviar, abortCtrl.signal);
+            if (stopRequested) return;
             registrarEnvio(activo);
             let extraTotal = '';
             if (r.ok && r.calls && r.calls.length) {
                 const ex = await ejecutarCalls(r.calls);
-                ex.confirmaciones.forEach(c => { const m2 = el('div', 'pai-msg pai-ai pai-confirm'); const b2 = el('div'); bloques([c], b2); m2.append(b2); log.append(m2); });
+                ex.confirmaciones.forEach(c => {
+                    const m2 = el('div', 'pai-msg pai-ai pai-confirm'), b2 = el('div');
+                    bloques([c], b2); m2.append(b2); log.append(m2);
+                });
                 extraTotal = ex.extra;
                 if (extraTotal) {
-                    const r2 = await llamarIA(texto, imgsEnviar, textosEnviar);
+                    const r2 = await llamarIA(texto, imgsEnviar, textosEnviar, abortCtrl.signal);
                     r2.extra = extraTotal;
                     if (r2.ok) r = r2;
                 }
             }
+            if (stopRequested) return;
+            think._stop?.();
             think.remove();
-            if (!holder.parentNode) { } else holder.remove();
+            if (!holder.parentNode) return;
             const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
             if (r.ok) {
                 const lineas = (r.t || (r.calls && r.calls.length ? '' : 'No pude generar una respuesta.')).split('\n').filter((l, i, a) => !(l === '' && i === a.length - 1));
                 if (lineas.join('').trim() || !r.calls || !r.calls.length) {
+                    holder.remove();
                     const msg = dibujarIA(lineas.length ? lineas : [''], { s: secs, th: r.th, sources: r.sources }, true, texto);
                     const cuerpo = msg.querySelector('div');
-                    await revelar(cuerpo);
+                    if (!abortAnim) await revelar(cuerpo);
                     guardarMsg({ r: 'a', l: lineas, s: secs, th: r.th || '', sources: r.sources || [] });
                     pushHist(texto, lineas.join('\n'));
+                } else {
+                    holder.remove();
                 }
             } else {
-                const msg = el('div', 'pai-msg pai-ai'), b = el('div'); bloques([r.t], b); msg.append(b); log.append(msg);
+                holder.remove();
+                const msg = el('div', 'pai-msg pai-ai'), b = el('div');
+                bloques([r.t], b); msg.append(b); log.append(msg);
             }
         } catch (e) {
-            think.remove(); const b = el('div'); b.textContent = 'Ocurrió un error. Intenta de nuevo.'; holder.append(b); console.error(e);
+            think._stop?.();
+            if (e.name === 'AbortError') {
+                holder.remove();
+            } else {
+                console.error(e);
+                think.remove();
+                const b = el('div'); b.textContent = 'Ocurrió un error. Intenta de nuevo.'; holder.append(b);
+            }
+        } finally {
+            adjuntos = []; renderAdjuntos();
+            busy = false; card.classList.remove('busy');
+            abortCtrl = null; actualizarBotonEnvio();
+            log.scrollTop = log.scrollHeight;
         }
-        adjuntos = []; renderAdjuntos();
-        busy = false; card.classList.remove('busy');
-        log.scrollTop = log.scrollHeight;
     }
 
     function enviarTexto(txt, esReintento) {
         txt = (txt || '').trim(); if ((!txt && !adjuntos.length) || busy) return;
+        if (FORM && FORM.activo) {
+            const i = FORM.resp.length, P = FORM_DEF.preguntas[i], nt = norm(txt);
+            const o = P && P.opciones.find(x => norm(x.nombre) === nt || (x.dice && norm(x.dice) === nt));
+            ultUser = txt;
+            dibujarUsuario(txt);
+            guardarMsg({ r: 'u', t: txt });
+            pintarLista();
+            if (o) elegir(i, o);
+            else if (/^(cancelar|cancela|salir)$/.test(nt)) { FORM = null; responder(nodoTexto(['Formulario cancelado.'])); }
+            else responder(nodoTexto(['Elige una de las opciones, o escribe "cancelar" para salir.']));
+            return;
+        }
         const activo = modoActivo();
         if (!window._paiCooldownOk) window._paiCooldownOk = {};
         const ahora = Date.now(), ult = window._paiCooldownOk[activo] || 0;
@@ -765,6 +1299,27 @@
     const CSS = `
 #pai-modal .pai-card{position:relative;display:flex;flex-direction:column;width:min(720px,94vw);height:min(84vh,780px);max-height:92vh;padding:0;overflow:hidden;background:#0d0d0d;border:1px solid var(--gold,#d4af37);border-radius:16px}
 #pai-modal .pf-header{flex:none;flex-wrap:wrap;gap:6px}
+#pai-modal .pai-card{
+  /* ...lo que ya tiene... */
+  background: color-mix(in srgb, var(--gold, #d4af37) 6%, #0d0d0d);
+  border-color: var(--gold, #d4af37);
+}
+.pai-ai{
+  background: color-mix(in srgb, var(--gold, #d4af37) 4%, #171717);
+  border-color: color-mix(in srgb, var(--gold, #d4af37) 25%, #2c2c2c);
+}
+.pai-user{
+  background: color-mix(in srgb, var(--gold, #d4af37) 12%, #2a2412);
+  border-color: var(--gold, #d4af37);
+}
+.pai-confirm{
+  border-color: var(--gold, #d4af37) !important;
+  background: color-mix(in srgb, var(--gold, #d4af37) 10%, #1d1a10) !important;
+}
+.pai-mcard.on{
+  border-color: var(--gold, #d4af37);
+  background: color-mix(in srgb, var(--gold, #d4af37) 8%, #1d1a10);
+}
 .pai-desc{flex:none;padding:8px 18px;font-size:.82rem;color:#bdbdbd;border-bottom:1px solid #262626}
 .pai-log{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain;position:relative}
 .pai-msg{max-width:92%;padding:10px 13px;border-radius:14px;font-size:.92rem;line-height:1.5;word-break:break-word;user-select:text}
@@ -851,14 +1406,20 @@
 .pai-ib:hover{background:#2a2a2a;color:var(--gold2,#f1d98a)}
 .pai-empty{color:#777;font-size:.85rem;text-align:center;padding:16px 0}
 .pai-dlg{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:12;padding:16px}
-.pai-dlgb{width:min(360px,100%);background:#141414;border:1px solid var(--gold,#d4af37);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pai-dlgb{width:min(360px,100%);background:var(--pc-surface, #141414);border:1px solid var(--pc-accent, var(--gold, #d4af37));border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.7)}
 .pai-dlgt{font-weight:bold;color:var(--gold2,#f1d98a)}
 .pai-dlgp{font-size:.88rem;color:#ccc;line-height:1.5}
 .pai-dlgb input{background:#000;border:1px solid #333;border-radius:10px;color:#fff;padding:9px 12px;font:16px Verdana,sans-serif;outline:0}
 .pai-dlgr{display:flex;justify-content:flex-end;gap:8px}
 .pai-dlgr .pai-f{width:auto;padding:0 14px;height:34px}
-.pai-danger{border-color:#c0392b!important;color:#ff8a80!important}
-.pai-danger:hover{background:#c0392b!important;color:#fff!important}
+.pai-danger{
+    background: linear-gradient(135deg, var(--pc-accent2, var(--gold2, #f1d98a)), var(--pc-accent, var(--gold, #d4af37))) !important;
+    color: #15110a !important;
+    border: none !important;
+    font-weight: bold;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--gold, #d4af37) 35%, transparent);
+}
+.pai-danger:hover{ filter: brightness(1.1); transform: translateY(-1px); }
 /* modo */
 .pai-modob{width:auto!important;padding:0 10px!important;height:30px!important;font-size:.76rem!important;font-weight:bold;color:var(--gold2,#f1d98a)!important;border-color:var(--gold,#d4af37)!important}
 .pai-mpanel{position:absolute;top:52px;right:14px;left:14px;max-width:420px;margin-left:auto;background:#121212;border:1px solid var(--gold,#d4af37);border-radius:14px;padding:12px;z-index:11;display:none;max-height:70vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.7)}
@@ -877,6 +1438,10 @@
 .pai-welct{font-size:1.3rem;font-weight:bold;color:var(--gold2,#f1d98a);margin-bottom:10px}
 .pai-welcd{color:#ddd;font-size:.9rem;line-height:1.5;margin-bottom:16px}
 .pai-welcx{width:auto!important;height:auto!important;padding:8px 18px!important}
+.pai-quick{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 0;max-height:90px;overflow-y:auto}
+.pai-q{padding:5px 12px;border-radius:999px;border:1px solid #3a3a3a;background:#161616;color:#ddd;font-size:.78rem;cursor:pointer;font-family:inherit}
+.pai-q:hover{border-color:var(--gold,#d4af37);color:var(--gold2,#f1d98a)}
+.pai-send.pai-stop{background:linear-gradient(135deg,#ff8a80,#c0392b)!important;color:#fff!important}
 `;
 
     function crear() {
@@ -887,6 +1452,7 @@
         modal.innerHTML = '<div class="pf-card pai-card"><div class="pf-header"><h2></h2>' +
             '<button class="pf-close" type="button" aria-label="Cerrar">✕</button></div>' +
             '<div class="pai-desc"></div><div class="pai-log"></div><div class="pai-adjs"></div>' +
+            '<div class="pai-quick"></div>' +
             '<div class="pai-row"><button class="pai-f pai-clear" type="button" title="Eliminar este chat"><i class="pai-ico"></i></button>' +
             '<button class="pai-f pai-clip" type="button" title="Adjuntar"><i class="pai-ico"></i></button>' +
             '<input type="file" class="pai-filein" multiple style="display:none">' +
@@ -934,12 +1500,17 @@
         modal.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) agregarArchivos(Array.from(e.dataTransfer.files)); });
 
         const send = modal.querySelector('.pai-send');
-        const ajustar = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight + 2, 140) + 'px'; send.disabled = !(inp.value.trim() || adjuntos.length); };
-        actualizarInput = ajustar;
+        const ajustar = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight + 2, 140) + 'px'; actualizarBotonEnvio(); };
         const enviar = () => { if (busy || !(inp.value.trim() || adjuntos.length)) return; const v = inp.value; inp.value = ''; ajustar(); enviarTexto(v); enfocar(); };
-        send.onclick = enviar;
+        send.onclick = () => { if (busy) { detener(); return; } enviar(); };
         inp.addEventListener('input', ajustar);
         inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); } });
+
+        inp.addEventListener('paste', async e => {
+            const files = Array.from(e.clipboardData?.files || []);
+            if (files.length) { e.preventDefault(); await agregarArchivos(files); ajustar(); }
+        });
+
         modal.querySelector('.pai-clear').onclick = async () => {
             if (busy) return;
             const ok = await dialogo({ titulo: '¿Eliminar este chat?', texto: 'Se eliminarán todos sus mensajes.', ok: 'Eliminar', peligro: true });
@@ -948,6 +1519,13 @@
             if (!CH.chats.length) crearChat(); else CH.act = CH.chats[0].id;
             guardar(); pintarChat();
         };
+        const quick = modal.querySelector('.pai-quick');
+        if (!ACCIONES.length) quick.style.display = 'none';
+        ACCIONES.forEach(n => {
+            const b = el('button', 'pai-q', n.nombre); b.type = 'button';
+            b.onclick = () => enviarNodo(n); quick.append(b);
+        });
+
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape' && abierto()) {
                 if (modoPanel.classList.contains('open')) cerrarModoPanel();
@@ -973,7 +1551,13 @@
         modal.classList.add('open');
         document.documentElement.style.overflow = 'hidden';
         actualizarBotonModo();
-        if (!CH || CH.uid !== uidK()) { CH = null; cargar(); pintarChat(); }
+        if (!CH || CH.uid !== uidK()) {
+            CH = null;
+            cargar();
+            pintarChat();
+        }
+        cargarModoNube();   // ← agregá esta línea
+        actualizarBotonModo();
     }
     function cerrar() {
         if (!modal) return;
