@@ -379,6 +379,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
     /* ================= FIREBASE / ALMACENAMIENTO ================= */
     const FB = () => window.PichisoftFirebase;
+    const ADMINS_RAI = ['n0XOUeFku1SxKWbrPWsA0V86kfc2', 'XIY1FfjUDodaSBSGema6NgixKRs1'];
+    const esAdminRai = () => ADMINS_RAI.includes(uidK());
     const uidK = () => { const f = FB(); return (f && f.auth && f.auth.currentUser && f.auth.currentUser.uid) || 'anon'; };
     const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
@@ -386,9 +388,14 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
     /* ---------- Modos: compra y selección ---------- */
     function modosComprados() {
+        if (esAdminRai()) return ['code', 'mega', 'pro'];
         try { return JSON.parse(lsGet('pai_owned_' + uidK()) || '[]'); } catch (e) { return []; }
     }
     async function refrescarComprados() {
+        if (esAdminRai()) {
+            lsSet('pai_owned_' + uidK(), JSON.stringify(['code', 'mega', 'pro']));
+            return ['code', 'mega', 'pro'];
+        }
         if (!nubeOk()) return [];
         try {
             const f = FB();
