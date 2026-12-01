@@ -1153,8 +1153,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                     message: mensajeFinal, history: act().hist.slice(-8), userName: nombre, apodo: getApodo(), idToken,
                     modos: modosEfectivos(activo), imgs: (imgsArr || []).map(i => ({ mime: i.mime, data: i.data })),
                     memoria: activo === 'pro' ? memoriaLeer() : []
-                }), signalx
-
+                }),
+                signal
             });
             const data = await res.json();
             if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: data.thoughts || '', calls: data.calls || [], sources: data.sources || [] };
@@ -1525,8 +1525,26 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); } });
 
         inp.addEventListener('paste', async e => {
-            const files = Array.from(e.clipboardData?.files || []);
-            if (files.length) { e.preventDefault(); await agregarArchivos(files); ajustar(); }
+            const cd = e.clipboardData;
+            const files = Array.from(cd && cd.files || []);
+            if (files.length) {
+                e.preventDefault();
+                await agregarArchivos(files);
+                ajustar();
+                return;
+            }
+            const txt = (cd && cd.getData('text/plain')) || '';
+            if (txt.length < 500) return;
+            e.preventDefault();
+            const max = limiteAdjuntos();
+            if (!max) {
+                await dialogo({ titulo: 'No disponible en este modo', texto: 'Pegar textos largos como archivo requiere rAI Code, Mega o Pro.' });
+                return;
+            }
+            if (adjuntos.length >= max) return;
+            adjuntos.push({ nombre: 'pegado.txt', texto: txt.slice(0, 60000) });
+            renderAdjuntos();
+            ajustar();
         });
 
         modal.querySelector('.pai-clear').onclick = async () => {
