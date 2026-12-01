@@ -415,11 +415,29 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         } catch (e) { }
     }
     function modosEfectivos(activo) {
-        // El modo activo manda qué capacidades se piden al servidor
-        if (activo === 'pro') return ['code', 'mega', 'pro'];
-        if (activo === 'mega') return ['code', 'mega'];
-        if (activo === 'code') return ['code'];
-        return [];
+        // Las capacidades se suman según lo que el usuario realmente compró.
+        // rAI Simple siempre está incluido (es gratis).
+        const owned = modosComprados();          // ['code', 'mega', 'pro'] que ya tiene
+        const set = new Set();
+
+        if (owned.includes('code')) set.add('code');
+        if (owned.includes('mega')) {
+            set.add('code');
+            set.add('mega');
+        }
+        if (owned.includes('pro')) {
+            set.add('code');
+            set.add('mega');
+            set.add('pro');
+        }
+
+        // Si el modo que tiene seleccionado es superior a lo que tiene comprado
+        // (por si acaso), también lo incluimos
+        if (activo === 'code') set.add('code');
+        if (activo === 'mega') { set.add('code'); set.add('mega'); }
+        if (activo === 'pro') { set.add('code'); set.add('mega'); set.add('pro'); }
+
+        return [...set];
     }
     function modoActivo() {
         return lsGet('pai_modo_' + uidK()) || 'simple';
