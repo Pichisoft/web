@@ -16,22 +16,21 @@
         caracteresPorSegundo: 160,
         email: 'contacto@pichisoft.cc'
     };
-
     const MODOS = {
         simple: {
-            nombre: 'rAI Simple', precio: 0, msjs: 10, costo: 10, cooldown: 3000, adj: 0,
+            nombre: 'rAI Simple', precio: 0, cooldown: 1000, adj: 0,
             desc: 'Charlas largas con su propio carácter.'
         },
         code: {
-            nombre: 'rAI Code', precio: 70, msjs: 15, costo: 100 / 15, cooldown: 2000, adj: 5,
+            nombre: 'rAI Code', precio: 70, cooldown: 1500, adj: 5,
             desc: 'Simple + programar: archivos completos, arreglos de código con colores de sintaxis.'
         },
         mega: {
-            nombre: 'rAI Mega', precio: 120, msjs: 20, costo: 5, cooldown: 2000, adj: 8,
+            nombre: 'rAI Mega', precio: 120, cooldown: 2000, adj: 8,
             desc: 'Code + crea alarmas, eventos, listas y notas por ti, y lee lo que ya guardaste.'
         },
         pro: {
-            nombre: 'rAI Pro', precio: 170, msjs: 30, costo: 100 / 30, cooldown: 1000, adj: 15,
+            nombre: 'rAI Pro', precio: 170, cooldown: 2500, adj: 15,
             desc: 'Mega + memoria entre chats, se acuerda de vos y busca en la web.'
         }
     };
@@ -422,29 +421,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         } catch (e) { }
     }
     function modosEfectivos(activo) {
-        // Las capacidades se suman según lo que el usuario realmente compró.
-        // rAI Simple siempre está incluido (es gratis).
-        const owned = modosComprados();          // ['code', 'mega', 'pro'] que ya tiene
-        const set = new Set();
-
-        if (owned.includes('code')) set.add('code');
-        if (owned.includes('mega')) {
-            set.add('code');
-            set.add('mega');
-        }
-        if (owned.includes('pro')) {
-            set.add('code');
-            set.add('mega');
-            set.add('pro');
-        }
-
-        // Si el modo que tiene seleccionado es superior a lo que tiene comprado
-        // (por si acaso), también lo incluimos
-        if (activo === 'code') set.add('code');
-        if (activo === 'mega') { set.add('code'); set.add('mega'); }
-        if (activo === 'pro') { set.add('code'); set.add('mega'); set.add('pro'); }
-
-        return [...set];
+        return activo === 'pro' ? ['code', 'mega', 'pro'] : activo === 'mega' ? ['code', 'mega'] : activo === 'code' ? ['code'] : [];
     }
     function modoActivo() {
         return lsGet('pai_modo_' + uidK()) || 'simple';
@@ -487,29 +464,91 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         return { ok: true, costo };
     }
 
-    /* ---------- Límite de mensajes (cuota compartida 0-100%) ---------- */
-    function cuota() {
-        let q; try { q = JSON.parse(lsGet('pai_quota_' + uidK()) || 'null'); } catch (e) { q = null; }
-        const dia = 86400000;
-        if (!q || Date.now() > q.resetAt) q = { used: 0, resetAt: Date.now() + dia };
-        return q;
+    /* ---------- Límites por modo + categoría ---------- */
+    // n = mensajes hasta el límite [fáciles, difíciles, mixtos]; w = minutos de espera [fáciles, difíciles, mixtos]
+    const LIM = {
+        simple: { chat: { n: [45, 20, 35], w: [15, 40, 30] } },
+        code: {
+            chat: { n: [70, 40, 55], w: [30, 60, 45] },
+            code: { n: [30, 12, 18], w: [85, 200, 120] }
+        },
+        mega: {
+            chat: { n: [90, 50, 75], w: [30, 60, 45] },
+            code: { n: [50, 30, 40], w: [75, 180, 115] },
+            accion: { n: [20, 10, 15], w: [155, 240, 195] }
+        },
+        pro: {
+            chat: { n: [125, 80, 90], w: [50, 130, 85] },
+            code: { n: [45, 25, 35], w: [285, 385, 330] },
+            accion: { n: [27, 18, 22], w: [355, 515, 390] },
+            web: { n: [12, 5, 8], w: [420, 900, 635] }
+        }
+    };
+    let cartel = null, cartelEl = null, cooldownHasta = 0;
+    const kLim = () => 'pai_lim_' + uidK();
+    function limLeer() { try { return JSON.parse(lsGet(kLim()) || '{}') || {}; } catch (e) { return {}; } }
+    function limGuardar(o) { lsSet(kLim(), JSON.stringify(o)); }
+    function bucket(modo, cat) {
+        const L = limLeer(), k = modo + ':' + cat, b = L[k] || { s: 0, h: 0, hasta: 0 };
+        if (b.hasta && Date.now() >= b.hasta) { delete L[k]; limGuardar(L); return { s: 0, h: 0, hasta: 0 }; } // ciclo reiniciado
+        return b;
     }
-    function guardarCuota(q) { lsSet('pai_quota_' + uidK(), JSON.stringify(q)); }
-    function puedeEnviar(modo) {
-        const q = cuota(), c = MODOS[modo].costo;
-        return (q.used + c) <= 100.01;
+    function bloqueadoHasta(modo, cat) {
+        if (!LIM[modo] || !LIM[modo][cat]) return 0;
+        const b = bucket(modo, cat); return b.hasta > Date.now() ? b.hasta : 0;
     }
-    function registrarEnvio(modo) {
-        const q = cuota(); q.used += MODOS[modo].costo; guardarCuota(q); return q;
+    function registrarLimite(modo, cat, nivel) {
+        const cfg = LIM[modo] && LIM[modo][cat]; if (!cfg) return;
+        const L = limLeer(), k = modo + ':' + cat, b = bucket(modo, cat);
+        if (nivel === 'dificil') b.h++; else b.s++;
+        const tipo = b.h === 0 ? 0 : (b.s === 0 ? 1 : 2);           // 0 fáciles, 1 difíciles, 2 mixtos
+        const total = tipo === 0 ? b.s : tipo === 1 ? b.h : b.s + b.h;
+        if (total >= cfg.n[tipo]) b.hasta = Date.now() + cfg.w[tipo] * 60000;
+        L[k] = b; limGuardar(L);
     }
-    function tiempoRestante(q) {
-        const ms = Math.max(0, q.resetAt - Date.now()), h = Math.ceil(ms / 3600000);
-        return h <= 1 ? 'en menos de 1 hora' : 'en ' + h + ' horas';
+    function registrarMeta(modo, meta, texto) {
+        let cat = (meta && meta.cat) || catEstimada(texto, modo);
+        if (!LIM[modo][cat]) cat = 'chat';
+        registrarLimite(modo, cat, (meta && meta.nivel) || 'facil');
+        refrescarLimite();
     }
-
+    // Estimación previa al envío (la clasificación real llega del worker)
+    function catEstimada(txt, modo) {
+        const t = txt || '';
+        if ((modo === 'mega' || modo === 'pro') && /alarma|evento|lista|nota|recordatorio|agend|idioma|traduc/i.test(t) && /(cre|hac|ag[eé]nd|pon|agreg|arm|program|cambi)/i.test(t)) return 'accion';
+        if (modo !== 'simple' && (/```|funci[oó]n|c[oó]digo|script|\bbug\b|javascript|python|\bhtml\b|\bcss\b|\bjs\b|archivo|programa/i.test(t) || adjuntos.some(a => a.texto))) return 'code';
+        return 'chat';
+    }
+    function horaTxt(ts) {
+        const d = new Date(ts), h = d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+        return d.toDateString() === new Date().toDateString() ? h : h + ' (mañana)';
+    }
+    function pintarCartel() {
+        if (!cartelEl) return;
+        if (!cartel) { cartelEl.style.display = 'none'; return; }
+        cartelEl.textContent = 'Has alcanzado tu límite de mensajes gratuitos para el plan ' + MODOS[cartel.modo].nombre +
+            '. Tu límite se reiniciará a las ' + horaTxt(cartel.hasta) + '. Continúa a esa hora.';
+        cartelEl.style.display = 'block';
+    }
+    function refrescarLimite() {
+        if (!modal || !card || !inp) return;
+        const modo = modoActivo(), hs = Object.keys(LIM[modo]).map(c => bloqueadoHasta(modo, c));
+        const total = hs.every(h => h > 0);                          // todo el modo agotado => se bloquea todo
+        if (total) cartel = { modo, hasta: Math.min.apply(null, hs) };
+        else if (cartel && (cartel.modo !== modo || cartel.hasta <= Date.now())) cartel = null;
+        pintarCartel();
+        card.classList.toggle('pai-locked', total);
+        if (inp.disabled !== total) { inp.disabled = total; if (!total) enfocar(); }
+        actualizarBotonEnvio();
+    }
+    function verificarLimite(txt) {
+        const modo = modoActivo(), h = bloqueadoHasta(modo, catEstimada(txt, modo));
+        if (!h) return true;
+        cartel = { modo, hasta: h }; refrescarLimite(); return false;
+    }
     /* ---------- Memoria (solo Pro) ---------- */
     function memoriaLeer() { try { return JSON.parse(lsGet('pai_mem_' + uidK()) || '[]'); } catch (e) { return []; } }
-    function memoriaGuardar(arr) { lsSet('pai_mem_' + uidK(), JSON.stringify(arr.slice(-30))); }
+    function memoriaGuardar(arr) { lsSet('pai_mem_' + uidK(), JSON.stringify(arr.slice(-28))); }
     function memoriaAgregar(dato) {
         const m = memoriaLeer(); const d = String(dato || '').trim().slice(0, 200);
         if (d && !m.includes(d)) { m.push(d); memoriaGuardar(m); }
@@ -638,7 +677,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     /* ================= MODOS: panel desplegable ================= */
     let modoBtn = null, modoPanel = null;
     function etiquetaModo() { return MODOS[modoActivo()].nombre; }
-    function actualizarBotonModo() { if (modoBtn) modoBtn.querySelector('.pai-modo-txt').textContent = 'Tu modo: ' + etiquetaModo(); }
+    function actualizarBotonModo() { if (modoBtn) modoBtn.querySelector('.pai-modo-txt').textContent = 'Tu modo: ' + etiquetaModo(); refrescarLimite(); }
 
     async function pintarPanelModo() {
         if (!modoPanel) return;
@@ -655,7 +694,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             const h4 = el('div', 'pai-mh');
             h4.append(el('span', 'pai-mn', info.nombre), el('span', 'pai-mp', key === 'simple' ? 'Gratis' : (tiene ? 'Comprado' : info.precio + ' PichiCoins')));
             card2.append(h4, el('div', 'pai-md', info.desc),
-                el('div', 'pai-mlim', info.msjs + ' mensajes de cuota · cooldown ' + Math.round(info.cooldown / 1000) + ' s' + (info.adj ? ' · hasta ' + info.adj + ' adjuntos' : '')));
+                el('div', 'pai-mlim', LIM[key].chat.n[0] + ' mensajes de charla · pausa ' + String(info.cooldown / 1000).replace('.', ',') + ' s' + (info.adj ? ' · hasta ' + info.adj + ' adjuntos' : '')));
             const btn2 = el('button', 'pai-f pai-mbtn', '');
             btn2.type = 'button';
             if (act2 === key) { btn2.textContent = 'Modo activo'; btn2.disabled = true; }
@@ -728,6 +767,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         });
     }
     async function agregarArchivos(files) {
+        if (card.classList.contains('pai-locked')) return;
         const max = limiteAdjuntos();
         if (!max) { await dialogo({ titulo: 'No disponible en este modo', texto: 'Adjuntar archivos requiere rAI Code, Mega o Pro.', sinBotones: false }); return; }
         for (const f of files) {
@@ -975,7 +1015,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
     async function ejecutarCalls(calls) {
         const confirmaciones = [];
-        let extra = '';
+        let extra = '', memoria = false;
         for (const c of calls) {
             try {
                 if (c.name === 'crear_alarma') confirmaciones.push(ejecutarAlarma(c.args));
@@ -984,11 +1024,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 else if (c.name === 'crear_nota') confirmaciones.push(ejecutarNota(c.args));
                 else if (c.name === 'cambiar_idioma') confirmaciones.push(ejecutarIdioma(c.args));
                 else if (c.name === 'leer_datos') extra += '\n[' + c.args.app + ']: ' + leerDatosApp(c.args.app);
-                else if (c.name === 'recordar') memoriaAgregar(c.args.dato);
-                else if (c.name === 'olvidar_memoria') memoriaOlvidar(c.args || {});
+                else if (c.name === 'recordar') { memoriaAgregar(c.args.dato); memoria = true; }
+                else if (c.name === 'olvidar_memoria') { memoriaOlvidar(c.args || {}); memoria = true; }
             } catch (e) { console.error(e); }
         }
-        return { confirmaciones, extra };
+        return { confirmaciones, extra, memoria };
     }
 
     /* ================= CHAT: envío / render ================= */
@@ -1148,9 +1188,10 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         try { const a = FB() && FB().auth; if (a && a.currentUser) return await a.currentUser.getIdToken(); } catch (e) { }
         return '';
     }
-    async function llamarIA(texto, imgsArr, textosArr, signal) {
+    async function llamarIA(texto, imgsArr, textosArr, signal, extra) {
         const nombre = (window.Pichisoft && window.Pichisoft.user && window.Pichisoft.user.name) || 'usuario';
         const activo = modoActivo();
+        const bloq = ['web', 'accion', 'code'].filter(c => LIM[activo][c] && bloqueadoHasta(activo, c));
         let mensajeFinal = texto;
         (textosArr || []).forEach(t => { mensajeFinal += '\n\n[ARCHIVO: ' + t.nombre + ']\n' + t.texto + '\n[FIN ARCHIVO]'; });
         try {
@@ -1161,12 +1202,12 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 body: JSON.stringify({
                     message: mensajeFinal, history: act().hist.slice(-8), userName: nombre, apodo: getApodo(), idToken,
                     modos: modosEfectivos(activo), imgs: (imgsArr || []).map(i => ({ mime: i.mime, data: i.data })),
-                    memoria: activo === 'pro' ? memoriaLeer() : []
+                    memoria: activo === 'pro' ? memoriaLeer() : [], bloq, extra: extra || ''
                 }),
                 signal
             });
             const data = await res.json();
-            if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: data.thoughts || '', calls: data.calls || [], sources: data.sources || [] };
+            if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: data.thoughts || '', calls: data.calls || [], sources: data.sources || [], meta: data.meta || null };
             return { ok: false, t: data.error || 'No pude obtener respuesta de la IA.' };
         } catch (e) {
             if (e && e.name === 'AbortError') throw e;
@@ -1192,7 +1233,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         } else {
             ico.style.setProperty('--ic', mask(ICON_SEND));
             send.setAttribute('aria-label', 'Enviar');
-            send.disabled = !(inp.value.trim() || adjuntos.length);
+            send.disabled = card.classList.contains('pai-locked') || !(inp.value.trim() || adjuntos.length);
             send.classList.remove('pai-stop');
         }
     }
@@ -1207,12 +1248,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     }
     async function responderConIA(texto, esReintento) {
         const activo = modoActivo();
-        const q = cuota();
-        if (!puedeEnviar(activo)) {
-            const msg = el('div', 'pai-msg pai-ai'), b = el('div');
-            bloques(['Llegaste al límite de mensajes de ' + MODOS[activo].nombre + ' por hoy. Vuelve ' + tiempoRestante(q) + ', o cambia a otro modo tocando "Tu modo" arriba.'], b);
-            msg.append(b); log.append(msg); log.scrollTop = log.scrollHeight; return;
-        }
+        const h0 = bloqueadoHasta(activo, catEstimada(texto, activo));
+        if (h0) { cartel = { modo: activo, hasta: h0 }; refrescarLimite(); return; }
         busy = true; card.classList.add('busy');
         stopRequested = false; abortAnim = false;
         abortCtrl = new AbortController();
@@ -1233,7 +1270,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 holder.append(el('div', null, 'Has interrumpido a la rAI.'));
                 return;
             }
-            registrarEnvio(activo);
+            if (r.ok) registrarMeta(activo, r.meta, texto);
             let extraTotal = '';
             if (r.ok && r.calls && r.calls.length) {
                 const ex = await ejecutarCalls(r.calls);
@@ -1241,9 +1278,10 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                     const m2 = el('div', 'pai-msg pai-ai pai-confirm'), b2 = el('div');
                     bloques([c], b2); m2.append(b2); log.append(m2);
                 });
+                if (ex.memoria) log.append(el('div', 'pai-memnote', 'Memoria guardada actualizada.'));
                 extraTotal = ex.extra;
                 if (extraTotal) {
-                    const r2 = await llamarIA(texto, imgsEnviar, textosEnviar, abortCtrl.signal);
+                    const r2 = await llamarIA(texto, imgsEnviar, textosEnviar, abortCtrl.signal, extraTotal);
                     r2.extra = extraTotal;
                     if (r2.ok) r = r2;
                 }
@@ -1288,6 +1326,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             busy = false; card.classList.remove('busy');
             abortCtrl = null; actualizarBotonEnvio();
             log.scrollTop = log.scrollHeight;
+            cooldownHasta = Date.now() + MODOS[activo].cooldown;
         }
     }
 
@@ -1305,11 +1344,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             else responder(nodoTexto(['Elige una de las opciones, o escribe "cancelar" para salir.']));
             return;
         }
-        const activo = modoActivo();
-        if (!window._paiCooldownOk) window._paiCooldownOk = {};
-        const ahora = Date.now(), ult = window._paiCooldownOk[activo] || 0;
-        if (ahora - ult < MODOS[activo].cooldown) return;
-        window._paiCooldownOk[activo] = ahora;
+        if (esReintento && !verificarLimite(txt)) return;
         const ap = detectarApodo(txt);
         if (!esReintento) {
             ultUser = txt; dibujarUsuario(txt, adjuntos.slice());
@@ -1474,9 +1509,21 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 .pai-q{padding:5px 12px;border-radius:999px;border:1px solid #3a3a3a;background:#161616;color:#ddd;font-size:.78rem;cursor:pointer;font-family:inherit}
 .pai-q:hover{border-color:var(--gold,#d4af37);color:var(--gold2,#f1d98a)}
 .pai-send.pai-stop{background:linear-gradient(135deg,#ff8a80,#c0392b)!important;color:#fff!important}
+.pai-limit{flex:none;margin:6px 14px 0;padding:10px 12px;border:1px solid var(--gold,#d4af37);border-radius:10px;background:color-mix(in srgb,var(--gold,#d4af37) 10%,#1d1a10);color:var(--gold2,#f1d98a);font-size:.84rem;line-height:1.45;text-align:center}
+.pai-card.pai-locked .pai-row,.pai-card.pai-locked .pai-quick,.pai-card.pai-locked .pai-adjs{opacity:.4;pointer-events:none}
+.pai-memnote{align-self:flex-start;font-size:.72rem;color:#777;padding:0 6px}
 `;
 
     function crear() {
+        const enviar = () => {
+            if (busy || !(inp.value.trim() || adjuntos.length)) return;
+            const enForm = FORM && FORM.activo;
+            if (!enForm) {
+                if (Date.now() < cooldownHasta) return;               // conserva el texto
+                if (!verificarLimite(inp.value.trim())) return;       // muestra el cartel y conserva el texto
+            }
+            const v = inp.value; inp.value = ''; ajustar(); enviarTexto(v); enfocar();
+        };
         if (modal) return;
         const st = el('style'); st.textContent = CSS; document.head.append(st);
         modal = el('div', 'pf-modal'); modal.id = 'pai-modal'; modal.setAttribute('translate', 'no');
@@ -1525,7 +1572,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         lista = el('div', 'pai-list');
         side.append(top, nb, busq, lista);
         card.append(scrim, side);
-
+        cartelEl = el('div', 'pai-limit'); cartelEl.style.display = 'none';
+        card.insertBefore(cartelEl, modal.querySelector('.pai-adjs'));
+        setInterval(() => { if (abierto()) refrescarLimite(); }, 1000);   // se actualiza solo
         const fin = modal.querySelector('.pai-filein');
         modal.querySelector('.pai-clip').onclick = () => fin.click();
         fin.onchange = () => { agregarArchivos(Array.from(fin.files)); fin.value = ''; };
@@ -1534,7 +1583,6 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
         const send = modal.querySelector('.pai-send');
         const ajustar = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight + 2, 140) + 'px'; actualizarBotonEnvio(); };
-        const enviar = () => { if (busy || !(inp.value.trim() || adjuntos.length)) return; const v = inp.value; inp.value = ''; ajustar(); enviarTexto(v); enfocar(); };
         send.onclick = () => { if (busy) { detener(); return; } enviar(); };
         inp.addEventListener('input', ajustar);
         inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); } });
@@ -1607,8 +1655,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             cargar();
             pintarChat();
         }
-        cargarModoNube();   // ← agregá esta línea
+        cargarModoNube();
         actualizarBotonModo();
+        refrescarLimite();
     }
     function cerrar() {
         if (!modal) return;
