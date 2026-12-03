@@ -517,9 +517,16 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             const f = FB();
             const d = await Promise.race([
                 f.getDoc(f.doc(f.db, 'rai_limits', f.auth.currentUser.uid)),
-                new Promise((_, rej) => setTimeout(() => rej(new Error("Timeout")), 3500))
+                new Promise((_, rej) => setTimeout(() => rej(new Error("Timeout")), 3000))
             ]);
-            LIMC = d.exists() ? (d.data() || {}) : {};
+            if (d.exists()) {
+                const data = d.data() || {};
+                Object.keys(data).forEach(k => {
+                    if (!LIMC[k] || !LIMC[k].hasta || LIMC[k].hasta <= Date.now()) {
+                        LIMC[k] = data[k];
+                    }
+                });
+            }
         } catch (e) { console.error('limCargar', e); }
         refrescarLimite();
     }
@@ -547,8 +554,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     function pintarCartel() {
         if (!cartelEl) return;
         if (!cartel || !MODOS[cartel.modo]) { cartelEl.style.display = 'none'; return; }
+        const hora = horaTxt(cartel.hasta);
         cartelEl.textContent = 'Has alcanzado tu límite de mensajes gratuitos para el plan ' + MODOS[cartel.modo].nombre +
-            '. Tu límite se reiniciará a las ' + horaTxt(cartel.hasta) + '. Continúa a esa hora.';
+            '. Tu límite se reiniciará a las ' + hora + '. Continúa a esa hora.';
         cartelEl.style.display = 'block';
     }
     function refrescarLimite() {
@@ -1382,12 +1390,16 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 const b = el('div'); b.textContent = 'Ocurrió un error. Intenta de nuevo.'; holder.append(b);
             }
         } finally {
-            try { await limCargar(); } catch (e) { console.error("Fallo limCargar", e); }
-            adjuntos = []; renderAdjuntos();
-            busy = false; card.classList.remove('busy');
-            abortCtrl = null; actualizarBotonEnvio();
+            busy = false;
+            card.classList.remove('busy');
+            abortCtrl = null;
+            adjuntos = [];
+            renderAdjuntos();
+            actualizarBotonEnvio();
             log.scrollTop = log.scrollHeight;
             cooldownHasta = Date.now() + MODOS[activo].cooldown;
+            // Actualiza los límites en 2do plano sin bloquear la interfaz
+            limCargar().catch(console.error);
         }
     }
 
@@ -1512,7 +1524,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 .pai-send{width:38px;height:38px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold2,#f1d98a),var(--gold,#d4af37));color:#1a1405;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pai-send:disabled{opacity:.3;cursor:not-allowed}
 .pai-send .pai-ico,.pai-f .pai-ico{width:17px;height:17px}
-.pai-card.busy .pai-f,.pai-card.busy .pai-modob{opacity:.5;pointer-events:none}
+.pai-card.busy .pai-f{opacity:.5;pointer-events:none}
+.pai-card.busy .pai-modob{opacity:.5}
 .pai-card.busy .pai-send{opacity:1;pointer-events:auto}
 .pai-adjs{padding:0 14px}
 /* menú chats */
