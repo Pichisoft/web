@@ -541,9 +541,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         if (!LIM[modo] || !LIM[modo][cat]) return 0;
         const b = bucket(modo, cat); return b.hasta > Date.now() ? b.hasta : 0;
     }
-    // Estimación previa al envío (la clasificación real llega del worker)
     function catEstimada(txt, modo) {
         const t = txt || '';
+        if (modo === 'pro' && /\bbusc(a|á|ame|ar)\b|\bgooglea\b|\ben la web\b|\ben internet\b|\b(qui[eé]n|qui[eé]nes|cu[aá]ntos|cu[aá]ntas|cu[aá]ntos hermanos|fundador|creador de)\b/i.test(t) && !/\b(panel|pichisoft|pichicoin|configuraci[oó]n|tu modo)\b/i.test(t) && !/qui[eé]n (sos|eres)|qu[eé] sos/i.test(t)) return 'web';
         if ((modo === 'mega' || modo === 'pro') && /alarma|evento|lista|nota|recordatorio|agend|idioma|traduc/i.test(t) && /(cre|hac|ag[eé]nd|pon|agreg|arm|program|cambi)/i.test(t)) return 'accion';
         if (modo !== 'simple' && (/```|funci[oó]n|c[oó]digo|script|\bbug\b|javascript|python|\bhtml\b|\bcss\b|\bjs\b|archivo|programa/i.test(t) || adjuntos.some(a => a.texto))) return 'code';
         return 'chat';
