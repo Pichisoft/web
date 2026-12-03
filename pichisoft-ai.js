@@ -368,7 +368,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     const ICON_PAPERCLIP = '<path d="M21.4 11.4 12 20.8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/>';
     const ICON_DOWNARROW = '<path d="M12 5v14"/><path d="m5 12 7 7 7-7"/>';
     const ICON_X = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
-    const ICON_STOP = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
+    const ICON_SESION = '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>';
     const mask = inner => 'url("data:image/svg+xml,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>') + '")';
     const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -485,6 +485,29 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         }
     };
     let cartel = null, cartelEl = null, cooldownHasta = 0;
+    let warnEl = null, sesionPanel = null;
+    function sessionPct(modo) {
+        const cats = Object.keys(LIM[modo]); let pct = 0;
+        cats.forEach(c => {
+            const b = bucket(modo, c), cfg = LIM[modo][c];
+            const tipo = b.h === 0 ? 0 : (b.s === 0 ? 1 : 2);
+            const total = tipo === 0 ? b.s : tipo === 1 ? b.h : b.s + b.h;
+            const lim = cfg.n[tipo];
+            if (lim > 0) pct = Math.max(pct, Math.min(1, total / lim));
+        });
+        return pct;
+    }
+    function pintarWarn() {
+        if (!warnEl) return;
+        const modo = modoActivo(), cats = Object.keys(LIM[modo]);
+        const total = cats.every(c => bloqueadoHasta(modo, c) > 0);
+        if (total) { warnEl.style.display = 'none'; return; }
+        const pct = sessionPct(modo);
+        if (pct >= 0.75) {
+            warnEl.textContent = 'Has usado ' + Math.min(100, Math.round(pct * 100)) + '% de tu sesión.';
+            warnEl.style.display = 'block';
+        } else warnEl.style.display = 'none';
+    }
 
     /* ---- Límites en Firestore (rai_limits/{uid}) ---- */
     let LIMC = {};
@@ -528,13 +551,14 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     function refrescarLimite() {
         if (!modal || !card || !inp) return;
         const modo = modoActivo(), hs = Object.keys(LIM[modo]).map(c => bloqueadoHasta(modo, c));
-        const total = hs.every(h => h > 0);                          // todo el modo agotado => se bloquea todo
+        const total = hs.every(h => h > 0);
         if (total) cartel = { modo, hasta: Math.min.apply(null, hs) };
         else if (cartel && (cartel.modo !== modo || cartel.hasta <= Date.now())) cartel = null;
-        pintarCartel();
+        pintarCartel(); pintarWarn();
         card.classList.toggle('pai-locked', total);
         if (inp.disabled !== total) { inp.disabled = total; if (!total) enfocar(); }
         actualizarBotonEnvio();
+        if (sesionPanel && sesionPanel.classList.contains('open')) pintarSesion();
     }
     function verificarLimite(txt) {
         const modo = modoActivo(), h = bloqueadoHasta(modo, catEstimada(txt, modo));
@@ -714,6 +738,28 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     }
     function abrirModoPanel() { modoPanel.classList.add('open'); pintarPanelModo(); }
     function cerrarModoPanel() { if (modoPanel) modoPanel.classList.remove('open'); }
+    function pintarSesion() {
+        if (!sesionPanel) return;
+        const modo = modoActivo(), cats = Object.keys(LIM[modo]);
+        let html = '<div class="pai-sesion-t">Tu sesión en <b>' + MODOS[modo].nombre + '</b></div>';
+        cats.forEach(c => {
+            const b = bucket(modo, c), cfg = LIM[modo][c];
+            const tipo = b.h === 0 ? 0 : (b.s === 0 ? 1 : 2);
+            const total = tipo === 0 ? b.s : tipo === 1 ? b.h : b.s + b.h;
+            const lim = cfg.n[tipo];
+            const pct = Math.min(100, Math.round((total / lim) * 100));
+            const bloq = b.hasta > Date.now();
+            const nombres = { chat: 'Charla', code: 'Código', accion: 'Acciones', web: 'Búsqueda web' };
+            html += '<div class="pai-sesion-row' + (bloq ? ' pai-bloq' : '') + '">' +
+                '<span class="pai-sesion-n">' + (nombres[c] || c) + '</span>' +
+                '<span class="pai-sesion-v">' + total + ' / ' + lim + ' (' + pct + '%)' + (bloq ? ' · bloqueado' : '') + '</span>' +
+                '<div class="pai-sesion-b"><div style="width:' + pct + '%"></div></div>' +
+                '</div>';
+        });
+        sesionPanel.innerHTML = html;
+    }
+    function abrirSesion() { if (sesionPanel) { sesionPanel.classList.add('open'); pintarSesion(); } }
+    function cerrarSesion() { if (sesionPanel) sesionPanel.classList.remove('open'); }
 
     async function bienvenidaModo(key) {
         const info = MODOS[key];
@@ -1203,7 +1249,13 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 signal
             });
             const data = await res.json();
-            if (data.limit) { await limCargar(); return { ok: false, limit: true, t: '' }; }
+            if (data.limit) {
+                if (data.buckets) Object.entries(data.buckets).forEach(([cat, b]) => { LIMC[data.modo + '_' + cat] = b; });
+                cartel = { modo: data.modo, hasta: data.hasta };
+                refrescarLimite();
+                return { ok: false, limit: true, t: '', modo: data.modo, hasta: data.hasta };
+            }
+            if (data.buckets) Object.entries(data.buckets).forEach(([cat, b]) => { LIMC[activo + '_' + cat] = b; });
             if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: data.thoughts || '', calls: data.calls || [], sources: data.sources || [], meta: data.meta || null };
             return { ok: false, t: data.error || 'No pude obtener respuesta de la IA.' };
         } catch (e) {
@@ -1307,6 +1359,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                         bloques([r.t], b); msg.append(b); log.append(msg);
                     }
                 }
+            } else if (r.limit) {
+                holder.remove();
             } else {
                 holder.remove();
                 const msg = el('div', 'pai-msg pai-ai'), b = el('div');
@@ -1512,6 +1566,19 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 .pai-q:hover{border-color:var(--gold,#d4af37);color:var(--gold2,#f1d98a)}
 .pai-send.pai-stop{background:linear-gradient(135deg,#ff8a80,#c0392b)!important;color:#fff!important}
 .pai-limit{flex:none;margin:6px 14px 0;padding:10px 12px;border:1px solid var(--gold,#d4af37);border-radius:10px;background:color-mix(in srgb,var(--gold,#d4af37) 10%,#1d1a10);color:var(--gold2,#f1d98a);font-size:.84rem;line-height:1.45;text-align:center}
+.pai-warn{flex:none;margin:6px 14px 0;padding:8px 12px;border:1px solid #b58900;border-radius:10px;background:rgba(181,137,0,.12);color:#f1c40f;font-size:.82rem;line-height:1.4;text-align:center}
+.pai-sesionb{width:30px!important;height:30px!important;padding:0!important;margin-right:4px}
+.pai-sesionb .pai-ico{width:14px;height:14px}
+.pai-sesionp{position:absolute;top:52px;right:14px;max-width:380px;min-width:280px;background:#121212;border:1px solid var(--gold,#d4af37);border-radius:14px;padding:12px;z-index:11;display:none;max-height:70vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.pai-sesionp.open{display:block}
+.pai-sesion-t{font-weight:bold;color:var(--gold2,#f1d98a);margin-bottom:10px;font-size:.9rem}
+.pai-sesion-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-bottom:10px;font-size:.8rem}
+.pai-sesion-n{color:#ddd;font-weight:600}
+.pai-sesion-v{color:#aaa;text-align:right;font-size:.75rem}
+.pai-sesion-b{grid-column:1/-1;height:6px;background:#222;border-radius:3px;overflow:hidden}
+.pai-sesion-b>div{height:100%;background:linear-gradient(90deg,var(--gold,#d4af37),var(--gold2,#f1d98a));transition:width .3s}
+.pai-sesion-row.pai-bloq .pai-sesion-b>div{background:#c0392b}
+.pai-sesion-row.pai-bloq .pai-sesion-n,.pai-sesion-row.pai-bloq .pai-sesion-v{color:#e74c3c}
 .pai-card.pai-locked .pai-row,.pai-card.pai-locked .pai-quick,.pai-card.pai-locked .pai-adjs{opacity:.4;pointer-events:none}
 .pai-memnote{align-self:flex-start;font-size:.72rem;color:#777;padding:0 6px}
 `;
@@ -1558,11 +1625,17 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         const mb = el('button', 'pai-f pai-menub', '☰'); mb.type = 'button'; mb.title = 'Chats';
         mb.onclick = () => { if (!busy) abrirChats(); };
         hdr.insertBefore(mb, hdr.querySelector('.pf-close'));
+        const sb = el('button', 'pai-f pai-sesionb'); sb.type = 'button'; sb.title = 'Sesión';
+        sb.setAttribute('aria-label', 'Sesión');
+        const sbi = el('i', 'pai-ico'); sbi.style.setProperty('--ic', mask(ICON_SESION)); sb.append(sbi);
+        sb.onclick = () => { if (!busy) (sesionPanel.classList.contains('open') ? cerrarSesion() : abrirSesion()); };
+        hdr.insertBefore(sb, hdr.querySelector('.pf-close'));
         modal.querySelector('.pf-close').onclick = cerrar;
         modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
 
         modoPanel = modal.querySelector('.pai-mpanel');
-
+        sesionPanel = el('div', 'pai-sesionp');
+        card.append(sesionPanel);
         scrim = el('div', 'pai-scrim'); scrim.onclick = cerrarChats();
         scrim.onclick = cerrarChats;
         side = el('div', 'pai-side');
@@ -1574,8 +1647,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         lista = el('div', 'pai-list');
         side.append(top, nb, busq, lista);
         card.append(scrim, side);
+        warnEl = el('div', 'pai-warn'); warnEl.style.display = 'none';
         cartelEl = el('div', 'pai-limit'); cartelEl.style.display = 'none';
-        card.insertBefore(cartelEl, modal.querySelector('.pai-adjs'));
+        const adjs = modal.querySelector('.pai-adjs');
+        card.insertBefore(warnEl, adjs);
+        card.insertBefore(cartelEl, adjs);
         setInterval(() => { if (abierto()) refrescarLimite(); }, 1000);   // se actualiza solo
         const fin = modal.querySelector('.pai-filein');
         modal.querySelector('.pai-clip').onclick = () => fin.click();
@@ -1629,13 +1705,15 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape' && abierto()) {
-                if (modoPanel.classList.contains('open')) cerrarModoPanel();
+                if (sesionPanel && sesionPanel.classList.contains('open')) cerrarSesion();
+                else if (modoPanel.classList.contains('open')) cerrarModoPanel();
                 else if (side.classList.contains('open')) cerrarChats();
                 else cerrar();
             }
         });
         document.addEventListener('click', e => {
             if (modoPanel && modoPanel.classList.contains('open') && !modoPanel.contains(e.target) && e.target !== modoBtn && !modoBtn.contains(e.target)) cerrarModoPanel();
+            if (sesionPanel && sesionPanel.classList.contains('open') && !sesionPanel.contains(e.target) && !sb.contains(e.target)) cerrarSesion();
         });
 
         // Botón "ir abajo"
