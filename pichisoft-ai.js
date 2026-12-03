@@ -369,6 +369,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     const ICON_DOWNARROW = '<path d="M12 5v14"/><path d="m5 12 7 7 7-7"/>';
     const ICON_X = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
     const ICON_SESION = '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>';
+    const ICON_STOP = '<rect x="6" y="6" width="12" height="12" rx="1"/>';
     const mask = inner => 'url("data:image/svg+xml,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>') + '")';
     const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -1124,9 +1125,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         busy = true; card.classList.add('busy');
         stopRequested = false; abortAnim = false;
         abortCtrl = new AbortController();
-        actualizarBotonEnvio();
         let inicia = false;
         try {
+            actualizarBotonEnvio();
             for (let h = 0; n && n.ir && REG[n.ir] && h < 5; h++) n = REG[n.ir];
             inicia = !!(n && n.iniciaForm);
             if (!n || !n.texto.length) n = SIN_CONFIGURAR;
@@ -1141,9 +1142,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             if (!n.nohist && ultUser) pushHist(ultUser, lineas.join('\n'));
             if (!abortAnim) await revelar(cuerpo);
         } catch (e) { console.error(e); }
-        busy = false; card.classList.remove('busy');
-        abortCtrl = null; actualizarBotonEnvio();
-        log.scrollTop = log.scrollHeight;
+        finally {
+            busy = false; card.classList.remove('busy');
+            abortCtrl = null; actualizarBotonEnvio();
+            log.scrollTop = log.scrollHeight;
+        }
         if (inicia) iniciarForm();
     }
     let modal = null, log = null, inp = null, card = null, busy = false;
@@ -1316,7 +1319,6 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         busy = true; card.classList.add('busy');
         stopRequested = false; abortAnim = false;
         abortCtrl = new AbortController();
-        actualizarBotonEnvio();
 
         const holder = el('div', 'pai-msg pai-ai');
         const think = crearPasosEnVivo();
@@ -1326,6 +1328,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         const imgsEnviar = adjuntos.filter(a => a.mime), textosEnviar = adjuntos.filter(a => a.texto);
         const t0 = Date.now();
         try {
+            actualizarBotonEnvio();
             let r = await llamarIA(texto, imgsEnviar, textosEnviar, abortCtrl.signal);
             if (stopRequested) {
                 think._stop?.();
@@ -1524,9 +1527,21 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 .pai-send{width:38px;height:38px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold2,#f1d98a),var(--gold,#d4af37));color:#1a1405;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pai-send:disabled{opacity:.3;cursor:not-allowed}
 .pai-send .pai-ico,.pai-f .pai-ico{width:17px;height:17px}
-.pai-card.busy .pai-f{opacity:.5;pointer-events:none}
-.pai-card.busy .pai-modob{opacity:.5}
+.pai-card.busy .pai-row .pai-f{opacity:.5;pointer-events:none}
+.pai-card.busy .pai-modob,
+.pai-card.busy .pai-mpanel,
+.pai-card.busy .pai-mpanel .pai-f,
+.pai-card.pai-locked .pai-modob,
+.pai-card.pai-locked .pai-mpanel,
+.pai-card.pai-locked .pai-mpanel .pai-f,
+.pai-card.pai-locked .pf-header,
+.pai-card.pai-locked .pf-header .pai-f,
+.pai-card.pai-locked .pf-close{
+  opacity:1;
+  pointer-events:auto;
+}
 .pai-card.busy .pai-send{opacity:1;pointer-events:auto}
+.pai-card .pf-header,.pai-card .pai-mpanel{position:relative;z-index:8}
 .pai-adjs{padding:0 14px}
 /* menú chats */
 .pai-menub{width:auto!important;padding:0 10px!important;margin-right:4px;height:30px!important;font-size:.78rem!important}
@@ -1638,7 +1653,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         modoBtn = el('button', 'pai-f pai-modob');
         modoBtn.type = 'button'; modoBtn.append(el('span', 'pai-modo-txt', 'Tu modo: rAI Simple'));
         actualizarBotonModo();
-        modoBtn.onclick = () => { if (!busy) (modoPanel.classList.contains('open') ? cerrarModoPanel() : abrirModoPanel()); };
+        modoBtn.onclick = () => { if (modoPanel.classList.contains('open')) cerrarModoPanel(); else abrirModoPanel(); };
         hdr.insertBefore(modoBtn, hdr.querySelector('.pf-close'));
         const mb = el('button', 'pai-f pai-menub', '☰'); mb.type = 'button'; mb.title = 'Chats';
         mb.onclick = () => { if (!busy) abrirChats(); };
