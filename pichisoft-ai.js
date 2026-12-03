@@ -515,7 +515,10 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         if (!nubeOk()) return;
         try {
             const f = FB();
-            const d = await f.getDoc(f.doc(f.db, 'rai_limits', f.auth.currentUser.uid));
+            const d = await Promise.race([
+                f.getDoc(f.doc(f.db, 'rai_limits', f.auth.currentUser.uid)),
+                new Promise((_, rej) => setTimeout(() => rej(new Error("Timeout")), 3500))
+            ]);
             LIMC = d.exists() ? (d.data() || {}) : {};
         } catch (e) { console.error('limCargar', e); }
         refrescarLimite();
@@ -543,14 +546,16 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     }
     function pintarCartel() {
         if (!cartelEl) return;
-        if (!cartel) { cartelEl.style.display = 'none'; return; }
+        if (!cartel || !MODOS[cartel.modo]) { cartelEl.style.display = 'none'; return; }
         cartelEl.textContent = 'Has alcanzado tu límite de mensajes gratuitos para el plan ' + MODOS[cartel.modo].nombre +
             '. Tu límite se reiniciará a las ' + horaTxt(cartel.hasta) + '. Continúa a esa hora.';
         cartelEl.style.display = 'block';
     }
     function refrescarLimite() {
         if (!modal || !card || !inp) return;
-        const modo = modoActivo(), hs = Object.keys(LIM[modo]).map(c => bloqueadoHasta(modo, c));
+        const modo = modoActivo();
+        if (!LIM[modo]) return;
+        const hs = Object.keys(LIM[modo]).map(c => bloqueadoHasta(modo, c));
         const total = hs.every(h => h > 0);
         if (total) cartel = { modo, hasta: Math.min.apply(null, hs) };
         else if (cartel && (cartel.modo !== modo || cartel.hasta <= Date.now())) cartel = null;
@@ -1377,7 +1382,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 const b = el('div'); b.textContent = 'Ocurrió un error. Intenta de nuevo.'; holder.append(b);
             }
         } finally {
-            await limCargar();   // trae el contador que actualizó el worker
+            try { await limCargar(); } catch (e) { console.error("Fallo limCargar", e); }
             adjuntos = []; renderAdjuntos();
             busy = false; card.classList.remove('busy');
             abortCtrl = null; actualizarBotonEnvio();
