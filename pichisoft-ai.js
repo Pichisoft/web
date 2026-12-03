@@ -485,32 +485,27 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         }
     };
     let cartel = null, cartelEl = null, cooldownHasta = 0;
-    const kLim = () => 'pai_lim_' + uidK();
-    function limLeer() { try { return JSON.parse(lsGet(kLim()) || '{}') || {}; } catch (e) { return {}; } }
-    function limGuardar(o) { lsSet(kLim(), JSON.stringify(o)); }
+
+    /* ---- Límites en Firestore (rai_limits/{uid}) ---- */
+    let LIMC = {};
+    async function limCargar() {
+        if (!nubeOk()) return;
+        try {
+            const f = FB();
+            const d = await f.getDoc(f.doc(f.db, 'rai_limits', f.auth.currentUser.uid));
+            LIMC = d.exists() ? (d.data() || {}) : {};
+        } catch (e) { console.error('limCargar', e); }
+        refrescarLimite();
+    }
+    function limLeer() { return LIMC; }
     function bucket(modo, cat) {
-        const L = limLeer(), k = modo + ':' + cat, b = L[k] || { s: 0, h: 0, hasta: 0 };
-        if (b.hasta && Date.now() >= b.hasta) { delete L[k]; limGuardar(L); return { s: 0, h: 0, hasta: 0 }; } // ciclo reiniciado
+        const L = limLeer(), k = modo + '_' + cat, b = L[k] || { s: 0, h: 0, hasta: 0 };
+        if (b.hasta && Date.now() >= b.hasta) { delete L[k]; return { s: 0, h: 0, hasta: 0 }; } // ciclo reiniciado (en memoria; se guarda en el próximo mensaje)
         return b;
     }
     function bloqueadoHasta(modo, cat) {
         if (!LIM[modo] || !LIM[modo][cat]) return 0;
         const b = bucket(modo, cat); return b.hasta > Date.now() ? b.hasta : 0;
-    }
-    function registrarLimite(modo, cat, nivel) {
-        const cfg = LIM[modo] && LIM[modo][cat]; if (!cfg) return;
-        const L = limLeer(), k = modo + ':' + cat, b = bucket(modo, cat);
-        if (nivel === 'dificil') b.h++; else b.s++;
-        const tipo = b.h === 0 ? 0 : (b.s === 0 ? 1 : 2);           // 0 fáciles, 1 difíciles, 2 mixtos
-        const total = tipo === 0 ? b.s : tipo === 1 ? b.h : b.s + b.h;
-        if (total >= cfg.n[tipo]) b.hasta = Date.now() + cfg.w[tipo] * 60000;
-        L[k] = b; limGuardar(L);
-    }
-    function registrarMeta(modo, meta, texto) {
-        let cat = (meta && meta.cat) || catEstimada(texto, modo);
-        if (!LIM[modo][cat]) cat = 'chat';
-        registrarLimite(modo, cat, (meta && meta.nivel) || 'facil');
-        refrescarLimite();
     }
     // Estimación previa al envío (la clasificación real llega del worker)
     function catEstimada(txt, modo) {
@@ -1201,12 +1196,14 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
                 body: JSON.stringify({
                     message: mensajeFinal, history: act().hist.slice(-8), userName: nombre, apodo: getApodo(), idToken,
+                    modo: activo,
                     modos: modosEfectivos(activo), imgs: (imgsArr || []).map(i => ({ mime: i.mime, data: i.data })),
                     memoria: activo === 'pro' ? memoriaLeer() : [], bloq, extra: extra || ''
                 }),
                 signal
             });
             const data = await res.json();
+            if (data.limit) { await limCargar(); return { ok: false, limit: true, t: '' }; }
             if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: data.thoughts || '', calls: data.calls || [], sources: data.sources || [], meta: data.meta || null };
             return { ok: false, t: data.error || 'No pude obtener respuesta de la IA.' };
         } catch (e) {
@@ -1247,6 +1244,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         return wrap;
     }
     async function responderConIA(texto, esReintento) {
+        await limCargar();                      // trae el contador real (sirve entre dispositivos)
         const activo = modoActivo();
         const h0 = bloqueadoHasta(activo, catEstimada(texto, activo));
         if (h0) { cartel = { modo: activo, hasta: h0 }; refrescarLimite(); return; }
@@ -1270,7 +1268,6 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 holder.append(el('div', null, 'Has interrumpido a la rAI.'));
                 return;
             }
-            if (r.ok) registrarMeta(activo, r.meta, texto);
             let extraTotal = '';
             if (r.ok && r.calls && r.calls.length) {
                 const ex = await ejecutarCalls(r.calls);
@@ -1305,6 +1302,10 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                     pushHist(texto, lineas.join('\n'));
                 } else {
                     holder.remove();
+                    if (!r.limit) {
+                        const msg = el('div', 'pai-msg pai-ai'), b = el('div');
+                        bloques([r.t], b); msg.append(b); log.append(msg);
+                    }
                 }
             } else {
                 holder.remove();
@@ -1322,6 +1323,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 const b = el('div'); b.textContent = 'Ocurrió un error. Intenta de nuevo.'; holder.append(b);
             }
         } finally {
+            await limCargar();   // trae el contador que actualizó el worker
             adjuntos = []; renderAdjuntos();
             busy = false; card.classList.remove('busy');
             abortCtrl = null; actualizarBotonEnvio();
@@ -1657,6 +1659,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         }
         cargarModoNube();
         actualizarBotonModo();
+        limCargar();
         refrescarLimite();
     }
     function cerrar() {
