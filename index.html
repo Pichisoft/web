@@ -2,12 +2,14 @@
 <html lang="es">
 
 <head>
+    <meta name="google-site-verification" content="AzFGwJLsaZSut4-4WYchlHvKVerP2jbQp825vyxgrDE" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>PichonApps</title>
 
     <link rel="canonical" href="https://pichisoft.cc/">
     <link rel="manifest" href="/manifest.json">
+    <script src="pichisoft-pwa.js?v=06122026"></script>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <meta name="theme-color" content="#d4af37">
 
@@ -3270,6 +3272,7 @@ base-uri 'self'; form-action 'self'">
         <button class="pf-btn" data-pf="reglas">Nuestras reglas</button>
         <button class="pf-btn" data-pf="privacidad">Privacidad</button>
         <button class="pf-btn" data-pf="cookies">Cookies</button>
+        <button class="pf-btn" data-pf="terminos">Términos de uso</button>
         <button class="pf-btn" data-pf="ayuda">Ayuda</button>
         <button class="pf-btn" id="pf-consola" type="button">Consola</button>
     </div>
@@ -3539,6 +3542,33 @@ base-uri 'self'; form-action 'self'">
                 }
 
                 ,
+
+                'terminos': {
+                    title: 'Términos de uso',
+                    html: `
+        <p><strong>Última actualización:</strong> 6 de diciembre de 2026</p>
+        <h3>1. Aceptación</h3>
+        <p>Al usar pichisoft.cc y sus aplicaciones (PichonApps) aceptás estos términos. Si no estás de acuerdo, no uses el sitio.</p>
+        <h3>2. Uso del servicio</h3>
+        <p>Las apps son gratuitas y se ofrecen para uso personal. No las uses para actividades ilegales, para dañar el servicio ni para atacar a otros usuarios. Respetá <a href="#" data-pf-link="reglas">Nuestras reglas</a>.</p>
+        <h3>3. Cuentas</h3>
+        <p>Crear una cuenta es opcional. Sos responsable de tu contraseña y de lo que se haga con tu cuenta. Podemos inhabilitar o eliminar cuentas que infrinjan las reglas.</p>
+        <h3>4. Contenido de usuarios</h3>
+        <p>Sos responsable de lo que publicás (opiniones, recetas, mensajes, fotos). No subas contenido ofensivo, ilegal ni con derechos de autor ajenos. Podemos eliminar contenido que incumpla las reglas.</p>
+        <h3>5. Propiedad intelectual</h3>
+        <p>PichonApps, su diseño y su código pertenecen a Pichisoft. No podés copiarlos ni redistribuirlos como propios sin permiso.</p>
+        <h3>6. Disponibilidad y garantías</h3>
+        <p>Las apps se ofrecen "tal cual", sin garantía de funcionamiento continuo ni libre de errores. Pueden cambiar, pausarse o eliminarse. Te recomendamos no guardar como único respaldo datos importantes.</p>
+        <h3>7. Privacidad</h3>
+        <p>El tratamiento de tus datos se explica en la <a href="#" data-pf-link="privacidad">Política de Privacidad</a> y en la <a href="#" data-pf-link="cookies">Política de Cookies</a>.</p>
+        <h3>8. Menores</h3>
+        <p>PichonApps no está dirigido a menores de 10 años.</p>
+        <h3>9. Cambios</h3>
+        <p>Podemos actualizar estos términos. La fecha de arriba indica la versión vigente.</p>
+        <h3>10. Contacto</h3>
+        <p><a href="https://mail.google.com/mail/?view=cm&fs=1&to=contacto@pichisoft.cc" target="_blank" rel="noopener">contacto@pichisoft.cc</a></p>
+    `
+                },
                 'ayuda': {
                     title: 'Ayuda',
                     html: `
@@ -3742,6 +3772,27 @@ base-uri 'self'; form-action 'self'">
     <script src="pichisoft-atajos.js?v=02112026"></script>
     <script src="pichisoft-paneles.js?v=28112026"></script>
     <script src="pichisoft-ai.js?v=03122026"></script>
+    <script>
+        (function () {
+            const MAIL = 'contacto@pichisoft.cc';
+            const st = document.createElement('style');
+            st.textContent = '#dirClasico .rep-btn{background:none;border:1px solid #555;color:#aaa;border-radius:6px;padding:2px 8px;font:.62rem Verdana,sans-serif;cursor:pointer;margin-left:10px;vertical-align:middle}#dirClasico .rep-btn:hover{background:whitesmoke;color:#222}';
+            document.head.appendChild(st);
+            document.querySelectorAll('#dirClasico li').forEach(li => {
+                const a = li.querySelector('a');
+                if (!a || /#\.html/.test(a.href)) return;      // salta PichonOlympus (próximamente)
+                const nombre = a.textContent.trim();
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'rep-btn'; b.textContent = 'Reportar';
+                b.onclick = () => {
+                    const user = (window.Pichisoft && Pichisoft.user && Pichisoft.user.name) || 'Usuario sin cuenta';
+                    const cuerpo = 'Hola, Equipo Pichisoft. Quiero reportar un problema en ' + nombre + '.\n\nQué pasó:\n\n\nQué esperaba que pasara:\n\n\n---\nApp: ' + nombre + '\nUsuario: ' + user + '\nNavegador: ' + navigator.userAgent;
+                    window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + MAIL + '&su=' + encodeURIComponent('Problema en ' + nombre) + '&body=' + encodeURIComponent(cuerpo), '_blank', 'noopener');
+                };
+                li.appendChild(b);
+            });
+        })();
+    </script>
 </body>
 
 </html>
