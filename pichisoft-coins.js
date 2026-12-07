@@ -1,5 +1,5 @@
 /* =====================================================================
-   PICHISOFT COINS  ·  by Pichisoft  ·  v NO SE CUANTA, COMO LA VERSION 42 JAJAJA (2026-11-28)
+   PICHISOFT COINS  ·  by Pichisoft  ·  v4 (2026-11-20)
    ===================================================================== */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
@@ -1297,12 +1297,15 @@ body.psc-neon-global .pcm-fab:hover {
         S.streak = { last: t, n };
         let monto = 0;
         if (n === 1) {
-            if (!('racha_primera_v2' in S.earned)) { S.earned.racha_primera_v2 = 5; monto += 5; } // Antes 100
-            else { S.earned['rd_' + t] = 1; monto += 1; }  // Antes 30
+            if (!('racha_primera_v2' in S.earned)) { S.earned.racha_primera_v2 = 5; monto += 5; }
+            else { S.earned['rd_' + t] = 1; monto += 1; }
         } else {
-            S.earned['rd_' + t] = 1; monto += 1; // Antes 30
+            S.earned['rd_' + t] = 1; monto += 1;
         }
-        if (n % 7 === 0) { S.earned['rw_' + t] = 5; monto += 5; } // Antes 80
+        if (n % 7 === 0) { S.earned['rw_' + t] = 5; monto += 5; }
+        guardar();                    // ← persiste earned y streak
+        cambio();                     // ← repinta #psc-racha
+        if (monto > 0) cartelRacha(n, monto);  // ← aviso “¡X días de racha!”
     }
     function cartelRacha(n, monto) {
         const t = h('div', 'psc-rk'); t.setAttribute('translate', 'no'); t.setAttribute('role', 'status');
@@ -2314,6 +2317,7 @@ body.psc-neon-global .pcm-fab:hover {
         btn.innerHTML = '<i class="psc-mini"></i><span>PichiCoins</span>';
         btn.onclick = abrirPanel;
         dock.append(btn);
+        const pw = document.getElementById('pwa-btn'); if (pw) dock.append(pw);   // ← NUEVO
         const sh = document.getElementById('pf-share-btn'); if (sh) dock.append(sh);
         const rk = h('div'); rk.id = 'psc-racha'; dock.append(rk);
         document.body.append(dock);
