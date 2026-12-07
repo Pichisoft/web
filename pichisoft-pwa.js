@@ -16,10 +16,10 @@
     function ubicar() {
         const b = document.getElementById('pwa-btn'); if (!b) return;
         const c = document.getElementById('psc-btn');
-        if (!c) { b.style.position = 'fixed'; b.style.top = '200px'; b.style.right = '16px'; return; }
+        if (!c) { b.style.position = 'fixed'; b.style.top = '140px'; b.style.right = '16px'; return; }
         const r = c.getBoundingClientRect(), fijo = getComputedStyle(c).position === 'fixed';
         b.style.position = fijo ? 'fixed' : 'absolute';
-        b.style.top = (r.bottom + (fijo ? 0 : scrollY) + 8) + 'px';
+        b.style.top = (r.bottom + (fijo ? 0 : scrollY) + 50) + 'px';
         b.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px';
     }
 
