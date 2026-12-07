@@ -1208,23 +1208,48 @@
             };
             const V = "https://www.gstatic.com/firebasejs/12.3.0/";
 
+            // Espera a que la app defina setPichisoftPremium (se declara más abajo en la página)
+            function whenReady(fn) {
+                let n = 0;
+                (function try_() {
+                    if (typeof window.setPichisoftPremium === "function") return fn();
+                    if (++n > 100) return;            // ~10 s
+                    setTimeout(try_, 100);
+                })();
+            }
+
+            function finish(premium, motivo) {
+                window.PichisoftMotivo = motivo || "";
+                whenReady(() => window.setPichisoftPremium(premium));
+            }
+
             (async function () {
                 try {
-                    const [appMod, authMod, firestoreMod] = await Promise.all([
-                        import(V + "firebase-app.js"),
-                        import(V + "firebase-auth.js"),
-                        import(V + "firebase-firestore.js")
+                    const [appMod, authMod, firestoreMod] = await Promise.race([
+                        Promise.all([
+                            import(V + "firebase-app.js"),
+                            import(V + "firebase-auth.js"),
+                            import(V + "firebase-firestore.js")
+                        ]),
+                        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 15000))
                     ]);
 
                     const app = appMod.initializeApp(CFG);
                     const auth = authMod.getAuth(app);
                     const db = firestoreMod.getFirestore(app);
 
+                    let first = true;
                     authMod.onAuthStateChanged(auth, (user) => {
                         window.PichisoftFirebase = { auth, db, currentUser: user };
+                        if (first) {
+                            first = false;
+                            // CRITERIO PREMIUM: tener sesión de Pichisoft. Cambialo acá si hace falta otro.
+                            finish(!!user, user ? "" : "sin-sesion");
+                        }
                     });
                 } catch (e) {
                     console.error("Firebase error:", e);
+                    finish(false, "error");
                 }
             })();
         })();
