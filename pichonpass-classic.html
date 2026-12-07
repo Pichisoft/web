@@ -622,12 +622,6 @@
     <!-- Modal -->
     <div id="modal" class="modal-overlay"></div>
 
-    <!-- ===== Pichisoft - Estado de sesión ===== -->
-    <div id="pichisoft-session-status" role="status" aria-live="polite">
-        <span class="ps-check">✓</span>
-        <span class="ps-text">Verificando cuenta...</span>
-    </div>
-
     <!-- ============================================
          LÓGICA PRINCIPAL
          ============================================ -->
@@ -1208,58 +1202,51 @@
             };
             const V = "https://www.gstatic.com/firebasejs/12.3.0/";
 
+            // Espera a que la app defina setPichisoftPremium (se declara más abajo en la página)
+            function whenReady(fn) {
+                let n = 0;
+                (function try_() {
+                    if (typeof window.setPichisoftPremium === "function") return fn();
+                    if (++n > 100) return;            // ~10 s
+                    setTimeout(try_, 100);
+                })();
+            }
+
+            function finish(premium, motivo) {
+                window.PichisoftMotivo = motivo || "";
+                whenReady(() => window.setPichisoftPremium(premium));
+            }
+
             (async function () {
                 try {
-                    const [appMod, authMod, firestoreMod] = await Promise.all([
-                        import(V + "firebase-app.js"),
-                        import(V + "firebase-auth.js"),
-                        import(V + "firebase-firestore.js")
+                    const [appMod, authMod, firestoreMod] = await Promise.race([
+                        Promise.all([
+                            import(V + "firebase-app.js"),
+                            import(V + "firebase-auth.js"),
+                            import(V + "firebase-firestore.js")
+                        ]),
+                        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 15000))
                     ]);
 
                     const app = appMod.initializeApp(CFG);
                     const auth = authMod.getAuth(app);
                     const db = firestoreMod.getFirestore(app);
 
-                    // Solo guardamos la referencia. NO bloqueamos la interfaz.
+                    let first = true;
                     authMod.onAuthStateChanged(auth, (user) => {
-                        window.PichisoftFirebase = { auth, db, currentUser: user || null };
+                        window.PichisoftFirebase = { auth, db, currentUser: user };
+                        if (first) {
+                            first = false;
+                            // CRITERIO PREMIUM: tener sesión de Pichisoft. Cambialo acá si hace falta otro.
+                            finish(!!user, user ? "" : "sin-sesion");
+                        }
                     });
                 } catch (e) {
-                    console.error("Firebase error (Classic):", e);
-                    window.PichisoftFirebase = null;
+                    console.error("Firebase error:", e);
+                    finish(false, "error");
                 }
             })();
         })();
-    </script>
-    <script>
-
-        /* ============================================================
-           CLASSIC: Nunca esperar verificación de cuenta Premium
-           ============================================================ */
-        (function forceClassicLogin() {
-            // Ocultar la pantalla de "Verificando..."
-            const loading = document.getElementById("loading");
-            if (loading) loading.style.display = "none";
-
-            // Mostrar el formulario de login inmediatamente
-            const auth = document.getElementById("auth");
-            if (auth) auth.style.display = "block";
-
-            // Ocultar el badge de "Verificando cuenta..."
-            const status = document.getElementById("pichisoft-session-status");
-            if (status) {
-                status.classList.add("hidden");
-                // Por si el script externo lo vuelve a mostrar
-                setTimeout(() => status.classList.add("hidden"), 300);
-                setTimeout(() => status.classList.add("hidden"), 1000);
-                setTimeout(() => status.classList.add("hidden"), 2500);
-            }
-
-            // Si el script de carteles intenta redirigir a Premium, lo bloqueamos
-            // (solo en Classic)
-            window.PichisoftForceClassic = true;
-        })();
-
     </script>
     <script src="pichisoft-datos.js?v=4" data-keys="pichonpass-classic-bd"></script>
     <script src="pichisoft-carteles.js?v=5"></script>
