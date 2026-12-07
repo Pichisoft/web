@@ -713,7 +713,27 @@ body.vista-lista .tags .etiqueta {
     padding: 3px 7px;
     user-select: none;
 }
+.rep-btn {
+    background: none;
+    border: 1px solid #3a3a3a;
+    color: #9a9a9a;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font: .6rem Verdana, sans-serif;
+    cursor: pointer;
+    margin-top: 4px;
+}
 
+.rep-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold2);
+}
+
+body.vista-lista .rep-btn {
+    margin: 0 0 0 auto;
+    font-size: .7rem;
+    padding: 4px 10px;
+}
 .et-proximo {
     background: rgb(28, 65, 167);
     user-select: none;
@@ -1800,7 +1820,17 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
     /* Etiquetas más cortas para que entren en la tarjeta (el texto completo queda en el tooltip) */
     const CORTO = { premium: 'PREMIUM', ultimos: 'ÚLTIMOS DÍAS', actcancelada: 'ACT. CANCELADA', mantenimiento: 'MANTENIMIENTO' };
     const hue = n => [...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-
+    function reportarApp(a) {
+        const user = (window.Pichisoft && Pichisoft.user && Pichisoft.user.name) || 'Usuario sin cuenta';
+        const cuerpo = 'Hola, Equipo Pichisoft. Quiero reportar un problema en ' + a.n + '.\n\nQué pasó:\n\n\nQué esperaba que pasara:\n\n\n---\nApp: ' + a.n + '\nUsuario: ' + user + '\nNavegador: ' + navigator.userAgent;
+        window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + MAIL + '&su=' + encodeURIComponent('Problema en ' + a.n) + '&body=' + encodeURIComponent(cuerpo), '_blank', 'noopener');
+    }
+    function botonReporte(a) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'rep-btn'; b.textContent = 'Reportar'; b.title = 'Reportar un problema en ' + a.n;
+        b.onclick = e => { e.preventDefault(); e.stopPropagation(); reportarApp(a); };
+        return b;
+    }
     function item(a, drag) {
         const d = document.createElement('div'); d.className = 'app'; d.dataset.n = a.n;
         if (drag) {
@@ -1839,6 +1869,9 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
             });
             d.append(t);
         }
+
+        if (a.u) d.appendChild(botonReporte(a));
+
         // Agregar estrellas (solo si tiene URL, o sea, si no es "Próximamente")
         if (a.u) {
             const ratingBox = document.createElement('div');
@@ -1920,6 +1953,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         ['faq', 'Preguntas frecuentes', '.pf-btn[data-pf="faq"]'],
         ['info', 'Información general', '.pf-btn[data-pf="info"]'],
         ['rules', 'Nuestras reglas', '.pf-btn[data-pf="reglas"]'],
+        ['rules', 'Términos de uso', '.pf-btn[data-pf="terminos"]'],
         null,
         ['lock', 'Privacidad', '.pf-btn[data-pf="privacidad"]'],
         ['cookie', 'Cookies', '.pf-btn[data-pf="cookies"]'],
@@ -2267,6 +2301,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         <div class="pm-cols">${chips}</div>
       </div>
 
+       <button class="pm-reset" id="cfgInstall" hidden>Instalar PichonApps</button>
       <button class="pm-reset" id="cfgReset">Restablecer el orden de las apps</button>
     </div>`;
         document.body.append(o);
@@ -2298,7 +2333,9 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         });
         marcarCols();
 
-        o.querySelector('#cfgReset').onclick = confirmarReset;
+        o.querySelector('#cfgReset').onclick = confirmarReset; const ib = o.querySelector('#cfgInstall');
+        ib.hidden = !(window.PichonInstall && PichonInstall.disponible());
+        ib.onclick = () => PichonInstall.instalar();
     }
 
     // --- SISTEMA DE RATINGS ---
