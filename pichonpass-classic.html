@@ -1220,26 +1220,46 @@
                     const auth = authMod.getAuth(app);
                     const db = firestoreMod.getFirestore(app);
 
-                    // Solo guardamos la referencia, NO bloqueamos la UI
+                    // Solo guardamos la referencia. NO bloqueamos la interfaz.
                     authMod.onAuthStateChanged(auth, (user) => {
                         window.PichisoftFirebase = { auth, db, currentUser: user || null };
                     });
-
-                    // Opcional: si detectás usuario logueado, podés redirigir a Premium
-                    // (descomenta si lo querés)
-
-                    authMod.onAuthStateChanged(auth, (user) => {
-                        if (user) {
-                            window.location.href = "pichonpass.html"; // o el nombre de tu archivo premium
-                        }
-                    });
-
                 } catch (e) {
                     console.error("Firebase error (Classic):", e);
                     window.PichisoftFirebase = null;
                 }
             })();
         })();
+    </script>
+    <script>
+
+        /* ============================================================
+           CLASSIC: Nunca esperar verificación de cuenta Premium
+           ============================================================ */
+        (function forceClassicLogin() {
+            // Ocultar la pantalla de "Verificando..."
+            const loading = document.getElementById("loading");
+            if (loading) loading.style.display = "none";
+
+            // Mostrar el formulario de login inmediatamente
+            const auth = document.getElementById("auth");
+            if (auth) auth.style.display = "block";
+
+            // Ocultar el badge de "Verificando cuenta..."
+            const status = document.getElementById("pichisoft-session-status");
+            if (status) {
+                status.classList.add("hidden");
+                // Por si el script externo lo vuelve a mostrar
+                setTimeout(() => status.classList.add("hidden"), 300);
+                setTimeout(() => status.classList.add("hidden"), 1000);
+                setTimeout(() => status.classList.add("hidden"), 2500);
+            }
+
+            // Si el script de carteles intenta redirigir a Premium, lo bloqueamos
+            // (solo en Classic)
+            window.PichisoftForceClassic = true;
+        })();
+
     </script>
     <script src="pichisoft-datos.js?v=4" data-keys="pichonpass-classic-bd"></script>
     <script src="pichisoft-carteles.js?v=5"></script>
