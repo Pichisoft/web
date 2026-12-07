@@ -532,7 +532,7 @@
         </div>
     </div>
     <!-- LOGIN -->
-    <div id="auth" style="display:none">
+    <div id="auth">
         <h3>Acceder</h3>
 
         <input id="username" placeholder="Nombre de usuario" autocomplete="username">
@@ -745,7 +745,6 @@
         function enter() {
             document.getElementById("auth").style.display = "none";
             document.getElementById("app").style.display = "block";
-            document.getElementById("loading").style.display = "none";
             startInactivityWatcher();
             render();
         }
@@ -1180,66 +1179,6 @@
             document.getElementById("username").value = remembered;
             document.getElementById("password").focus();
         }
-    </script>
-
-    <script>
-        (function () {
-            const CFG = {
-                apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
-                authDomain: "pichisoft.firebaseapp.com",
-                projectId: "pichisoft",
-                storageBucket: "pichisoft.firebasestorage.app",
-                messagingSenderId: "690032082295",
-                appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
-                measurementId: "G-K7HRKR8BJ1"
-            };
-            const V = "https://www.gstatic.com/firebasejs/12.3.0/";
-
-            // Espera a que la app defina setPichisoftPremium (se declara más abajo en la página)
-            function whenReady(fn) {
-                let n = 0;
-                (function try_() {
-                    if (typeof window.setPichisoftPremium === "function") return fn();
-                    if (++n > 100) return;            // ~10 s
-                    setTimeout(try_, 100);
-                })();
-            }
-
-            function finish(premium, motivo) {
-                window.PichisoftMotivo = motivo || "";
-                whenReady(() => window.setPichisoftPremium(premium));
-            }
-
-            (async function () {
-                try {
-                    const [appMod, authMod, firestoreMod] = await Promise.race([
-                        Promise.all([
-                            import(V + "firebase-app.js"),
-                            import(V + "firebase-auth.js"),
-                            import(V + "firebase-firestore.js")
-                        ]),
-                        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 15000))
-                    ]);
-
-                    const app = appMod.initializeApp(CFG);
-                    const auth = authMod.getAuth(app);
-                    const db = firestoreMod.getFirestore(app);
-
-                    let first = true;
-                    authMod.onAuthStateChanged(auth, (user) => {
-                        window.PichisoftFirebase = { auth, db, currentUser: user };
-                        if (first) {
-                            first = false;
-                            // CRITERIO PREMIUM: tener sesión de Pichisoft. Cambialo acá si hace falta otro.
-                            finish(!!user, user ? "" : "sin-sesion");
-                        }
-                    });
-                } catch (e) {
-                    console.error("Firebase error:", e);
-                    finish(false, "error");
-                }
-            })();
-        })();
     </script>
     <script src="pichisoft-datos.js?v=4" data-keys="pichonpass-classic-bd"></script>
     <script src="pichisoft-carteles.js?v=5"></script>
