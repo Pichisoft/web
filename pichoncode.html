@@ -1614,23 +1614,44 @@
             };
             const V = "https://www.gstatic.com/firebasejs/12.3.0/";
 
+            function deny(msg) {
+                const lock = document.getElementById("lock");
+                document.getElementById("lockmsg").textContent = msg;
+                lock.classList.add("deny");
+            }
+
             (async function () {
                 try {
-                    const [appMod, authMod, firestoreMod] = await Promise.all([
-                        import(V + "firebase-app.js"),
-                        import(V + "firebase-auth.js"),
-                        import(V + "firebase-firestore.js")
+                    const [appMod, authMod, firestoreMod] = await Promise.race([
+                        Promise.all([
+                            import(V + "firebase-app.js"),
+                            import(V + "firebase-auth.js"),
+                            import(V + "firebase-firestore.js")
+                        ]),
+                        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 15000))
                     ]);
 
                     const app = appMod.initializeApp(CFG);
                     const auth = authMod.getAuth(app);
                     const db = firestoreMod.getFirestore(app);
 
+                    let started = false;
                     authMod.onAuthStateChanged(auth, (user) => {
                         window.PichisoftFirebase = { auth, db, currentUser: user };
+                        if (started) return;
+                        started = true;
+
+                        if (!user) {
+                            deny("PichonCode es solo para usuarios con cuenta de Pichisoft. Iniciá sesión para continuar.");
+                            return;
+                        }
+                        uid = user.uid;                       // variables globales que usa el editor
+                        FB = { db: db, fs: firestoreMod };    // fsRef() usa FB.fs y FB.db
+                        boot();
                     });
                 } catch (e) {
                     console.error("Firebase error:", e);
+                    deny("No se pudo conectar con Pichisoft. Revisá tu conexión o si un bloqueador bloquea gstatic.com.");
                 }
             })();
         })();
