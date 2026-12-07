@@ -2729,13 +2729,6 @@
 
             loginBtn.disabled = true;
             try {
-                const tienePremium = await window.PichisoftSessionReady;
-                if (!tienePremium) {
-                    window.location.href = "pichonpass-classic.html";
-                    return;
-                }
-
-                // NUEVO: esperar a que termine la sincronización con la nube
                 await window.PichisoftDatosReady;
 
                 let bd = null;
