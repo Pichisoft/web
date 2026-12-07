@@ -1936,7 +1936,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         faq: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
         info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
         rules: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/>',
-        terms: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/>',
+        terms: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/>',
         lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
         cookie: '<path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01M16 15.5v.01M12 12v.01M11 17v.01M7 14v.01"/>',
         kbd: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>',
@@ -1955,8 +1955,8 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         ['info', 'Información general', '.pf-btn[data-pf="info"]'],
         ['rules', 'Nuestras reglas', '.pf-btn[data-pf="reglas"]'],
         null,
-        ['lock', 'Privacidad', '.pf-btn[data-pf="privacidad"]'],
         ['terms', 'Términos de uso', '.pf-btn[data-pf="terminos"]'],
+        ['lock', 'Privacidad', '.pf-btn[data-pf="privacidad"]'],
         ['cookie', 'Cookies', '.pf-btn[data-pf="cookies"]'],
         ['kbd', 'Ayuda', '.pf-btn[data-pf="ayuda"]'],
         ['term', 'Consola', '#pf-consola']
