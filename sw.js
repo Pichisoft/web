@@ -1,4 +1,4 @@
-const CACHE = 'pichonapps-v3'; // cambiá el número cuando quieras forzar una actualización
+const CACHE = 'pichonapps-v4'; // cambiá el número cuando quieras forzar una actualización
 const PRECACHE = ['/', '/index.html', '/offline.html', '/manifest.json', '/favicon.ico'];
 
 self.addEventListener('install', e => {
