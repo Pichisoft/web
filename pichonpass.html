@@ -3071,18 +3071,32 @@
             };
             const V = "https://www.gstatic.com/firebasejs/12.3.0/";
 
+            // Esperamos a que exista setPichisoftPremium (máximo ~8 segundos)
             function whenReady(fn) {
                 let n = 0;
                 (function try_() {
                     if (typeof window.setPichisoftPremium === "function") return fn();
-                    if (++n > 100) return;
+                    if (++n > 80) {
+                        // Si nunca aparece, forzamos falso para no dejar la página colgada
+                        window.PichisoftMotivo = "timeout";
+                        if (typeof window.setPichisoftPremium === "function") {
+                            window.setPichisoftPremium(false);
+                        }
+                        return;
+                    }
                     setTimeout(try_, 100);
                 })();
             }
 
             function finish(premium, motivo) {
                 window.PichisoftMotivo = motivo || "";
-                whenReady(() => window.setPichisoftPremium(premium));
+                whenReady(() => {
+                    try {
+                        window.setPichisoftPremium(!!premium);
+                    } catch (e) {
+                        console.error("setPichisoftPremium error:", e);
+                    }
+                });
             }
 
             (async function () {
@@ -3097,10 +3111,29 @@
                     const auth = authMod.getAuth(app);
                     const db = firestoreMod.getFirestore(app);
 
-                    await auth.authStateReady();
-                    const user = auth.currentUser;
-                    window.PichisoftFirebase = { auth, db, currentUser: user };
-                    finish(!!user, user ? "" : "sin-sesion");
+                    // Usamos onAuthStateChanged en vez de authStateReady
+                    // para que no se quede colgado si hay problemas de red
+                    let resolved = false;
+
+                    const unsubscribe = authMod.onAuthStateChanged(auth, (user) => {
+                        if (resolved) return;
+                        resolved = true;
+                        unsubscribe();
+
+                        window.PichisoftFirebase = { auth, db, currentUser: user || null };
+                        finish(!!user, user ? "" : "sin-sesion");
+                    });
+
+                    // Timeout de seguridad (5 segundos)
+                    setTimeout(() => {
+                        if (!resolved) {
+                            resolved = true;
+                            try { unsubscribe(); } catch (e) { }
+                            window.PichisoftFirebase = { auth, db, currentUser: null };
+                            finish(false, "timeout");
+                        }
+                    }, 5000);
+
                 } catch (e) {
                     console.error("Firebase error:", e);
                     finish(false, "error");
