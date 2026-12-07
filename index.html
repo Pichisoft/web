@@ -3776,6 +3776,10 @@ base-uri 'self'; form-action 'self'">
         (function () {
             const MAIL = 'contacto@pichisoft.cc';
             const st = document.createElement('style');
+            const ETQ = { nuevo: ['NUEVO', 'et-nuevo'], actualizado: ['ACTUALIZADO', 'et-actualizado'], eliminadas: ['ÚLTIMOS 10 DÍAS', 'et-ultimos'] };
+            const hide = document.createElement('style');
+            hide.textContent = '#dirClasico li.nuevo::after,#dirClasico li.actualizado::after,#dirClasico li.eliminadas::after{content:none!important}';
+            document.head.appendChild(hide);
             st.textContent = '#dirClasico .rep-btn{background:none;border:1px solid #555;color:#aaa;border-radius:6px;padding:2px 8px;font:.62rem Verdana,sans-serif;cursor:pointer;margin-left:10px;vertical-align:middle}#dirClasico .rep-btn:hover{background:whitesmoke;color:#222}';
             document.head.appendChild(st);
             document.querySelectorAll('#dirClasico li').forEach(li => {
@@ -3789,6 +3793,12 @@ base-uri 'self'; form-action 'self'">
                     const cuerpo = 'Hola, Equipo Pichisoft. Quiero reportar un problema en ' + nombre + '.\n\nQué pasó:\n\n\nQué esperaba que pasara:\n\n\n---\nApp: ' + nombre + '\nUsuario: ' + user + '\nNavegador: ' + navigator.userAgent;
                     window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + MAIL + '&su=' + encodeURIComponent('Problema en ' + nombre) + '&body=' + encodeURIComponent(cuerpo), '_blank', 'noopener');
                 };
+                Object.keys(ETQ).forEach(k => {
+                    if (!li.classList.contains(k)) return;
+                    const s = document.createElement('span');
+                    s.className = 'etiqueta ' + ETQ[k][1]; s.textContent = ETQ[k][0];
+                    li.appendChild(s);
+                });
                 li.appendChild(b);
             });
         })();
