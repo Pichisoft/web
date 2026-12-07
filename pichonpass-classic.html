@@ -1220,11 +1220,23 @@
                     const auth = authMod.getAuth(app);
                     const db = firestoreMod.getFirestore(app);
 
+                    // Solo guardamos la referencia, NO bloqueamos la UI
                     authMod.onAuthStateChanged(auth, (user) => {
-                        window.PichisoftFirebase = { auth, db, currentUser: user };
+                        window.PichisoftFirebase = { auth, db, currentUser: user || null };
                     });
+
+                    // Opcional: si detectás usuario logueado, podés redirigir a Premium
+                    // (descomenta si lo querés)
+
+                    authMod.onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            window.location.href = "pichonpass.html"; // o el nombre de tu archivo premium
+                        }
+                    });
+
                 } catch (e) {
-                    console.error("Firebase error:", e);
+                    console.error("Firebase error (Classic):", e);
+                    window.PichisoftFirebase = null;
                 }
             })();
         })();
