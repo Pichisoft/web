@@ -1,5 +1,5 @@
 /* =====================================================================
-   PICHISOFT COINS  ·  by Pichisoft  ·  v4 (2026-11-20)
+   PICHISOFT COINS  ·  by Pichisoft  ·  vNoSéCuánta (06.12.2026)
    ===================================================================== */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
@@ -123,7 +123,8 @@ Puedes juntarlos con o sin cuenta de Pichisoft. Si después te creas una cuenta,
     const PANELES = {
         sobre: 'Sobre nosotros', faq: 'Preguntas frecuentes', info: 'Información general',
         reglas: 'Nuestras reglas', privacidad: 'Privacidad', cookies: 'Cookies',
-        ayuda: 'Ayuda' // <-- NUEVO
+        ayuda: 'Ayuda',
+        terminos: 'Términos de uso'
     };
     const MONTO_CUENTA = 50;
     const EVENTOS = {
