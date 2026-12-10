@@ -1,6 +1,10 @@
 /* =====================================================================
-   PICHISOFT AI · la rAI (con modos: Simple / Code / Mega / Pro)
+   PICHISOFT AI · la rAI (asistente exclusiva de Pichisoft)
    <script src="pichisoft-ai.js"></script> al final del <body>
+   - Un solo comportamiento: sin modos, sin límites visibles, sin memoria.
+   - Solo habla de Pichisoft (el worker lo hace cumplir).
+   - Hasta 8 acciones por mensaje: PichonAlarm, PichonCalendar, PichonList, PichonDocs y PichonFood.
+   - Adjuntos: solo capturas de pantalla (PNG, JPG, WebP).
    ===================================================================== */
 (function () {
     'use strict';
@@ -9,33 +13,19 @@
     const CFG = {
         workerUrl: "https://rai-pichisoft.rainierodaniele.workers.dev/",
         nombre: 'rAI',
-        descripcion: 'Pregúntale a la rAI lo que quieras.',
+        descripcion: 'Tu asistente de Pichisoft: pregúntame por las apps, tu cuenta o pídeme que haga cosas por ti.',
         tooltip: 'Chat con la rAI',
         placeholder: 'Escribe tu mensaje…',
-        bienvenida: ['¡Hola, {usuario}! Soy la **rAI**. Toca "Tu modo" arriba para ver qué puedo hacer en cada versión.'],
+        bienvenida: [
+            '¡Hola, {usuario}! Soy la **rAI**, la asistente de Pichisoft.',
+            'Puedo explicarte cómo funciona cada app, ayudarte con tu cuenta y hacer cosas por ti en segundo plano: crear alarmas, eventos, listas, notas y recetas (hasta 8 en un mismo mensaje). Solo hablo de cosas de Pichisoft.'
+        ],
         caracteresPorSegundo: 160,
         email: 'contacto@pichisoft.cc'
     };
-    const MODOS = {
-        simple: {
-            nombre: 'rAI Simple', precio: 0, cooldown: 1000, adj: 0,
-            desc: 'Charlas largas con su propio carácter.'
-        },
-        code: {
-            nombre: 'rAI Code', precio: 70, cooldown: 1500, adj: 5,
-            desc: 'Simple + programar: archivos completos, arreglos de código con colores de sintaxis.'
-        },
-        mega: {
-            nombre: 'rAI Mega', precio: 120, cooldown: 2000, adj: 8,
-            desc: 'Code + crea alarmas, eventos, listas y notas por ti, y lee lo que ya guardaste.'
-        },
-        pro: {
-            nombre: 'rAI Pro', precio: 170, cooldown: 2500, adj: 15,
-            desc: 'Mega + memoria entre chats, se acuerda de vos y busca en la web.'
-        }
-    };
-    const ORDEN = ['simple', 'code', 'mega', 'pro'];
-
+    const COOLDOWN_MS = 2000;          // espera mínima entre mensajes (el worker también la exige)
+    const MAX_ACC = 8;                 // acciones por mensaje
+    const MAX_ADJ = 3, MAX_ADJ_BYTES = 4 * 1024 * 1024;
 
     const ACCIONES_RAPIDAS = `
 
@@ -49,7 +39,7 @@ responde: ¡Hola! Por supuesto, aquí tienes información sobre la rAI.
 ---
 # La rAI
 ---
-La rAI es la asistente de Pichisoft: conoce Pichisoft y sus apps, te ayuda a contactar al equipo y también puede conversar contigo de cualquier tema. Escríbele lo que quieras.
+La rAI es la asistente de Pichisoft. Conoce Pichisoft, PichonApps y cada una de sus apps al detalle, te ayuda a contactar al equipo y puede hacer cosas por ti en segundo plano (alarmas, eventos, listas, notas y recetas, hasta 8 en un mismo mensaje). Solo habla de cosas de Pichisoft, y si algo falla puedes enviarle una captura de pantalla. 
 ¿Quieres [saber acerca de Pichisoft]?
 
 atajo: saber acerca de Pichisoft
@@ -379,219 +369,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
     /* ================= FIREBASE / ALMACENAMIENTO ================= */
     const FB = () => window.PichisoftFirebase;
-    const ADMINS_RAI = ['n0XOUeFku1SxKWbrPWsA0V86kfc2', 'XIY1FfjUDodaSBSGema6NgixKRs1'];
-    const esAdminRai = () => ADMINS_RAI.includes(uidK());
     const uidK = () => { const f = FB(); return (f && f.auth && f.auth.currentUser && f.auth.currentUser.uid) || 'anon'; };
     const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
     const nubeOk = () => { const f = FB(); return !!(f && f.db && f.auth && f.auth.currentUser && f.doc && f.setDoc && f.getDoc); };
 
-    /* ---------- Modos: compra y selección ---------- */
-    function modosComprados() {
-        if (esAdminRai()) return ['code', 'mega', 'pro'];
-        try { return JSON.parse(lsGet('pai_owned_' + uidK()) || '[]'); } catch (e) { return []; }
-    }
-    async function refrescarComprados() {
-        if (esAdminRai()) {
-            lsSet('pai_owned_' + uidK(), JSON.stringify(['code', 'mega', 'pro']));
-            return ['code', 'mega', 'pro'];
-        }
-        if (!nubeOk()) return [];
-        try {
-            const f = FB();
-            const snap = await f.getDoc(f.doc(f.db, 'pichicoins', f.auth.currentUser.uid));
-            const d = snap.exists() ? (snap.data() || {}) : {};
-            const b = d.bought || {};
-            const own = ['code', 'mega', 'pro'].filter(k => b['rai_' + k] !== undefined);
-            lsSet('pai_owned_' + uidK(), JSON.stringify(own));
-            return own;
-        } catch (e) { return modosComprados(); }
-    }
-    async function cargarModoNube() {
-        try {
-            if (!nubeOk() || !FB().getDoc) return;
-            const f = FB();
-            const d = await f.getDoc(f.doc(f.db, 'users', f.auth.currentUser.uid, 'data', 'rai_prefs'));
-            if (d.exists()) {
-                const modo = (d.data() || {}).modo;
-                if (modo && ['simple', 'code', 'mega', 'pro'].includes(modo)) {
-                    lsSet('pai_modo_' + uidK(), modo);
-                    actualizarBotonModo();
-                }
-            }
-        } catch (e) { }
-    }
-    function modosEfectivos(activo) {
-        return activo === 'pro' ? ['code', 'mega', 'pro'] : activo === 'mega' ? ['code', 'mega'] : activo === 'code' ? ['code'] : [];
-    }
-    function modoActivo() {
-        return lsGet('pai_modo_' + uidK()) || 'simple';
-    }
-
-    function setModoActivo(m) {
-        lsSet('pai_modo_' + uidK(), m);
-        // Guardar también en la nube
-        if (nubeOk()) {
-            const f = FB();
-            try {
-                f.setDoc(f.doc(f.db, 'users', f.auth.currentUser.uid, 'data', 'rai_prefs'), {
-                    modo: m
-                }, { merge: true }).catch(() => { });
-            } catch (e) { }
-        }
-    }
-    async function comprarModo(key) {
-        if (!nubeOk()) return { error: 'Necesitas una cuenta de Pichisoft con sesión iniciada.' };
-        const info = MODOS[key];
-        const f = FB(), ref = f.doc(f.db, 'pichicoins', f.auth.currentUser.uid);
-        let snap;
-        try { snap = await f.getDoc(ref); } catch (e) { return { error: 'No se pudo conectar. Intenta de nuevo.' }; }
-        const d = snap.exists() ? (snap.data() || {}) : {};
-        const bought = Object.assign({}, d.bought || {}), earned = d.earned || {};
-        if (('rai_' + key) in bought) return { ya: true };
-        const saldo = Object.values(earned).reduce((a, v) => a + (+v || 0), 0) - Object.values(bought).reduce((a, v) => a + (+v || 0), 0);
-
-        // Descuento si ya tiene un modo superior
-        const tieneSuperior = {
-            code: !!bought['rai_mega'] || !!bought['rai_pro'],
-            mega: !!bought['rai_pro'],
-            pro: false
-        };
-        const descuento = tieneSuperior[key] ? 65 : 0;   // 65 PichiCoins de descuento
-        const costo = Math.max(0, info.precio - descuento);
-        if (saldo < costo) return { error: 'faltan', faltan: costo - saldo };
-        bought['rai_' + key] = costo;
-        try { await f.setDoc(ref, { bought }, { merge: true }); } catch (e) { return { error: 'No se pudo completar la compra.' }; }
-        return { ok: true, costo };
-    }
-
-    /* ---------- Límites por modo + categoría ---------- */
-    // n = mensajes hasta el límite [fáciles, difíciles, mixtos]; w = minutos de espera [fáciles, difíciles, mixtos]
-    const LIM = {
-        simple: { chat: { n: [45, 20, 35], w: [15, 40, 30] } },
-        code: {
-            chat: { n: [70, 40, 55], w: [30, 60, 45] },
-            code: { n: [30, 12, 18], w: [85, 200, 120] }
-        },
-        mega: {
-            chat: { n: [90, 50, 75], w: [30, 60, 45] },
-            code: { n: [50, 30, 40], w: [75, 180, 115] },
-            accion: { n: [20, 10, 15], w: [155, 240, 195] }
-        },
-        pro: {
-            chat: { n: [125, 80, 90], w: [50, 130, 85] },
-            code: { n: [45, 25, 35], w: [285, 385, 330] },
-            accion: { n: [27, 18, 22], w: [355, 515, 390] },
-            web: { n: [12, 5, 8], w: [420, 900, 635] }
-        }
-    };
-    let cartel = null, cartelEl = null, cooldownHasta = 0;
-    let warnEl = null, sesionPanel = null;
-    function sessionPct(modo) {
-        const cats = Object.keys(LIM[modo]); let pct = 0;
-        cats.forEach(c => {
-            const b = bucket(modo, c), cfg = LIM[modo][c];
-            const tipo = b.h === 0 ? 0 : (b.s === 0 ? 1 : 2);
-            const total = tipo === 0 ? b.s : tipo === 1 ? b.h : b.s + b.h;
-            const lim = cfg.n[tipo];
-            if (lim > 0) pct = Math.max(pct, Math.min(1, total / lim));
-        });
-        return pct;
-    }
-    function pintarWarn() {
-        if (!warnEl) return;
-        const modo = modoActivo(), cats = Object.keys(LIM[modo]);
-        const total = cats.every(c => bloqueadoHasta(modo, c) > 0);
-        if (total) { warnEl.style.display = 'none'; return; }
-        const pct = sessionPct(modo);
-        if (pct >= 0.75) {
-            warnEl.textContent = 'Has usado ' + Math.min(100, Math.round(pct * 100)) + '% de tu sesión.';
-            warnEl.style.display = 'block';
-        } else warnEl.style.display = 'none';
-    }
-
-    /* ---- Límites en Firestore (rai_limits/{uid}) ---- */
-    let LIMC = {};
-    async function limCargar() {
-        if (!nubeOk()) return;
-        try {
-            const f = FB();
-            const d = await Promise.race([
-                f.getDoc(f.doc(f.db, 'rai_limits', f.auth.currentUser.uid)),
-                new Promise((_, rej) => setTimeout(() => rej(new Error("Timeout")), 3000))
-            ]);
-            if (d.exists()) {
-                const data = d.data() || {};
-                Object.keys(data).forEach(k => {
-                    if (!LIMC[k] || !LIMC[k].hasta || LIMC[k].hasta <= Date.now()) {
-                        LIMC[k] = data[k];
-                    }
-                });
-            }
-        } catch (e) { console.error('limCargar', e); }
-        refrescarLimite();
-    }
-    function limLeer() { return LIMC; }
-    function bucket(modo, cat) {
-        const L = limLeer(), k = modo + '_' + cat, b = L[k] || { s: 0, h: 0, hasta: 0 };
-        if (b.hasta && Date.now() >= b.hasta) { delete L[k]; return { s: 0, h: 0, hasta: 0 }; } // ciclo reiniciado (en memoria; se guarda en el próximo mensaje)
-        return b;
-    }
-    function bloqueadoHasta(modo, cat) {
-        if (!LIM[modo] || !LIM[modo][cat]) return 0;
-        const b = bucket(modo, cat); return b.hasta > Date.now() ? b.hasta : 0;
-    }
-    function catEstimada(txt, modo) {
-        const t = txt || '';
-        if (modo === 'pro' && /\bbusc(a|á|ame|ar)\b|\bgooglea\b|\ben la web\b|\ben internet\b|\b(qui[eé]n|qui[eé]nes|cu[aá]ntos|cu[aá]ntas|cu[aá]ntos hermanos|fundador|creador de)\b/i.test(t) && !/\b(panel|pichisoft|pichicoin|configuraci[oó]n|tu modo)\b/i.test(t) && !/qui[eé]n (sos|eres)|qu[eé] sos/i.test(t)) return 'web';
-        if ((modo === 'mega' || modo === 'pro') && /alarma|evento|lista|nota|recordatorio|agend|idioma|traduc/i.test(t) && /(cre|hac|ag[eé]nd|pon|agreg|arm|program|cambi)/i.test(t)) return 'accion';
-        if (modo !== 'simple' && (/```|funci[oó]n|c[oó]digo|script|\bbug\b|javascript|python|\bhtml\b|\bcss\b|\bjs\b|archivo|programa/i.test(t) || adjuntos.some(a => a.texto))) return 'code';
-        return 'chat';
-    }
-    function horaTxt(ts) {
-        const d = new Date(ts), h = d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
-        return d.toDateString() === new Date().toDateString() ? h : h + ' (mañana)';
-    }
-    function pintarCartel() {
-        if (!cartelEl) return;
-        if (!cartel || !MODOS[cartel.modo]) { cartelEl.style.display = 'none'; return; }
-        const hora = horaTxt(cartel.hasta);
-        cartelEl.textContent = 'Has alcanzado tu límite de mensajes gratuitos para el plan ' + MODOS[cartel.modo].nombre +
-            '. Tu límite se reiniciará a las ' + hora + '. Continúa a esa hora.';
-        cartelEl.style.display = 'block';
-    }
-    function refrescarLimite() {
-        if (!modal || !card || !inp) return;
-        const modo = modoActivo();
-        if (!LIM[modo]) return;
-        const hs = Object.keys(LIM[modo]).map(c => bloqueadoHasta(modo, c));
-        const total = hs.every(h => h > 0);
-        if (total) cartel = { modo, hasta: Math.min.apply(null, hs) };
-        else if (cartel && (cartel.modo !== modo || cartel.hasta <= Date.now())) cartel = null;
-        pintarCartel(); pintarWarn();
-        card.classList.toggle('pai-locked', total);
-        if (inp.disabled !== total) { inp.disabled = total; if (!total) enfocar(); }
-        actualizarBotonEnvio();
-        if (sesionPanel && sesionPanel.classList.contains('open')) pintarSesion();
-    }
-    function verificarLimite(txt) {
-        const modo = modoActivo(), h = bloqueadoHasta(modo, catEstimada(txt, modo));
-        if (!h) return true;
-        cartel = { modo, hasta: h }; refrescarLimite(); return false;
-    }
-    /* ---------- Memoria (solo Pro) ---------- */
-    function memoriaLeer() { try { return JSON.parse(lsGet('pai_mem_' + uidK()) || '[]'); } catch (e) { return []; } }
-    function memoriaGuardar(arr) { lsSet('pai_mem_' + uidK(), JSON.stringify(arr.slice(-28))); }
-    function memoriaAgregar(dato) {
-        const m = memoriaLeer(); const d = String(dato || '').trim().slice(0, 200);
-        if (d && !m.includes(d)) { m.push(d); memoriaGuardar(m); }
-    }
-    function memoriaOlvidar(opts) {
-        let m = memoriaLeer();
-        if (opts.todo) m = [];
-        else if (opts.contiene) { const c = norm(opts.contiene); m = m.filter(x => !norm(x).includes(c)); }
-        memoriaGuardar(m);
-    }
 
     /* ---------- Apodo ---------- */
     const getApodo = () => lsGet('pai_apodo_' + uidK()) || '';
@@ -707,87 +489,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     const abrirChats = () => { side.classList.add('open'); scrim.classList.add('open'); pintarLista(); };
     const cerrarChats = () => { if (side) { side.classList.remove('open'); scrim.classList.remove('open'); } };
 
-    /* ================= MODOS: panel desplegable ================= */
-    let modoBtn = null, modoPanel = null;
-    function etiquetaModo() { return MODOS[modoActivo()].nombre; }
-    function actualizarBotonModo() { if (modoBtn) modoBtn.querySelector('.pai-modo-txt').textContent = 'Tu modo: ' + etiquetaModo(); refrescarLimite(); }
 
-    async function pintarPanelModo() {
-        if (!modoPanel) return;
-        modoPanel.textContent = '';
-        const owned = modosComprados();
-        const refrescando = el('div', 'pai-mref', 'Actualizando…'); modoPanel.append(refrescando);
-        const ownedFresh = await refrescarComprados();
-        refrescando.remove();
-        const act2 = modoActivo();
-        actualizarBotonModo();
-        ORDEN.forEach(key => {
-            const info = MODOS[key], tiene = key === 'simple' || ownedFresh.includes(key);
-            const card2 = el('div', 'pai-mcard' + (act2 === key ? ' on' : ''));
-            const h4 = el('div', 'pai-mh');
-            h4.append(el('span', 'pai-mn', info.nombre), el('span', 'pai-mp', key === 'simple' ? 'Gratis' : (tiene ? 'Comprado' : info.precio + ' PichiCoins')));
-            card2.append(h4, el('div', 'pai-md', info.desc),
-                el('div', 'pai-mlim', LIM[key].chat.n[0] + ' mensajes de charla · pausa ' + String(info.cooldown / 1000).replace('.', ',') + ' s' + (info.adj ? ' · hasta ' + info.adj + ' adjuntos' : '')));
-            const btn2 = el('button', 'pai-f pai-mbtn', '');
-            btn2.type = 'button';
-            if (act2 === key) { btn2.textContent = 'Modo activo'; btn2.disabled = true; }
-            else if (tiene) { btn2.textContent = 'Usar este modo'; btn2.onclick = () => { setModoActivo(key); actualizarBotonModo(); cerrarModoPanel(); } }
-            else {
-                btn2.textContent = 'Comprar por ' + info.precio + ' PichiCoins';
-                btn2.onclick = async () => {
-                    btn2.disabled = true; btn2.textContent = 'Comprando…';
-                    const r = await comprarModo(key);
-                    if (r.error === 'faltan') { btn2.disabled = false; btn2.textContent = 'Te faltan ' + Math.ceil(r.faltan) + ' PichiCoins'; }
-                    else if (r.error) { btn2.disabled = false; btn2.textContent = r.error; }
-                    else {
-                        setModoActivo(key); actualizarBotonModo();
-                        await refrescarComprados();
-                        cerrarModoPanel();
-                        await bienvenidaModo(key);
-                    }
-                };
-            }
-            card2.append(btn2); modoPanel.append(card2);
-        });
-    }
-    function abrirModoPanel() { modoPanel.classList.add('open'); pintarPanelModo(); }
-    function cerrarModoPanel() { if (modoPanel) modoPanel.classList.remove('open'); }
-    function pintarSesion() {
-        if (!sesionPanel) return;
-        const modo = modoActivo(), cats = Object.keys(LIM[modo]);
-        let html = '<div class="pai-sesion-t">Tu sesión en <b>' + MODOS[modo].nombre + '</b></div>';
-        cats.forEach(c => {
-            const b = bucket(modo, c), cfg = LIM[modo][c];
-            const tipo = b.h === 0 ? 0 : (b.s === 0 ? 1 : 2);
-            const total = tipo === 0 ? b.s : tipo === 1 ? b.h : b.s + b.h;
-            const lim = cfg.n[tipo];
-            const pct = Math.min(100, Math.round((total / lim) * 100));
-            const bloq = b.hasta > Date.now();
-            const nombres = { chat: 'Charla', code: 'Código', accion: 'Acciones', web: 'Búsqueda web' };
-            html += '<div class="pai-sesion-row' + (bloq ? ' pai-bloq' : '') + '">' +
-                '<span class="pai-sesion-n">' + (nombres[c] || c) + '</span>' +
-                '<span class="pai-sesion-v">' + total + ' / ' + lim + ' (' + pct + '%)' + (bloq ? ' · bloqueado' : '') + '</span>' +
-                '<div class="pai-sesion-b"><div style="width:' + pct + '%"></div></div>' +
-                '</div>';
-        });
-        sesionPanel.innerHTML = html;
-    }
-    function abrirSesion() { if (sesionPanel) { sesionPanel.classList.add('open'); pintarSesion(); } }
-    function cerrarSesion() { if (sesionPanel) sesionPanel.classList.remove('open'); }
-
-    async function bienvenidaModo(key) {
-        const info = MODOS[key];
-        const ov = el('div', 'pai-welc');
-        ov.innerHTML = '<div class="pai-welcb"><div class="pai-welct">¡Bienvenido a ' + esc(info.nombre) + '!</div><div class="pai-welcd"></div><button type="button" class="pai-f pai-welcx">Entendido</button></div>';
-        ov.querySelector('.pai-welcd').textContent = info.desc;
-        card.append(ov);
-        ov.querySelector('.pai-welcx').onclick = () => ov.remove();
-        setTimeout(() => { if (ov.parentNode) ov.remove(); }, 7000);
-    }
-
-    /* ================= ADJUNTOS ================= */
-    let adjuntos = []; // {nombre, mime, data(base64 sin prefijo), texto?}
-    function limiteAdjuntos() { return MODOS[modoActivo()].adj; }
+    /* ================= ADJUNTOS (solo capturas de pantalla) ================= */
+    let adjuntos = []; // {nombre, mime, data(base64 sin prefijo)}
     function renderAdjuntos() {
         const w = modal.querySelector('.pai-adjs'); if (!w) return;
         w.textContent = '';
@@ -796,42 +500,33 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             const chip = el('div', 'pai-adj');
             chip.append(el('span', 'pai-adjn', a.nombre));
             const x = el('button', 'pai-adjx'); x.type = 'button';
-            x.innerHTML = ''; const ic = el('i', 'pai-ico'); ic.style.setProperty('--ic', mask(ICON_X)); x.append(ic);
-            x.onclick = () => { adjuntos.splice(i, 1); renderAdjuntos(); };
+            const ic = el('i', 'pai-ico'); ic.style.setProperty('--ic', mask(ICON_X)); x.append(ic);
+            x.onclick = () => { adjuntos.splice(i, 1); renderAdjuntos(); actualizarBotonEnvio(); };
             chip.append(x); w.append(chip);
         });
     }
     function leerArchivo(file) {
         return new Promise(resolve => {
-            const esImg = /^image\/(png|jpe?g|webp|gif)$/.test(file.type), esPdf = file.type === 'application/pdf';
-            if (esImg || esPdf) {
-                const r = new FileReader();
-                r.onload = () => {
-                    const s = String(r.result || '');
-                    const base64 = s.slice(s.indexOf(',') + 1);
-                    resolve({ nombre: file.name, mime: file.type, data: base64 });
-                };
-                r.onerror = () => resolve(null);
-                r.readAsDataURL(file);
-            } else {
-                const r = new FileReader();
-                r.onload = () => resolve({ nombre: file.name, texto: String(r.result || '').slice(0, 60000) });
-                r.onerror = () => resolve(null);
-                r.readAsText(file);
-            }
+            const r = new FileReader();
+            r.onload = () => {
+                const s = String(r.result || '');
+                resolve({ nombre: file.name || 'captura.png', mime: file.type, data: s.slice(s.indexOf(',') + 1) });
+            };
+            r.onerror = () => resolve(null);
+            r.readAsDataURL(file);
         });
     }
     async function agregarArchivos(files) {
         if (card.classList.contains('pai-locked')) return;
-        const max = limiteAdjuntos();
-        if (!max) { await dialogo({ titulo: 'No disponible en este modo', texto: 'Adjuntar archivos requiere rAI Code, Mega o Pro.', sinBotones: false }); return; }
+        let rechazado = false;
         for (const f of files) {
-            if (adjuntos.length >= max) break;
-            if (f.size > 9 * 1024 * 1024) continue;
+            if (adjuntos.length >= MAX_ADJ) { rechazado = true; break; }
+            if (!/^image\/(png|jpe?g|webp)$/.test(f.type) || f.size > MAX_ADJ_BYTES) { rechazado = true; continue; }
             const r = await leerArchivo(f);
             if (r) adjuntos.push(r);
         }
-        renderAdjuntos();
+        renderAdjuntos(); actualizarBotonEnvio();
+        if (rechazado) await dialogo({ titulo: 'Solo capturas de pantalla', texto: 'Puedes adjuntar hasta ' + MAX_ADJ + ' imágenes (PNG, JPG o WebP) de hasta 4 MB, por ejemplo una captura de un error de Pichisoft.' });
     }
 
     /* ================= RESALTADO DE CÓDIGO (sin librerías externas) ================= */
@@ -964,7 +659,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
 
     function abrirPanel(k) {
-        const map = { config: '#pGear', traducir: null, mensajeria: null, compartir: '#pf-share-btn', coins: null, sobre: '.pf-btn[data-pf="sobre"]', faq: '.pf-btn[data-pf="faq"]', info: '.pf-btn[data-pf="info"]', reglas: '.pf-btn[data-pf="reglas"]', privacidad: '.pf-btn[data-pf="privacidad"]', cookies: '.pf-btn[data-pf="cookies"]', ayuda: '.pf-btn[data-pf="ayuda"]' };
+        const map = { config: '#pGear', traducir: null, mensajeria: null, compartir: '#pf-share-btn', coins: null, sobre: '.pf-btn[data-pf="sobre"]', faq: '.pf-btn[data-pf="faq"]', info: '.pf-btn[data-pf="info"]', reglas: '.pf-btn[data-pf="reglas"]', privacidad: '.pf-btn[data-pf="privacidad"]', cookies: '.pf-btn[data-pf="cookies"]', ayuda: '.pf-btn[data-pf="ayuda"]', terminos: '.pf-btn[data-pf="terminos"]', consola: '#pf-consola' };
         cerrar();
         setTimeout(() => {
             try {
@@ -1010,80 +705,147 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         w.append(b, l); return w;
     }
 
-    /* ================= HERRAMIENTAS (rAI Mega) ================= */
+
+    /* ================= ACCIONES EN LAS APPS (hasta 8 por mensaje) =================
+       Eventos, listas y notas se escriben igual que lo hace pichisoft-datos.js (nube + marca de tiempo),
+       así la app no pisa lo que crea la rAI cuando la abrís después. */
     function diaSemana(n) { return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][n]; }
-    function ejecutarAlarma(a) {
-        let S; try { S = JSON.parse(lsGet('pichonalarm.v1') || 'null'); } catch (e) { S = null; }
-        if (!S) S = { alarmas: [], seq: 1, posponer: 5, ult: Date.now(), crono: { acum: 0, inicio: null, laps: [] }, temp: { endAt: null, rest: 0, h: 0, m: 5, s: 0, tono: 'clasico' }, ring: null };
-        const dias = Array.isArray(a.dias) ? a.dias.filter(d => Number.isInteger(d) && d >= 0 && d <= 6) : [];
-        S.alarmas.push({ id: S.seq++, hora: a.hora, etiqueta: a.etiqueta || '', tono: a.tono || 'clasico', repetir: dias.length > 0, dias, activa: true, snoozeUntil: null, creada: Date.now() });
-        lsSet('pichonalarm.v1', JSON.stringify(S));
-        let meta = a.etiqueta ? ' («' + a.etiqueta + '»)' : '';
-        if (dias.length) meta += ', se repite los ' + dias.map(diaSemana).join(', ');
-        return '⏰ Alarma creada para las **' + a.hora + '**' + meta + '. Ábrela desde **PichonAlarm**.';
-    }
-    function ejecutarEvento(a) {
-        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a.fecha || '');
-        if (!m) return '⚠️ No entendí la fecha "' + a.fecha + '".';
-        const y = +m[1], mo = +m[2], d = +m[3];
-        if (y < 1900 || y > 2100) return '⚠️ El año debe estar entre 1900 y 2100.';
-        let events; try { events = JSON.parse(lsGet('events') || '{}'); } catch (e) { events = {}; }
-        const key = y + '-' + (mo - 1) + '-' + d;
-        if (events[key] && !a.reemplazar) return '📅 Ya hay un evento ese día: «' + events[key].title + '». Decime si querés reemplazarlo.';
-        events[key] = { title: a.titulo, text: a.descripcion || '' };
-        lsSet('events', JSON.stringify(events));
-        return '📅 Evento **' + a.titulo + '** creado para el ' + d + '/' + mo + '/' + y + '. Ábrelo desde **PichonCalendar**.';
-    }
-    function ejecutarLista(a) {
-        let data; try { data = JSON.parse(lsGet('pichonlist-v1') || 'null'); } catch (e) { data = null; }
-        if (!data) data = { topics: [], lists: [], items: [] };
-        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
-        let topicId = null;
-        if (a.tema && a.tema.trim()) {
-            const nombre = a.tema.trim(), ex = data.topics.find(t => norm(t.name) === norm(nombre));
-            topicId = ex ? ex.id : (() => { const id = uid(); data.topics.push({ id, name: nombre, collapsed: false }); return id; })();
+    const encK = k => encodeURIComponent(k);
+    const nuevoUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+    const recorte = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
+
+    async function leerClave(key) {
+        const loc = lsGet(key), lt = parseInt(lsGet('ps_t__' + key) || '0', 10) || 0;
+        if (nubeOk()) {
+            try {
+                const f = FB(), snap = await f.getDoc(f.doc(f.db, 'users', uidK(), 'data', encK(key)));
+                if (snap.exists()) { const d = snap.data(); if (typeof d.v === 'string' && (loc === null || (d.t || 0) >= lt)) return d.v; }
+            } catch (e) { console.warn('rAI: no pude leer ' + key + ' de la nube', e); }
         }
-        const listId = uid();
-        data.lists.push({ id: listId, name: a.nombre, topicId, images: [] });
-        (Array.isArray(a.elementos) ? a.elementos : []).forEach(t => { if (t && String(t).trim()) data.items.push({ id: uid(), listId, text: String(t).trim().slice(0, 120), done: false }); });
-        lsSet('pichonlist-v1', JSON.stringify(data));
-        return '📋 Lista **' + a.nombre + '**' + (a.tema ? ' (en «' + a.tema + '»)' : '') + ' creada con ' + ((a.elementos || []).length) + ' elementos. Ábrela desde **PichonList**.';
+        return loc;
     }
-    function ejecutarNota(a) {
-        let notes; try { notes = JSON.parse(lsGet('pichon_notes_v2') || '[]'); } catch (e) { notes = []; }
-        const contenido = esc(a.contenido || '').split('\n').join('<br>');
-        notes.unshift({ id: Date.now(), title: esc(a.titulo || ''), content: contenido, color: '#d4af37' });
-        lsSet('pichon_notes_v2', JSON.stringify(notes));
-        return '📝 Nota **' + a.titulo + '** creada. Ábrela desde **PichonDocs**.';
+    async function guardarClave(key, str) {
+        const t = Date.now();
+        lsSet(key, str); lsSet('ps_t__' + key, String(t)); lsSet('ps_dueno__' + key, uidK());
+        if (!nubeOk()) return false;
+        try { const f = FB(); await f.setDoc(f.doc(f.db, 'users', uidK(), 'data', encK(key)), { v: str, t }); return true; }
+        catch (e) { console.warn('rAI: no pude guardar ' + key + ' en la nube', e); return false; }
+    }
+    const parsear_ = (s, def) => { try { const v = JSON.parse(s); return v == null ? def : v; } catch (e) { return def; } };
+
+    function ejecutarAlarma(a) {
+        const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(a.hora || '').trim());
+        if (!m) return '⚠️ No entendí la hora de la alarma ("' + recorte(a.hora, 12) + '"). Dime la hora en formato 24 h, por ejemplo 07:30.';
+        const hora = String(m[1]).padStart(2, '0') + ':' + m[2];
+        let S = parsear_(lsGet('pichonalarm.v1'), null);
+        if (!S || !Array.isArray(S.alarmas)) S = { alarmas: [], seq: 1, posponer: 5, ult: Date.now(), crono: { acum: 0, inicio: null, laps: [] }, temp: { endAt: null, rest: 0, h: 0, m: 5, s: 0, tono: 'clasico' }, ring: null };
+        const dias = Array.isArray(a.dias) ? [...new Set(a.dias.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))] : [];
+        const tono = ['clasico', 'digital', 'campana', 'fuerte'].includes(a.tono) ? a.tono : 'clasico';
+        const etiqueta = recorte(a.etiqueta, 40);
+        S.alarmas.push({ id: S.seq++, hora, etiqueta, tono, repetir: dias.length > 0, dias, activa: true, snoozeUntil: null, creada: Date.now() });
+        lsSet('pichonalarm.v1', JSON.stringify(S));
+        let meta = etiqueta ? ' («' + etiqueta + '»)' : '';
+        if (dias.length) meta += ', se repite los ' + dias.map(diaSemana).join(', ');
+        return '⏰ Alarma creada para las **' + hora + '**' + meta + '. Suena cuando **PichonAlarm** esté abierta.';
+    }
+    async function ejecutarEvento(a) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(a.fecha || '').trim());
+        if (!m) return '⚠️ No entendí la fecha "' + recorte(a.fecha, 20) + '" del evento.';
+        const y = +m[1], mo = +m[2], d = +m[3];
+        if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > new Date(y, mo, 0).getDate()) return '⚠️ La fecha del evento no es válida (el año debe estar entre 1900 y 2100).';
+        const titulo = recorte(a.titulo, 80);
+        if (!titulo) return '⚠️ El evento necesita un título.';
+        const events = parsear_(await leerClave('events'), {});
+        const key = y + '-' + (mo - 1) + '-' + d;
+        if (events[key] && !a.reemplazar) return '📅 Ya hay un evento el ' + d + '/' + mo + '/' + y + ': «' + events[key].title + '». Dime si quieres reemplazarlo.';
+        events[key] = { title: titulo, text: recorte(a.descripcion, 500) };
+        await guardarClave('events', JSON.stringify(events));
+        return '📅 Evento **' + titulo + '** creado para el ' + d + '/' + mo + '/' + y + ' en **PichonCalendar**.';
+    }
+    async function ejecutarLista(a) {
+        const nombre = recorte(a.nombre, 60);
+        if (!nombre) return '⚠️ La lista necesita un nombre.';
+        let data = parsear_(await leerClave('pichonlist-v1'), null);
+        if (!data || typeof data !== 'object') data = {};
+        data.topics = Array.isArray(data.topics) ? data.topics : []; data.lists = Array.isArray(data.lists) ? data.lists : []; data.items = Array.isArray(data.items) ? data.items : [];
+        let topicId = null;
+        const tema = recorte(a.tema, 60);
+        if (tema) {
+            const ex = data.topics.find(t => norm(t.name) === norm(tema));
+            topicId = ex ? ex.id : (() => { const id = nuevoUid(); data.topics.push({ id, name: tema, collapsed: false }); return id; })();
+        }
+        const listId = nuevoUid();
+        data.lists.push({ id: listId, name: nombre, topicId, images: [] });
+        const elementos = (Array.isArray(a.elementos) ? a.elementos : []).map(t => recorte(t, 120)).filter(Boolean).slice(0, 60);
+        elementos.forEach(t => data.items.push({ id: nuevoUid(), listId, text: t, done: false }));
+        await guardarClave('pichonlist-v1', JSON.stringify(data));
+        return '📋 Lista **' + nombre + '**' + (tema ? ' (en «' + tema + '»)' : '') + ' creada con ' + elementos.length + ' elemento' + (elementos.length === 1 ? '' : 's') + ' en **PichonList**.';
+    }
+    async function ejecutarNota(a) {
+        const titulo = recorte(a.titulo, 100);
+        if (!titulo) return '⚠️ La nota necesita un título.';
+        const notes = parsear_(await leerClave('pichon_notes_v2'), []);
+        const lista = Array.isArray(notes) ? notes : [];
+        const contenido = esc(recorte(a.contenido, 20000)).split('\n').join('<br>');
+        lista.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), title: esc(titulo), content: contenido, color: '#d4af37' });
+        await guardarClave('pichon_notes_v2', JSON.stringify(lista));
+        return '📝 Nota **' + titulo + '** creada en **PichonDocs**.';
+    }
+    const TIPOS_RECETA = ['dulce', 'salada', 'desayuno', 'cena', 'almuerzo', 'merienda', 'postres', 'carnes', 'fruta', 'verdura', 'creativa', 'chocolate'];
+    async function ejecutarReceta(a) {
+        const f = FB();
+        if (!nubeOk() || !f.addDoc || !f.collection) return '⚠️ No pude conectarme con tu cuenta para publicar la receta. Revisa tu conexión e inténtalo de nuevo.';
+        const nombre = recorte(a.nombre, 80);
+        if (!nombre) return '⚠️ La receta necesita un nombre.';
+        let tipos = [...new Set((Array.isArray(a.tipos) ? a.tipos : []).map(t => String(t).toLowerCase().trim()).filter(t => TIPOS_RECETA.includes(t)))];
+        if (tipos.includes('dulce') && tipos.includes('salada')) tipos = tipos.filter(t => t !== 'salada');
+        if (!tipos.length) return '⚠️ Para publicar la receta **' + nombre + '** necesito al menos un tipo (dulce, salada, desayuno, cena, almuerzo, merienda, postres, carnes, fruta, verdura, creativa o chocolate).';
+        const ingredientes = (Array.isArray(a.ingredientes) ? a.ingredientes : []).map(t => recorte(t, 120)).filter(Boolean).slice(0, 40);
+        const pasos = (Array.isArray(a.pasos) ? a.pasos : []).map(t => recorte(t, 500)).filter(Boolean).slice(0, 30);
+        if (!ingredientes.length || !pasos.length) return '⚠️ Para publicar la receta **' + nombre + '** necesito los ingredientes y los pasos.';
+        const autor = (window.Pichisoft && window.Pichisoft.user && window.Pichisoft.user.name) || 'Usuario';
+        await f.addDoc(f.collection(f.db, 'recipes'), {
+            name: nombre, ingredients: ingredientes, intro: recorte(a.intro, 600), steps: pasos, photo: '', types: tipos,
+            authorId: uidK(), authorName: autor, createdAt: Date.now(), likes: {}, ratings: {}, comments: []
+        });
+        return '🍽️ Receta **' + nombre + '** publicada en **PichonFood** con tu usuario.';
     }
     function ejecutarIdioma(a) {
-        if (window.PichisoftIdiomas) { window.PichisoftIdiomas.abrir(); }
-        return '🌐 Abrí el panel de traducción para que elijas "' + (a.codigo || '') + '" (no puedo seleccionarlo yo, pero ya está abierto el panel).';
+        if (window.PichisoftIdiomas) window.PichisoftIdiomas.abrir();
+        return '🌐 Abrí el traductor de PichonApps para que elijas el idioma' + (a.codigo && a.codigo !== 'es' ? ' ("' + recorte(a.codigo, 8) + '")' : '') + '. No puedo seleccionarlo por ti.';
     }
-    function leerDatosApp(app) {
-        if (app === 'alarmas') { let S; try { S = JSON.parse(lsGet('pichonalarm.v1') || 'null'); } catch (e) { S = null; } return JSON.stringify((S && S.alarmas || []).map(a => ({ hora: a.hora, etiqueta: a.etiqueta, activa: a.activa, dias: a.dias }))); }
-        if (app === 'calendario') { let ev; try { ev = JSON.parse(lsGet('events') || '{}'); } catch (e) { ev = {}; } return JSON.stringify(Object.entries(ev).map(([k, v]) => { const [y, mo, d] = k.split('-').map(Number); return { fecha: d + '/' + (mo + 1) + '/' + y, titulo: v.title, descripcion: v.text }; })); }
-        if (app === 'listas') { let d; try { d = JSON.parse(lsGet('pichonlist-v1') || 'null'); } catch (e) { d = null; } if (!d) return '[]'; return JSON.stringify(d.lists.map(l => ({ nombre: l.name, tema: (d.topics.find(t => t.id === l.topicId) || {}).name || null, elementos: d.items.filter(i => i.listId === l.id).map(i => ({ texto: i.text, hecho: i.done })) }))); }
-        if (app === 'notas') { let n; try { n = JSON.parse(lsGet('pichon_notes_v2') || '[]'); } catch (e) { n = []; } return JSON.stringify(n.slice(0, 30).map(x => ({ titulo: x.title, contenido: (x.content || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '') }))); }
+    async function leerDatosApp(app) {
+        const corto = s => s.length > 7000 ? s.slice(0, 7000) + '…' : s;
+        if (app === 'alarmas') { const S = parsear_(lsGet('pichonalarm.v1'), null); return corto(JSON.stringify(((S && S.alarmas) || []).map(a => ({ hora: a.hora, etiqueta: a.etiqueta, activa: a.activa, dias: a.dias })))); }
+        if (app === 'calendario') { const ev = parsear_(await leerClave('events'), {}); return corto(JSON.stringify(Object.entries(ev).map(([k, v]) => { const [y, mo, d] = k.split('-').map(Number); return { fecha: d + '/' + (mo + 1) + '/' + y, titulo: v.title, descripcion: v.text }; }))); }
+        if (app === 'listas') { const d = parsear_(await leerClave('pichonlist-v1'), null); if (!d || !Array.isArray(d.lists)) return '[]'; return corto(JSON.stringify(d.lists.map(l => ({ nombre: l.name, tema: ((d.topics || []).find(t => t.id === l.topicId) || {}).name || null, elementos: (d.items || []).filter(i => i.listId === l.id).map(i => ({ texto: i.text, hecho: i.done })) })))); }
+        if (app === 'notas') { const n = parsear_(await leerClave('pichon_notes_v2'), []); return corto(JSON.stringify((Array.isArray(n) ? n : []).slice(0, 30).map(x => ({ titulo: x.title, contenido: String(x.content || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '') })))); }
+        if (app === 'recetas') {
+            const f = FB(); if (!nubeOk() || !f.getDocs || !f.query || !f.where || !f.collection) return '[]';
+            const s = await f.getDocs(f.query(f.collection(f.db, 'recipes'), f.where('authorId', '==', uidK())));
+            return corto(JSON.stringify(s.docs.slice(0, 30).map(d => { const r = d.data(); return { nombre: r.name, tipos: r.types, ingredientes: (r.ingredients || []).slice(0, 20), pasos: (r.steps || []).slice(0, 12) }; })));
+        }
         return '[]';
     }
-
     async function ejecutarCalls(calls) {
         const confirmaciones = [];
-        let extra = '', memoria = false;
-        for (const c of calls) {
+        let extra = '';
+        for (const c of (calls || []).slice(0, MAX_ACC)) {
+            const a = (c && c.args) || {};
             try {
-                if (c.name === 'crear_alarma') confirmaciones.push(ejecutarAlarma(c.args));
-                else if (c.name === 'crear_evento') confirmaciones.push(ejecutarEvento(c.args));
-                else if (c.name === 'crear_lista') confirmaciones.push(ejecutarLista(c.args));
-                else if (c.name === 'crear_nota') confirmaciones.push(ejecutarNota(c.args));
-                else if (c.name === 'cambiar_idioma') confirmaciones.push(ejecutarIdioma(c.args));
-                else if (c.name === 'leer_datos') extra += '\n[' + c.args.app + ']: ' + leerDatosApp(c.args.app);
-                else if (c.name === 'recordar') { memoriaAgregar(c.args.dato); memoria = true; }
-                else if (c.name === 'olvidar_memoria') { memoriaOlvidar(c.args || {}); memoria = true; }
-            } catch (e) { console.error(e); }
+                if (c.name === 'crear_alarma') confirmaciones.push(ejecutarAlarma(a));
+                else if (c.name === 'crear_evento') confirmaciones.push(await ejecutarEvento(a));
+                else if (c.name === 'crear_lista') confirmaciones.push(await ejecutarLista(a));
+                else if (c.name === 'crear_nota') confirmaciones.push(await ejecutarNota(a));
+                else if (c.name === 'crear_receta') confirmaciones.push(await ejecutarReceta(a));
+                else if (c.name === 'cambiar_idioma') confirmaciones.push(ejecutarIdioma(a));
+                else if (c.name === 'leer_datos') extra += '\n[' + recorte(a.app, 20) + ']: ' + await leerDatosApp(a.app);
+            } catch (e) {
+                console.error(e);
+                confirmaciones.push('⚠️ No pude completar una de las acciones (' + String(c && c.name || '').replace(/_/g, ' ') + '). Inténtalo de nuevo.');
+            }
         }
-        return { confirmaciones, extra, memoria };
+        return { confirmaciones, extra };
     }
 
     /* ================= CHAT: envío / render ================= */
@@ -1245,34 +1007,27 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         try { const a = FB() && FB().auth; if (a && a.currentUser) return await a.currentUser.getIdToken(); } catch (e) { }
         return '';
     }
-    async function llamarIA(texto, imgsArr, textosArr, signal, extra) {
+    let cooldownHasta = 0;
+    async function llamarIA(texto, imgsArr, signal, extra) {
         const nombre = (window.Pichisoft && window.Pichisoft.user && window.Pichisoft.user.name) || 'usuario';
-        const activo = modoActivo();
-        const bloq = ['web', 'accion', 'code'].filter(c => LIM[activo][c] && bloqueadoHasta(activo, c));
-        let mensajeFinal = texto;
-        (textosArr || []).forEach(t => { mensajeFinal += '\n\n[ARCHIVO: ' + t.nombre + ']\n' + t.texto + '\n[FIN ARCHIVO]'; });
         try {
             const idToken = await getIdToken();
             const res = await fetch(CFG.workerUrl, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-
                 body: JSON.stringify({
-                    message: mensajeFinal, history: act().hist.slice(-8), userName: nombre, apodo: getApodo(), idToken,
-                    modo: activo,
-                    modos: modosEfectivos(activo), imgs: (imgsArr || []).map(i => ({ mime: i.mime, data: i.data })),
-                    memoria: activo === 'pro' ? memoriaLeer() : [], bloq, extra: extra || ''
+                    message: texto, history: act().hist.slice(-8), userName: nombre, apodo: getApodo(), idToken,
+                    imgs: (imgsArr || []).map(i => ({ mime: i.mime, data: i.data })), extra: extra || ''
                 }),
                 signal
             });
-            const data = await res.json();
-            if (data.limit) {
-                if (data.buckets) Object.entries(data.buckets).forEach(([cat, b]) => { LIMC[data.modo + '_' + cat] = b; });
-                cartel = { modo: data.modo, hasta: data.hasta };
-                refrescarLimite();
-                return { ok: false, limit: true, t: '', modo: data.modo, hasta: data.hasta };
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 429 && data.pausa) {
+                const mins = Math.max(1, Math.ceil(((data.hasta || 0) - Date.now()) / 60000));
+                return { ok: false, t: 'Detecté demasiados mensajes seguidos y pausé la rAI por seguridad. Podrás volver a escribirme en unos ' + mins + ' minutos.' };
             }
-            if (data.buckets) Object.entries(data.buckets).forEach(([cat, b]) => { LIMC[activo + '_' + cat] = b; });
-            if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: data.thoughts || '', calls: data.calls || [], sources: data.sources || [], meta: data.meta || null };
+            if (res.status === 429) { cooldownHasta = Date.now() + (data.espera || COOLDOWN_MS); return { ok: false, t: 'Estás escribiendo muy rápido. Espera un par de segundos e inténtalo de nuevo.' }; }
+            if (res.status === 401) return { ok: false, t: 'Tu sesión de Pichisoft venció. Cierra sesión, vuelve a iniciarla y escríbeme de nuevo.' };
+            if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: '', calls: data.calls || [], sources: [], meta: data.meta || null };
             return { ok: false, t: data.error || 'No pude obtener respuesta de la IA.' };
         } catch (e) {
             if (e && e.name === 'AbortError') throw e;
@@ -1280,6 +1035,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             return { ok: false, t: 'No tengo conexión en este momento. Intenta de nuevo.' };
         }
     }
+
     function detener() {
         stopRequested = true;
         abortAnim = true;
@@ -1312,10 +1068,6 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         return wrap;
     }
     async function responderConIA(texto, esReintento) {
-        await limCargar();                      // trae el contador real (sirve entre dispositivos)
-        const activo = modoActivo();
-        const h0 = bloqueadoHasta(activo, catEstimada(texto, activo));
-        if (h0) { cartel = { modo: activo, hasta: h0 }; refrescarLimite(); return; }
         busy = true; card.classList.add('busy');
         stopRequested = false; abortAnim = false;
         abortCtrl = new AbortController();
@@ -1325,58 +1077,40 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         holder.append(think);
         log.append(holder); log.scrollTop = log.scrollHeight;
 
-        const imgsEnviar = adjuntos.filter(a => a.mime), textosEnviar = adjuntos.filter(a => a.texto);
+        const imgsEnviar = adjuntos.filter(a => a.mime);
         const t0 = Date.now();
+        const interrumpida = () => { think._stop?.(); holder.textContent = ''; holder.append(el('div', null, 'Has interrumpido a la rAI.')); };
         try {
             actualizarBotonEnvio();
-            let r = await llamarIA(texto, imgsEnviar, textosEnviar, abortCtrl.signal);
-            if (stopRequested) {
-                think._stop?.();
-                holder.textContent = '';
-                holder.append(el('div', null, 'Has interrumpido a la rAI.'));
-                return;
-            }
-            let extraTotal = '';
+            let r = await llamarIA(texto, imgsEnviar, abortCtrl.signal);
+            if (stopRequested) { interrumpida(); return; }
             if (r.ok && r.calls && r.calls.length) {
                 const ex = await ejecutarCalls(r.calls);
                 ex.confirmaciones.forEach(c => {
                     const m2 = el('div', 'pai-msg pai-ai pai-confirm'), b2 = el('div');
                     bloques([c], b2); m2.append(b2); log.append(m2);
                 });
-                if (ex.memoria) log.append(el('div', 'pai-memnote', 'Memoria guardada actualizada.'));
-                extraTotal = ex.extra;
-                if (extraTotal) {
-                    const r2 = await llamarIA(texto, imgsEnviar, textosEnviar, abortCtrl.signal, extraTotal);
-                    r2.extra = extraTotal;
+                if (ex.extra) {
+                    const r2 = await llamarIA(texto, imgsEnviar, abortCtrl.signal, ex.extra);
                     if (r2.ok) r = r2;
                 }
             }
-            if (stopRequested) {
-                think._stop?.();
-                holder.textContent = '';
-                holder.append(el('div', null, 'Has interrumpido a la rAI.'));
-                return;
-            }
+            if (stopRequested) { interrumpida(); return; }
             if (!holder.parentNode) return;
             const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
             if (r.ok) {
                 const lineas = (r.t || (r.calls && r.calls.length ? '' : 'No pude generar una respuesta.')).split('\n').filter((l, i, a) => !(l === '' && i === a.length - 1));
                 if (lineas.join('').trim() || !r.calls || !r.calls.length) {
                     holder.remove();
-                    const msg = dibujarIA(lineas.length ? lineas : [''], { s: secs, th: r.th, sources: r.sources }, true, texto);
+                    const msg = dibujarIA(lineas.length ? lineas : [''], { s: secs, th: '', sources: [] }, true, texto);
                     const cuerpo = msg.querySelector('div');
                     if (!abortAnim) await revelar(cuerpo);
-                    guardarMsg({ r: 'a', l: lineas, s: secs, th: r.th || '', sources: r.sources || [] });
+                    guardarMsg({ r: 'a', l: lineas, s: secs, th: '', sources: [] });
                     pushHist(texto, lineas.join('\n'));
                 } else {
                     holder.remove();
-                    if (!r.limit) {
-                        const msg = el('div', 'pai-msg pai-ai'), b = el('div');
-                        bloques([r.t], b); msg.append(b); log.append(msg);
-                    }
+                    pushHist(texto, '(Hice las acciones pedidas.)');
                 }
-            } else if (r.limit) {
-                holder.remove();
             } else {
                 holder.remove();
                 const msg = el('div', 'pai-msg pai-ai'), b = el('div');
@@ -1384,14 +1118,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             }
         } catch (e) {
             think._stop?.();
-            if (e.name === 'AbortError' || stopRequested) {
-                holder.textContent = '';
-                holder.append(el('div', null, 'Has interrumpido a la rAI.'));
-            } else {
-                console.error(e);
-                think.remove();
-                const b = el('div'); b.textContent = 'Ocurrió un error. Intenta de nuevo.'; holder.append(b);
-            }
+            if (e.name === 'AbortError' || stopRequested) { holder.textContent = ''; holder.append(el('div', null, 'Has interrumpido a la rAI.')); }
+            else { console.error(e); think.remove(); const b = el('div'); b.textContent = 'Ocurrió un error. Intenta de nuevo.'; holder.append(b); }
         } finally {
             busy = false;
             card.classList.remove('busy');
@@ -1400,9 +1128,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             renderAdjuntos();
             actualizarBotonEnvio();
             log.scrollTop = log.scrollHeight;
-            cooldownHasta = Date.now() + MODOS[activo].cooldown;
-            // Actualiza los límites en 2do plano sin bloquear la interfaz
-            limCargar().catch(console.error);
+            cooldownHasta = Math.max(cooldownHasta, Date.now() + COOLDOWN_MS);
         }
     }
 
@@ -1420,7 +1146,6 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             else responder(nodoTexto(['Elige una de las opciones, o escribe "cancelar" para salir.']));
             return;
         }
-        if (esReintento && !verificarLimite(txt)) return;
         const ap = detectarApodo(txt);
         if (!esReintento) {
             ultUser = txt; dibujarUsuario(txt, adjuntos.slice());
@@ -1430,6 +1155,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         if (ap) { const msg = el('div', 'pai-msg pai-ai'), b = el('div'); bloques([ap], b); msg.append(b); log.append(msg); return; }
         responderConIA(txt, esReintento);
     }
+
 
     function envolver(m) {
         const s = inp.selectionStart, e = inp.selectionEnd, v = inp.value;
@@ -1616,17 +1342,19 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 .pai-memnote{align-self:flex-start;font-size:.72rem;color:#777;padding:0 6px}
 `;
 
+    function avisoEspera() {
+        const n = el('div', 'pai-memnote', 'Espera un par de segundos entre mensajes.');
+        log.append(n); log.scrollTop = log.scrollHeight;
+        setTimeout(() => n.remove(), 2200);
+    }
     function crear() {
+        if (modal) return;
         const enviar = () => {
             if (busy || !(inp.value.trim() || adjuntos.length)) return;
             const enForm = FORM && FORM.activo;
-            if (!enForm) {
-                if (Date.now() < cooldownHasta) return;               // conserva el texto
-                if (!verificarLimite(inp.value.trim())) return;       // muestra el cartel y conserva el texto
-            }
+            if (!enForm && Date.now() < cooldownHasta) { avisoEspera(); return; }   // conserva el texto
             const v = inp.value; inp.value = ''; ajustar(); enviarTexto(v); enfocar();
         };
-        if (modal) return;
         const st = el('style'); st.textContent = CSS; document.head.append(st);
         modal = el('div', 'pf-modal'); modal.id = 'pai-modal'; modal.setAttribute('translate', 'no');
         modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
@@ -1635,13 +1363,12 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             '<div class="pai-desc"></div><div class="pai-log"></div><div class="pai-adjs"></div>' +
             '<div class="pai-quick"></div>' +
             '<div class="pai-row"><button class="pai-f pai-clear" type="button" title="Eliminar este chat"><i class="pai-ico"></i></button>' +
-            '<button class="pai-f pai-clip" type="button" title="Adjuntar"><i class="pai-ico"></i></button>' +
-            '<input type="file" class="pai-filein" multiple style="display:none">' +
-            '<textarea rows="1" autocomplete="off" spellcheck="false"></textarea><button class="pai-send" type="button" disabled><i class="pai-ico"></i></button></div>' +
-            '<div class="pai-mpanel"></div></div>';
+            '<button class="pai-f pai-clip" type="button" title="Adjuntar una captura de pantalla"><i class="pai-ico"></i></button>' +
+            '<input type="file" class="pai-filein" accept="image/png,image/jpeg,image/webp" multiple style="display:none">' +
+            '<textarea rows="1" autocomplete="off" spellcheck="false"></textarea><button class="pai-send" type="button" disabled><i class="pai-ico"></i></button></div></div>';
         document.body.append(modal);
         card = modal.querySelector('.pai-card'); log = modal.querySelector('.pai-log'); inp = modal.querySelector('.pai-row textarea');
-        inp.maxLength = 8000;
+        inp.maxLength = 1500;
         inp.placeholder = CFG.placeholder;
         modal.querySelector('.pai-desc').textContent = CFG.descripcion;
         modal.querySelector('.pai-send .pai-ico').style.setProperty('--ic', mask(ICON_SEND));
@@ -1649,28 +1376,14 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         modal.querySelector('.pai-clip .pai-ico').style.setProperty('--ic', mask(ICON_PAPERCLIP));
 
         const hdr = modal.querySelector('.pf-header');
-        const h2 = hdr.querySelector('h2'); h2.textContent = CFG.nombre;
-        modoBtn = el('button', 'pai-f pai-modob');
-        modoBtn.type = 'button'; modoBtn.append(el('span', 'pai-modo-txt', 'Tu modo: rAI Simple'));
-        actualizarBotonModo();
-        modoBtn.onclick = () => { if (modoPanel.classList.contains('open')) cerrarModoPanel(); else abrirModoPanel(); };
-        hdr.insertBefore(modoBtn, hdr.querySelector('.pf-close'));
+        hdr.querySelector('h2').textContent = CFG.nombre;
         const mb = el('button', 'pai-f pai-menub', '☰'); mb.type = 'button'; mb.title = 'Chats';
         mb.onclick = () => { if (!busy) abrirChats(); };
         hdr.insertBefore(mb, hdr.querySelector('.pf-close'));
-        const sb = el('button', 'pai-f pai-sesionb'); sb.type = 'button'; sb.title = 'Sesión';
-        sb.setAttribute('aria-label', 'Sesión');
-        const sbi = el('i', 'pai-ico'); sbi.style.setProperty('--ic', mask(ICON_SESION)); sb.append(sbi);
-        sb.onclick = () => { if (!busy) (sesionPanel.classList.contains('open') ? cerrarSesion() : abrirSesion()); };
-        hdr.insertBefore(sb, hdr.querySelector('.pf-close'));
         modal.querySelector('.pf-close').onclick = cerrar;
         modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
 
-        modoPanel = modal.querySelector('.pai-mpanel');
-        sesionPanel = el('div', 'pai-sesionp');
-        card.append(sesionPanel);
-        scrim = el('div', 'pai-scrim'); scrim.onclick = cerrarChats();
-        scrim.onclick = cerrarChats;
+        scrim = el('div', 'pai-scrim'); scrim.onclick = cerrarChats;
         side = el('div', 'pai-side');
         const top = el('div', 'pai-sidet'), x = el('button', 'pai-f', '✕'); x.type = 'button'; x.onclick = cerrarChats;
         top.append(el('span', null, 'Mis chats'), x);
@@ -1680,12 +1393,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         lista = el('div', 'pai-list');
         side.append(top, nb, busq, lista);
         card.append(scrim, side);
-        warnEl = el('div', 'pai-warn'); warnEl.style.display = 'none';
-        cartelEl = el('div', 'pai-limit'); cartelEl.style.display = 'none';
-        const adjs = modal.querySelector('.pai-adjs');
-        card.insertBefore(warnEl, adjs);
-        card.insertBefore(cartelEl, adjs);
-        setInterval(() => { if (abierto()) refrescarLimite(); }, 1000);   // se actualiza solo
+
         const fin = modal.querySelector('.pai-filein');
         modal.querySelector('.pai-clip').onclick = () => fin.click();
         fin.onchange = () => { agregarArchivos(Array.from(fin.files)); fin.value = ''; };
@@ -1698,26 +1406,12 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         inp.addEventListener('input', ajustar);
         inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); } });
 
+        // Pegar una captura (Ctrl+V) la adjunta; el texto se pega normal
         inp.addEventListener('paste', async e => {
-            const cd = e.clipboardData;
-            const files = Array.from(cd && cd.files || []);
-            if (files.length) {
-                e.preventDefault();
-                await agregarArchivos(files);
-                ajustar();
-                return;
-            }
-            const txt = (cd && cd.getData('text/plain')) || '';
-            if (txt.length < 500) return;
+            const files = Array.from((e.clipboardData && e.clipboardData.files) || []);
+            if (!files.length) return;
             e.preventDefault();
-            const max = limiteAdjuntos();
-            if (!max) {
-                await dialogo({ titulo: 'No disponible en este modo', texto: 'Pegar textos largos como archivo requiere rAI Code, Mega o Pro.' });
-                return;
-            }
-            if (adjuntos.length >= max) return;
-            adjuntos.push({ nombre: 'pegado.txt', texto: txt.slice(0, 60000) });
-            renderAdjuntos();
+            await agregarArchivos(files);
             ajustar();
         });
 
@@ -1738,15 +1432,8 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape' && abierto()) {
-                if (sesionPanel && sesionPanel.classList.contains('open')) cerrarSesion();
-                else if (modoPanel.classList.contains('open')) cerrarModoPanel();
-                else if (side.classList.contains('open')) cerrarChats();
-                else cerrar();
+                if (side.classList.contains('open')) cerrarChats(); else cerrar();
             }
-        });
-        document.addEventListener('click', e => {
-            if (modoPanel && modoPanel.classList.contains('open') && !modoPanel.contains(e.target) && e.target !== modoBtn && !modoBtn.contains(e.target)) cerrarModoPanel();
-            if (sesionPanel && sesionPanel.classList.contains('open') && !sesionPanel.contains(e.target) && !sb.contains(e.target)) cerrarSesion();
         });
 
         // Botón "ir abajo"
@@ -1762,20 +1449,15 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         crear();
         modal.classList.add('open');
         document.documentElement.style.overflow = 'hidden';
-        actualizarBotonModo();
         if (!CH || CH.uid !== uidK()) {
             CH = null;
             cargar();
             pintarChat();
         }
-        cargarModoNube();
-        actualizarBotonModo();
-        limCargar();
-        refrescarLimite();
     }
     function cerrar() {
         if (!modal) return;
-        cerrarChats(); cerrarModoPanel();
+        cerrarChats();
         modal.classList.remove('open');
         document.documentElement.style.overflow = '';
     }
