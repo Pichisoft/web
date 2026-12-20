@@ -45,6 +45,17 @@ img-src 'self' data: https:;
 connect-src 'self' https://api.emailjs.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://pichisoft.firebaseapp.com https://www.google.com https://www.recaptcha.net https://www.gstatic.com https://api.mymemory.translated.net https://rai-pichisoft.rainierodaniele.workers.dev;
 frame-src 'self' https://www.google.com https://www.recaptcha.net https://recaptcha.google.com https://pichisoft.firebaseapp.com https://*.firebaseapp.com;
 base-uri 'self'; form-action 'self'">
+    <script>
+        (function () {
+            var d = new Date(), m = d.getMonth(), dia = d.getDate();
+            // Nov = 10, Dic = 11. Activo desde el 10/11 hasta el 31/12.
+            var navidad = (m === 10 && dia >= 10) || m === 11;
+            // Para probar: pichisoft.cc/?navidad=1 (fuerza ON) o ?navidad=0 (fuerza OFF)
+            var q = /[?&]navidad=([01])/.exec(location.search);
+            if (q) navidad = q[1] === '1';
+            if (navidad) document.documentElement.classList.add('navidad');
+        })();
+    </script>
     <style>
         html {
             background-color: #222;
@@ -1285,6 +1296,22 @@ base-uri 'self'; form-action 'self'">
                 width: 28px;
             }
         }
+
+        /* ===== Marco navideño: solo del 10/11 al 31/12 ===== */
+        html:not(.navidad) .nav-marco {
+            display: inline;
+            padding: 0;
+            gap: 0;
+        }
+
+        html:not(.navidad) .nav-marco::before,
+        html:not(.navidad) .nav-arbol {
+            display: none;
+        }
+
+        html:not(.navidad) .nav-nombre {
+            padding-bottom: 0;
+        }
     </style>
 </head>
 
@@ -1435,51 +1462,119 @@ base-uri 'self'; form-action 'self'">
             window.psAlert = (texto, titulo) => dialogo({ titulo: titulo || 'Aviso', texto, si: 'Entendido' });
             window.psConfirm = (texto, o = {}) => dialogo({ titulo: o.titulo || 'Confirmar', texto, si: o.si || 'Aceptar', no: o.no || 'Cancelar' });
 
-            /* ---------- Onboarding "Empezá por acá" ---------- */
-            window.psOnboarding = function () {
+            /* ---------- Onboarding "Empezá por acá" (15 pasos) ---------- */
+            window.psOnboarding = function (onDone) {
                 if (document.getElementById('ps-onb')) return;
-                const conCuenta = !!(window.Pichisoft && Pichisoft.user);
                 const P = [
                     { t: '¿Qué es PichonApps?', x: 'Es el directorio de apps y juegos gratis de Pichisoft: calculadora, ajedrez, notas, clima y mucho más. Todo funciona en tu navegador, sin instalar nada.' },
-                    {
-                        t: 'Encontrá lo que buscás', x: conCuenta
-                            ? 'Usá la barra de búsqueda (escribí solo lo que va después de "Pichon", por ejemplo "Chess") o navegá por categorías.'
-                            : 'Tocá el nombre de cualquier app de la lista para abrirla. Con una cuenta también tenés buscador, categorías y otras interfaces.'
-                    },
-                    {
-                        t: conCuenta ? '¡Listo!' : 'Creá tu cuenta (opcional)', x: conCuenta
-                            ? 'Ya tenés tu cuenta: tus datos se sincronizan entre tus dispositivos. Revisá la Configuración para personalizar PichonApps.'
-                            : 'Es gratis y te permite sincronizar tus datos entre dispositivos, evitar anuncios y usar funciones avanzadas y PichiCoins.'
-                    }
+                    { t: 'Abrí una app', x: 'Tocá el nombre o la tarjeta de cualquier app para abrirla. Podés volver a PichonApps cuando quieras desde la propia app.' },
+                    { t: 'Las etiquetas', x: 'NUEVO es una app recién llegada, ACTUALIZADO recibió mejoras y PRÓXIMAMENTE todavía no está disponible.' },
+                    { t: 'Reportar un problema', x: 'Si algo falla en una app, tocá "Reportar" debajo de ella. Se abre un mail con los datos ya cargados para que nos cuentes qué pasó.' },
+                    { t: 'Calificá las apps', x: 'Con una cuenta podés tocar las estrellas de cada app y dejar tu opinión. Nos ayuda muchísimo a mejorar.' },
+                    { t: 'Creá tu cuenta (es opcional)', x: 'Tocá "Ingresar" arriba a la derecha y elegí "Crearse una cuenta". Es gratis y sirve para todas las apps de Pichisoft: solo necesitás usuario, email y contraseña.' },
+                    { t: 'Verificá tu email', x: 'Después de registrarte te enviamos un link. Abrilo para verificar tu cuenta y recién ahí podés iniciar sesión.' },
+                    { t: 'Iniciar sesión y recuperar contraseña', x: 'Entrá con tu email y contraseña. Si la olvidaste, tocá "Olvidé mi contraseña" y te llega un mail para elegir una nueva.' },
+                    { t: 'Tus datos, en todos tus dispositivos', x: 'Con sesión iniciada, lo que guardás en las apps (notas, contraseñas, listas) se sincroniza entre tu celular y tu PC. Sin cuenta, se guarda solo en este dispositivo.' },
+                    { t: 'Buscador y categorías', x: 'Con cuenta tenés una barra de búsqueda: escribí solo lo que va después de "Pichon" (por ejemplo "Chess"). Las apps también se agrupan por categorías.' },
+                    { t: 'Configuración y vistas', x: 'En "Configuración" elegís la vista (tarjetas, lista, clásica u optimizada), cuántas apps por fila, si se abren en otra pestaña y más.' },
+                    { t: 'Ordená a tu gusto', x: 'En las vistas con cuenta, arrastrá el puntito de cada tarjeta para reordenar tus apps. Se guarda solo.' },
+                    { t: 'Mensajería y amigos', x: 'Con cuenta podés usar el chat global, agregar amigos y chatear en privado desde el botón de Mensajería.' },
+                    { t: 'PichiCoins', x: 'Es nuestro sistema de recompensas: ganás monedas usando las apps y completando acciones, y las canjeás por personalizaciones.' },
+                    { t: 'Atajos, ayuda y más', x: 'Ctrl+H abre la ayuda con todos los atajos de teclado. También tenés Compartir, Preguntas frecuentes, Reglas y la Consola abajo de todo. Y podés instalar PichonApps como app desde Configuración.' }
                 ];
-                let i = 0;
+                const N = P.length, COL = ['#f1d98a', '#d4af37', '#ffffff', '#b8901f'];
+                const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                let i = 0, busy = false, closed = false, body = null;
+
                 const o = document.createElement('div'); o.id = 'ps-onb'; o.className = 'ps-dlg-ov';
-                const c = document.createElement('div'); c.className = 'ps-dlg';
+                const c = document.createElement('div'); c.className = 'ps-dlg ps-onb-card';
                 c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true');
-                o.appendChild(c);
+                const bar = document.createElement('div'); bar.className = 'ps-onb-bar';
+                const fill = document.createElement('b'); bar.append(fill); c.append(bar);
+                const fx = document.createElement('div'); fx.className = 'ps-fx';
+                o.append(c, fx);
+
                 const kd = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); fin(); } };
-                const fin = () => { try { localStorage.setItem('ps_onb', '1'); } catch { } document.removeEventListener('keydown', kd, true); o.remove(); };
-                const btn = (txt, cls, fn) => {
-                    const b = document.createElement('button'); b.type = 'button';
-                    b.className = 'ps-dlg-btn ' + cls; b.textContent = txt; b.onclick = fn; return b;
-                };
+                function fin() {
+                    if (closed) return; closed = true;
+                    try { localStorage.setItem('ps_onb', '1'); } catch { }
+                    document.removeEventListener('keydown', kd, true);
+                    o.remove();
+                    if (typeof onDone === 'function') onDone();
+                }
+
+                function burst(x, y, n, dist) {
+                    for (let k = 0; k < n; k++) {
+                        const s = document.createElement('i'); s.className = 'ps-spark';
+                        const a = Math.random() * Math.PI * 2, d = dist * (.35 + Math.random() * .65);
+                        s.style.cssText = 'left:' + x + 'px;top:' + y + 'px;--dx:' + Math.cos(a) * d + 'px;--dy:' + Math.sin(a) * d + 'px;--c:' + COL[k % COL.length];
+                        fx.append(s); setTimeout(() => s.remove(), 900);
+                    }
+                }
+                function ring(x, y, delay) {
+                    setTimeout(() => {
+                        const r = document.createElement('i'); r.className = 'ps-ring';
+                        r.style.left = x + 'px'; r.style.top = y + 'px'; fx.append(r); setTimeout(() => r.remove(), 1200);
+                    }, delay);
+                }
+                function confetti(n) {
+                    for (let k = 0; k < n; k++) {
+                        const e = document.createElement('i'); e.className = 'ps-conf';
+                        const t = 2 + Math.random() * 1.6;
+                        e.style.cssText = 'left:' + Math.random() * 100 + '%;--x:' + (Math.random() * 160 - 80) + 'px;--r:' + (Math.random() * 900 - 450) + 'deg;--t:' + t + 's;--d:' + Math.random() * .6 + 's;--c:' + COL[k % COL.length];
+                        fx.append(e); setTimeout(() => e.remove(), (t + .8) * 1000);
+                    }
+                }
+
                 function pintar() {
-                    c.textContent = '';
-                    const k = document.createElement('div'); k.className = 'ps-onb-k'; k.textContent = 'Empezá por acá · ' + (i + 1) + '/' + P.length;
+                    if (body) body.remove();
+                    body = document.createElement('div'); body.className = 'ps-onb-body';
+                    fill.style.width = ((i + 1) / N * 100) + '%';
+                    const k = document.createElement('div'); k.className = 'ps-onb-k'; k.textContent = 'Empezá por acá · ' + (i + 1) + '/' + N;
+                    const n = document.createElement('div'); n.className = 'ps-onb-n'; n.textContent = String(i + 1).padStart(2, '0');
                     const h = document.createElement('h3'); h.textContent = P[i].t;
                     const p = document.createElement('p'); p.textContent = P[i].x;
-                    const d = document.createElement('div'); d.className = 'ps-onb-dots';
-                    P.forEach((_, j) => { const e = document.createElement('i'); if (j === i) e.className = 'on'; d.append(e); });
-                    const row = document.createElement('div'); row.className = 'ps-onb-row';
-                    if (i < P.length - 1) row.append(btn('Omitir', 'ps-dlg-no', fin), btn('Siguiente', 'ps-dlg-si', () => { i++; pintar(); }));
-                    else if (conCuenta) row.append(btn('Entendido', 'ps-dlg-si', fin));
-                    else row.append(btn('Ahora no', 'ps-dlg-no', fin), btn('Crear cuenta', 'ps-dlg-si', () => { fin(); if (window.pantallaRegistro) pantallaRegistro(); }));
-                    c.append(k, h, p, d, row);
-                    row.lastChild.focus();
+                    const b = document.createElement('button'); b.type = 'button';
+                    b.className = 'ps-dlg-btn ps-dlg-si ps-onb-btn'; b.textContent = i === N - 1 ? '¡Entendido!' : 'Entendido';
+                    b.onclick = () => avanzar(b);
+                    body.append(k, n, h, p, b);
+                    if (i < N - 1) {
+                        const s = document.createElement('button'); s.type = 'button'; s.className = 'ps-onb-skip'; s.textContent = 'Omitir tutorial'; s.onclick = fin;
+                        body.append(s);
+                    }
+                    c.append(body); b.focus();
                 }
-                pintar();
+
+                function avanzar(btn) {
+                    if (busy) return; busy = true;
+                    const r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+                    btn.classList.add('pop');
+                    if (i < N - 1) {
+                        if (!reduce) burst(cx, cy, 14, 90);
+                        setTimeout(() => body.classList.add('out'), reduce ? 0 : 160);
+                        setTimeout(() => { i++; pintar(); busy = false; }, reduce ? 0 : 400);
+                        return;
+                    }
+                    /* ----- Final: explosión premium ----- */
+                    fill.style.width = '100%';
+                    if (!reduce) {
+                        burst(cx, cy, 52, 280); ring(cx, cy, 0); ring(cx, cy, 180); ring(cx, cy, 360);
+                        confetti(90); c.classList.add('win');
+                    }
+                    setTimeout(() => body.classList.add('out'), reduce ? 0 : 260);
+                    setTimeout(() => {
+                        body.remove();
+                        const d = document.createElement('div'); d.className = 'ps-onb-done';
+                        d.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M30 52 l14 14 l27 -30"/></svg><h3>¡Ya sabés todo!</h3><p>Disfrutá PichonApps.</p>';
+                        c.append(d);
+                    }, reduce ? 0 : 520);
+                    setTimeout(() => o.classList.add('bye'), reduce ? 300 : 3000);
+                    setTimeout(fin, reduce ? 900 : 3600);
+                }
+
                 document.addEventListener('keydown', kd, true);
                 document.body.appendChild(o);
+                pintar();
             };
 
             /* ---------- Contador de usuarios registrados ---------- */
@@ -2310,7 +2405,6 @@ base-uri 'self'; form-action 'self'">
                 LS.set('ps_seen', 1);
                 m.close();
                 renderCuenta();
-                if (!LS.get('ps_onb', 0)) psOnboarding();
                 if (window.PichisoftCookies) window.PichisoftCookies.mostrarSiCorresponde();
             };
         }
@@ -2726,7 +2820,9 @@ base-uri 'self'; form-action 'self'">
         /* ============== Inicio ============*/
         renderCuenta();
         if (!Pichisoft.user && !LS.get('ps_seen', 0)) {
-            pantallaBienvenida();
+            // Primera visita: primero el tutorial y, al terminar, la pantalla de bienvenida
+            if (!LS.get('ps_onb', 0)) psOnboarding(pantallaBienvenida);
+            else pantallaBienvenida();
         }
         window.addEventListener('load', () => {
             if (window.PichisoftCookies) window.PichisoftCookies.mostrarSiCorresponde();
@@ -3613,6 +3709,306 @@ base-uri 'self'; form-action 'self'">
         #ps-onb-btn:hover {
             background: #d4af37;
             color: #111
+        }
+
+        /* ===== Onboarding premium (15 pasos) ===== */
+        .ps-onb-card {
+            position: relative;
+            width: min(460px, 100%);
+            overflow: hidden
+        }
+
+        .ps-onb-bar {
+            height: 4px;
+            background: #2a2a2a;
+            border-radius: 4px;
+            margin: 0 0 18px;
+            overflow: hidden
+        }
+
+        .ps-onb-bar b {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #b8901f, #f1d98a, #d4af37);
+            box-shadow: 0 0 10px rgba(212, 175, 55, .7);
+            transition: width .6s cubic-bezier(.2, .9, .25, 1.1)
+        }
+
+        .ps-onb-body {
+            min-height: 215px;
+            display: flex;
+            flex-direction: column;
+            animation: ps-onb-in .45s cubic-bezier(.2, .9, .25, 1) both
+        }
+
+        .ps-onb-body.out {
+            animation: ps-onb-out .22s ease-in both
+        }
+
+        @keyframes ps-onb-in {
+            from {
+                opacity: 0;
+                transform: translateX(34px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes ps-onb-out {
+            to {
+                opacity: 0;
+                transform: translateX(-34px) scale(.98)
+            }
+        }
+
+        .ps-onb-n {
+            font: bold 2.6rem/1 "Times New Roman", Times, serif;
+            color: rgba(212, 175, 55, .28);
+            margin: 0 0 4px
+        }
+
+        .ps-onb-body p {
+            flex: 1
+        }
+
+        .ps-onb-btn {
+            position: relative;
+            overflow: hidden
+        }
+
+        .ps-onb-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -60%;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent);
+            transform: skewX(-20deg);
+            opacity: 0
+        }
+
+        .ps-onb-btn.pop {
+            animation: ps-pop .4s ease
+        }
+
+        .ps-onb-btn.pop::after {
+            animation: ps-shine .5s ease
+        }
+
+        @keyframes ps-pop {
+            40% {
+                transform: scale(.94)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        @keyframes ps-shine {
+            0% {
+                left: -60%;
+                opacity: 1
+            }
+
+            100% {
+                left: 130%;
+                opacity: 1
+            }
+        }
+
+        .ps-onb-skip {
+            background: none;
+            border: 0;
+            color: #888;
+            font: .75rem Verdana, sans-serif;
+            text-decoration: underline;
+            cursor: pointer;
+            margin: 12px auto 0;
+            display: block
+        }
+
+        .ps-onb-skip:hover {
+            color: #ddd
+        }
+
+        /* Efectos */
+        .ps-fx {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 5
+        }
+
+        .ps-spark {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            margin: -3px;
+            border-radius: 50%;
+            background: var(--c);
+            box-shadow: 0 0 8px var(--c);
+            animation: ps-spark .85s cubic-bezier(.1, .7, .3, 1) forwards
+        }
+
+        @keyframes ps-spark {
+            from {
+                transform: translate(0, 0) scale(1);
+                opacity: 1
+            }
+
+            to {
+                transform: translate(var(--dx), var(--dy)) scale(0);
+                opacity: 0
+            }
+        }
+
+        .ps-ring {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            margin: -10px;
+            border: 2px solid #f1d98a;
+            border-radius: 50%;
+            animation: ps-ring 1.1s ease-out forwards
+        }
+
+        @keyframes ps-ring {
+            from {
+                transform: scale(1);
+                opacity: .9
+            }
+
+            to {
+                transform: scale(30);
+                opacity: 0;
+                border-width: 1px
+            }
+        }
+
+        .ps-conf {
+            position: absolute;
+            top: -16px;
+            width: 8px;
+            height: 14px;
+            background: var(--c);
+            opacity: 0;
+            animation: ps-conf var(--t) linear var(--d) forwards
+        }
+
+        @keyframes ps-conf {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) rotate(0)
+            }
+
+            100% {
+                opacity: 1;
+                transform: translate(var(--x), 108vh) rotate(var(--r))
+            }
+        }
+
+        /* Final */
+        .ps-onb-card.win {
+            animation: ps-win 1.2s ease both
+        }
+
+        @keyframes ps-win {
+            0% {
+                box-shadow: 0 26px 70px rgba(0, 0, 0, .8)
+            }
+
+            30% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 2px #f1d98a, 0 0 90px rgba(241, 217, 138, .85)
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 1px #d4af37, 0 0 50px rgba(212, 175, 55, .5)
+            }
+        }
+
+        .ps-onb-done {
+            text-align: center;
+            padding: 14px 0 6px;
+            animation: ps-onb-in .5s both
+        }
+
+        .ps-onb-done svg {
+            width: 96px;
+            height: 96px;
+            filter: drop-shadow(0 0 14px rgba(212, 175, 55, .7))
+        }
+
+        .ps-onb-done circle {
+            stroke: #d4af37;
+            stroke-width: 3;
+            fill: none;
+            stroke-dasharray: 289;
+            stroke-dashoffset: 289;
+            animation: ps-draw .7s .1s ease forwards
+        }
+
+        .ps-onb-done path {
+            stroke: #f1d98a;
+            stroke-width: 5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 60;
+            stroke-dashoffset: 60;
+            animation: ps-draw .45s .7s ease forwards
+        }
+
+        @keyframes ps-draw {
+            to {
+                stroke-dashoffset: 0
+            }
+        }
+
+        .ps-onb-done h3 {
+            margin: 12px 0 6px;
+            font-size: 1.7rem;
+            background: linear-gradient(100deg, #d4af37, #f1d98a, #fff, #f1d98a, #d4af37);
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: ps-brillo 2.2s linear infinite
+        }
+
+        .ps-onb-done p {
+            margin: 0;
+            text-align: center
+        }
+
+        .ps-dlg-ov.bye {
+            animation: ps-bye .6s ease forwards
+        }
+
+        @keyframes ps-bye {
+            to {
+                opacity: 0
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+
+            .ps-onb-body,
+            .ps-onb-card.win,
+            .ps-spark,
+            .ps-ring,
+            .ps-conf {
+                animation: none !important
+            }
         }
     </style>
     <button id="pf-share-btn">Compartir</button>
