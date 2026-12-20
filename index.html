@@ -4037,7 +4037,6 @@ base-uri 'self'; form-action 'self'">
     </div>
     <div class="ps-info">
         <p id="ps-stats" hidden></p>
-        <button type="button" id="ps-onb-btn" onclick="psOnboarding()">¿Primera vez? Empezá por acá</button>
     </div>
     <div class="pf-footer">
         <button class="pf-btn" data-pf="sobre">Sobre nosotros</button>
@@ -4367,6 +4366,7 @@ base-uri 'self'; form-action 'self'">
                         <h3>Notas</h3>
                         <p>En todos los atajos podés usar <strong>Alt</strong> en lugar de Ctrl (en Mac también Cmd). Algunos navegadores se reservan ciertos atajos (por ejemplo Ctrl+T); con Alt funcionan siempre. Los atajos no actúan mientras escribís en un campo o hay un panel abierto.</p>
                         <p>Para más opciones abrí la <strong>Consola</strong> y escribí <strong>/commands</strong>.</p>
+                        <p><button class="btn" type="button" onclick="document.getElementById('pf-close').click(); psOnboarding();">Volver a ver el tutorial «Empezá por acá»</button></p>
                     `
                 }
 
