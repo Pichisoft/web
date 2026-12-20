@@ -1378,7 +1378,146 @@ base-uri 'self'; form-action 'self'">
                 href="https://pichisoft.cc/pichonweather.html">PichonWeather</a>
         </li>
     </ul>
+    <script>
+        (function () {
+            /* ---------- Toasts: reemplaza TODOS los alert() (también los de otros .js) ---------- */
+            let box;
+            function getBox() {
+                if (!box || !box.isConnected) {
+                    box = document.createElement('div'); box.id = 'ps-toasts';
+                    box.setAttribute('aria-live', 'polite'); document.body.appendChild(box);
+                }
+                return box;
+            }
+            function toast(msg, tipo, ms) {
+                const t = document.createElement('div');
+                t.className = 'ps-toast' + (tipo ? ' ' + tipo : ''); t.setAttribute('role', 'status');
+                t.textContent = String(msg);
+                const x = document.createElement('button');
+                x.type = 'button'; x.className = 'ps-toast-x'; x.setAttribute('aria-label', 'Cerrar'); x.textContent = '✕';
+                t.appendChild(x);
+                let timer;
+                const cerrar = () => { clearTimeout(timer); t.classList.remove('on'); setTimeout(() => t.remove(), 250); };
+                x.onclick = cerrar;
+                getBox().appendChild(t);
+                requestAnimationFrame(() => t.classList.add('on'));
+                timer = setTimeout(cerrar, ms || Math.min(12000, 3500 + String(msg).length * 60));
+            }
+            window.psToast = toast;
+            window.alert = m => toast(m);
 
+            /* ---------- Diálogos con botones (promesas) ---------- */
+            function dialogo({ titulo, texto, si, no }) {
+                return new Promise(res => {
+                    const o = document.createElement('div'); o.className = 'ps-dlg-ov';
+                    const c = document.createElement('div'); c.className = 'ps-dlg';
+                    c.setAttribute('role', 'alertdialog'); c.setAttribute('aria-modal', 'true');
+                    const h = document.createElement('h3'); h.textContent = titulo;
+                    const p = document.createElement('p'); p.textContent = texto;
+                    c.append(h, p);
+                    const kd = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); fin(false); } };
+                    const fin = v => { document.removeEventListener('keydown', kd, true); o.remove(); res(v); };
+                    const mk = (txt, cls, v) => {
+                        const b = document.createElement('button');
+                        b.type = 'button'; b.className = 'ps-dlg-btn ' + cls; b.textContent = txt;
+                        b.onclick = () => fin(v); return b;
+                    };
+                    const bNo = no ? mk(no, 'ps-dlg-no', false) : null;
+                    const bSi = mk(si, no ? 'ps-dlg-no' : 'ps-dlg-si', true);
+                    if (no) { bSi.className = 'ps-dlg-btn ps-dlg-si'; c.append(bNo, bSi); } else c.append(bSi);
+                    o.append(c);
+                    o.onclick = e => { if (e.target === o) fin(false); };
+                    document.addEventListener('keydown', kd, true);
+                    document.body.appendChild(o);
+                    (bNo || bSi).focus();
+                });
+            }
+            window.psAlert = (texto, titulo) => dialogo({ titulo: titulo || 'Aviso', texto, si: 'Entendido' });
+            window.psConfirm = (texto, o = {}) => dialogo({ titulo: o.titulo || 'Confirmar', texto, si: o.si || 'Aceptar', no: o.no || 'Cancelar' });
+
+            /* ---------- Onboarding "Empezá por acá" ---------- */
+            window.psOnboarding = function () {
+                if (document.getElementById('ps-onb')) return;
+                const conCuenta = !!(window.Pichisoft && Pichisoft.user);
+                const P = [
+                    { t: '¿Qué es PichonApps?', x: 'Es el directorio de apps y juegos gratis de Pichisoft: calculadora, ajedrez, notas, clima y mucho más. Todo funciona en tu navegador, sin instalar nada.' },
+                    {
+                        t: 'Encontrá lo que buscás', x: conCuenta
+                            ? 'Usá la barra de búsqueda (escribí solo lo que va después de "Pichon", por ejemplo "Chess") o navegá por categorías.'
+                            : 'Tocá el nombre de cualquier app de la lista para abrirla. Con una cuenta también tenés buscador, categorías y otras interfaces.'
+                    },
+                    {
+                        t: conCuenta ? '¡Listo!' : 'Creá tu cuenta (opcional)', x: conCuenta
+                            ? 'Ya tenés tu cuenta: tus datos se sincronizan entre tus dispositivos. Revisá la Configuración para personalizar PichonApps.'
+                            : 'Es gratis y te permite sincronizar tus datos entre dispositivos, evitar anuncios y usar funciones avanzadas y PichiCoins.'
+                    }
+                ];
+                let i = 0;
+                const o = document.createElement('div'); o.id = 'ps-onb'; o.className = 'ps-dlg-ov';
+                const c = document.createElement('div'); c.className = 'ps-dlg';
+                c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true');
+                o.appendChild(c);
+                const kd = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); fin(); } };
+                const fin = () => { try { localStorage.setItem('ps_onb', '1'); } catch { } document.removeEventListener('keydown', kd, true); o.remove(); };
+                const btn = (txt, cls, fn) => {
+                    const b = document.createElement('button'); b.type = 'button';
+                    b.className = 'ps-dlg-btn ' + cls; b.textContent = txt; b.onclick = fn; return b;
+                };
+                function pintar() {
+                    c.textContent = '';
+                    const k = document.createElement('div'); k.className = 'ps-onb-k'; k.textContent = 'Empezá por acá · ' + (i + 1) + '/' + P.length;
+                    const h = document.createElement('h3'); h.textContent = P[i].t;
+                    const p = document.createElement('p'); p.textContent = P[i].x;
+                    const d = document.createElement('div'); d.className = 'ps-onb-dots';
+                    P.forEach((_, j) => { const e = document.createElement('i'); if (j === i) e.className = 'on'; d.append(e); });
+                    const row = document.createElement('div'); row.className = 'ps-onb-row';
+                    if (i < P.length - 1) row.append(btn('Omitir', 'ps-dlg-no', fin), btn('Siguiente', 'ps-dlg-si', () => { i++; pintar(); }));
+                    else if (conCuenta) row.append(btn('Entendido', 'ps-dlg-si', fin));
+                    else row.append(btn('Ahora no', 'ps-dlg-no', fin), btn('Crear cuenta', 'ps-dlg-si', () => { fin(); if (window.pantallaRegistro) pantallaRegistro(); }));
+                    c.append(k, h, p, d, row);
+                    row.lastChild.focus();
+                }
+                pintar();
+                document.addEventListener('keydown', kd, true);
+                document.body.appendChild(o);
+            };
+
+            /* ---------- Contador de usuarios registrados ---------- */
+            const KEY = 'ps_stats_users', TTL = 10 * 60 * 1000;
+            function pintarN(n) {
+                const e = document.getElementById('ps-stats'); if (!e) return;
+                e.textContent = n.toLocaleString('es-AR') + (n === 1 ? ' usuario registrado' : ' usuarios registrados');
+                e.hidden = false;
+            }
+            async function contar(fb) {
+                try { const c = JSON.parse(sessionStorage.getItem(KEY)); if (c && Date.now() - c.t < TTL) { pintarN(c.n); return; } } catch { }
+                try {
+                    const s = await fb.getCountFromServer(fb.collection(fb.db, 'user_count'));
+                    const n = s.data().count;
+                    sessionStorage.setItem(KEY, JSON.stringify({ n, t: Date.now() }));
+                    pintarN(n);
+                } catch (e) { console.warn('contador:', e); }
+            }
+            async function marcar(fb, u) {
+                try {
+                    const r = fb.doc(fb.db, 'user_count', u.uid);
+                    const s = await fb.getDoc(r);
+                    if (!s.exists()) { await fb.setDoc(r, { ok: true }); sessionStorage.removeItem(KEY); }
+                } catch (e) { console.warn('marcar usuario:', e); }
+            }
+            window.addEventListener('load', () => {
+                const t = setInterval(() => {
+                    const fb = window.PichisoftFirebase;
+                    if (!fb || !fb.auth || !fb.getCountFromServer) return;
+                    clearInterval(t);
+                    fb.onAuthStateChanged(fb.auth, async u => {
+                        if (u && u.emailVerified) await marcar(fb, u);
+                        contar(fb);
+                    });
+                }, 150);
+            });
+        })();
+    </script>
     <script>
         /* =====================================================================
            PICHISOFT CUENTAS
@@ -1906,8 +2045,8 @@ base-uri 'self'; form-action 'self'">
 
             if (hayActual) {
                 q(m, '#act').onclick = () => cropper(actual, x => { cb(x); m.close(); });
-                q(m, '#del').onclick = () => {
-                    if (!confirm('¿Querés quitar tu foto de perfil?')) return;
+                q(m, '#del').onclick = async () => {
+                    if (!await psConfirm('¿Querés quitar tu foto de perfil?', { titulo: 'Quitar foto', si: 'Quitar foto', no: 'Cancelar' })) return;
                     cb('');
                     m.close();
                 };
@@ -2171,6 +2310,7 @@ base-uri 'self'; form-action 'self'">
                 LS.set('ps_seen', 1);
                 m.close();
                 renderCuenta();
+                if (!LS.get('ps_onb', 0)) psOnboarding();
                 if (window.PichisoftCookies) window.PichisoftCookies.mostrarSiCorresponde();
             };
         }
@@ -2621,7 +2761,8 @@ base-uri 'self'; form-action 'self'">
             query,
             where,
             orderBy,
-            limit
+            limit,
+            getCountFromServer
         } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
         const firebaseConfig = {
             apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
@@ -2664,6 +2805,7 @@ base-uri 'self'; form-action 'self'">
             where,
             orderBy,
             limit,
+            getCountFromServer,
             app
         };
     </script>
@@ -3250,6 +3392,228 @@ base-uri 'self'; form-action 'self'">
                 padding: 8px 12px;
             }
         }
+
+        /* ===== Toasts ===== */
+        #ps-toasts {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2147483000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            width: min(440px, calc(100% - 24px));
+            pointer-events: none
+        }
+
+        .ps-toast {
+            pointer-events: auto;
+            position: relative;
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            background: rgba(20, 20, 20, .97);
+            border: 1px solid rgba(212, 175, 55, .45);
+            border-left: 4px solid #d4af37;
+            border-radius: 12px;
+            color: #fff;
+            font: .85rem/1.5 Verdana, "Open Sans", sans-serif;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+            opacity: 0;
+            transform: translateY(-12px);
+            transition: opacity .25s, transform .25s;
+            white-space: pre-line
+        }
+
+        .ps-toast.on {
+            opacity: 1;
+            transform: none
+        }
+
+        .ps-toast.err {
+            border-left-color: #ff7b7b
+        }
+
+        .ps-toast.ok {
+            border-left-color: #2ecc71
+        }
+
+        .ps-toast-x {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            background: none;
+            border: 0;
+            color: #d4af37;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 4px 6px;
+            line-height: 1
+        }
+
+        .ps-toast-x:hover {
+            color: #fff
+        }
+
+        /* ===== Diálogos (alert/confirm/onboarding) ===== */
+        .ps-dlg-ov {
+            position: fixed;
+            inset: 0;
+            z-index: 2147482000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, .75);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px)
+        }
+
+        .ps-dlg {
+            width: min(420px, 100%);
+            box-sizing: border-box;
+            background: linear-gradient(180deg, #161616, #0a0a0a);
+            border: 1px solid #3a3a3a;
+            border-top: 3px solid #d4af37;
+            border-radius: 14px;
+            padding: 26px 22px 20px;
+            box-shadow: 0 26px 70px rgba(0, 0, 0, .8);
+            color: #fff;
+            animation: ps-dlg-in .2s ease
+        }
+
+        @keyframes ps-dlg-in {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(.97)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .ps-dlg h3 {
+            margin: 0 0 10px;
+            font: bold 1.5rem "Times New Roman", Times, serif;
+            color: #fff
+        }
+
+        .ps-dlg p {
+            margin: 0 0 20px;
+            font: .88rem/1.6 Verdana, "Open Sans", sans-serif;
+            color: #c9c9c9;
+            white-space: pre-line
+        }
+
+        .ps-dlg-btn {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 12px;
+            margin-top: 8px;
+            border-radius: 8px;
+            font: 1rem Georgia, "Times New Roman", serif;
+            cursor: pointer;
+            transition: background-color .15s, color .15s
+        }
+
+        .ps-dlg-si {
+            background: #d4af37;
+            color: #111;
+            border: 1px solid #d4af37
+        }
+
+        .ps-dlg-si:hover {
+            background: #f1d98a;
+            color: #000
+        }
+
+        .ps-dlg-no {
+            background: #000;
+            color: #fff;
+            border: 1px solid #4a4a4a
+        }
+
+        .ps-dlg-no:hover {
+            background: #fff;
+            color: #000
+        }
+
+        .ps-dlg-btn:focus-visible {
+            outline: 2px solid #f1d98a;
+            outline-offset: 2px
+        }
+
+        /* ===== Onboarding ===== */
+        .ps-onb-k {
+            font: bold .7rem Verdana, sans-serif;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #d4af37;
+            margin-bottom: 8px
+        }
+
+        .ps-onb-dots {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin: 0 0 18px
+        }
+
+        .ps-onb-dots i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #444
+        }
+
+        .ps-onb-dots i.on {
+            background: #d4af37
+        }
+
+        .ps-onb-row {
+            display: flex;
+            gap: 8px
+        }
+
+        .ps-onb-row .ps-dlg-btn {
+            margin-top: 0;
+            flex: 1
+        }
+
+        /* ===== Contador + "Empezá por acá" ===== */
+        .ps-info {
+            text-align: center;
+            margin: 40px 16px 0
+        }
+
+        #ps-stats {
+            margin: 0;
+            color: #d4af37;
+            font: bold .85rem Verdana, sans-serif
+        }
+
+        #ps-onb-btn {
+            background: none;
+            border: 1px solid rgba(212, 175, 55, .4);
+            color: #f1d98a;
+            border-radius: 8px;
+            padding: 8px 14px;
+            margin-top: 10px;
+            cursor: pointer;
+            font: bold .85rem "Times New Roman", Times, serif;
+            transition: all .2s
+        }
+
+        #ps-onb-btn:hover {
+            background: #d4af37;
+            color: #111
+        }
     </style>
     <button id="pf-share-btn">Compartir</button>
     <div id="pf-share-ov">
@@ -3274,6 +3638,10 @@ base-uri 'self'; form-action 'self'">
 
             <button id="pf-share-close">Cerrar</button>
         </div>
+    </div>
+    <div class="ps-info">
+        <p id="ps-stats" hidden></p>
+        <button type="button" id="ps-onb-btn" onclick="psOnboarding()">¿Primera vez? Empezá por acá</button>
     </div>
     <div class="pf-footer">
         <button class="pf-btn" data-pf="sobre">Sobre nosotros</button>
