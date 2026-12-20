@@ -1671,7 +1671,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         { n: 'PichonMan', u: 'pichman' },
         { n: 'PichonMorse', u: 'pichonmorse' },
         { n: 'PichonOlympus', t: ['proximo'] },
-        { n: 'PichonOpinion', u: 'pichonopinion', t: ['nuevo'] },
+        { n: 'PichonOpinion', u: 'pichonopinion' },
         { n: 'PichonPaint', u: 'pichonpaint' },
         { n: 'PichonPass', u: 'pichonpass' },
         { n: 'PichonPush', u: 'pichonpush' },
