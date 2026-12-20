@@ -341,9 +341,22 @@
                 users.sort((a, b) => String(a.username).toLowerCase().localeCompare(String(b.username).toLowerCase()));
                 flags = {}; fl.docs.forEach(d => flags[d.id] = !!d.data().disabled);
                 pintar();
+                sincronizarContador();
             } catch (e) { $('#cnt').textContent = 'Error: ' + e.message + ' (¿actualizaste las reglas de Firestore?)'; }
         }
-
+        /* Mantiene user_count igual a la colección users (es lo que ve el contador público de PichonApps) */
+        async function sincronizarContador() {
+            try {
+                const ex = await getDocs(collection(db, 'user_count'));
+                const tiene = new Set(ex.docs.map(d => d.id));
+                const reales = new Set(users.map(u => u.uid));
+                const faltan = users.filter(u => !tiene.has(u.uid));
+                const sobran = ex.docs.filter(d => !reales.has(d.id));
+                for (const u of faltan) await setDoc(doc(db, 'user_count', u.uid), { ok: true });
+                for (const d of sobran) await deleteDoc(doc(db, 'user_count', d.id));
+                if (faltan.length || sobran.length) aviso('Contador sincronizado: +' + faltan.length + ' / -' + sobran.length);
+            } catch (e) { console.warn('sincronizarContador:', e); }
+        }
         function pintar() {
             const t = $('#q').value.trim().toLowerCase(), L = $('#lista'); L.innerHTML = '';
             const v = users.filter(u => !t || [u.username, u.email, u.uid].some(x => String(x || '').toLowerCase().includes(t)));
