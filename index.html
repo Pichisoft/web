@@ -9,6 +9,15 @@
 
     <link rel="canonical" href="https://pichisoft.cc/">
     <link rel="manifest" href="/manifest.json">
+    <script>
+        window.psFallos = [];
+        addEventListener('error', function (e) {
+            var t = e.target;
+            if (t && t.tagName === 'SCRIPT') psFallos.push(t.src || 'módulo interno');
+            else if (e.filename && e.filename.indexOf(location.origin) === 0 && document.readyState !== 'complete')
+                psFallos.push(e.filename + ': ' + e.message);
+        }, true);
+    </script>
     <script src="pichisoft-pwa.js?v=06122026"></script>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <meta name="theme-color" content="#d4af37">
@@ -1316,6 +1325,200 @@ base-uri 'self'; form-action 'self'">
 </head>
 
 <body>
+    <style>
+        #ps-load {
+            position: fixed;
+            left: 12px;
+            bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            z-index: 2147483000;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 14px 8px 10px;
+            background: rgba(12, 12, 12, .94);
+            border: 1px solid color-mix(in srgb, var(--gold, #d4af37) 40%, transparent);
+            border-radius: 30px;
+            font: .75rem Verdana, sans-serif;
+            color: #fff;
+            pointer-events: none;
+            transition: opacity .4s, transform .4s;
+        }
+
+        #ps-load.fuera {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        #ps-load svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        #ps-load circle {
+            stroke: var(--gold, #d4af37);
+            stroke-width: 2.5;
+            stroke-dasharray: 20 37;
+            transform-origin: center;
+            animation: psl-gira .8s linear infinite;
+            transition: stroke-dasharray .4s;
+        }
+
+        #ps-load path {
+            stroke: var(--gold2, #f1d98a);
+            stroke-width: 3;
+            stroke-dasharray: 20;
+            stroke-dashoffset: 20;
+        }
+
+        #ps-load-txt {
+            background: linear-gradient(100deg, #fff 35%, #666 50%, #fff 65%);
+            background-size: 250% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: psl-brillo 1.4s linear infinite;
+        }
+
+        /* Cargó bien */
+        #ps-load.ok circle {
+            stroke-dasharray: 57 0;
+            animation: none;
+        }
+
+        #ps-load.ok path {
+            animation: psl-tilde .35s .2s ease forwards;
+        }
+
+        #ps-load.ok svg {
+            animation: psl-salto .45s .4s ease;
+        }
+
+        #ps-load.ok #ps-load-txt,
+        #ps-load.error #ps-load-txt {
+            animation: none;
+            background: none;
+            color: #fff;
+        }
+
+        /* Falló */
+        #ps-load.error {
+            pointer-events: auto;
+            border-color: #ff7b7b;
+        }
+
+        #ps-load.error svg {
+            display: none;
+        }
+
+        #ps-load button {
+            background: none;
+            border: 1px solid #ff7b7b;
+            border-radius: 20px;
+            color: #fff;
+            font: inherit;
+            padding: 3px 10px;
+            cursor: pointer;
+        }
+
+        @keyframes psl-gira {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes psl-brillo {
+            from {
+                background-position: 100% 0;
+            }
+
+            to {
+                background-position: -50% 0;
+            }
+        }
+
+        @keyframes psl-tilde {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes psl-salto {
+            50% {
+                transform: scale(1.3);
+                filter: drop-shadow(0 0 6px var(--gold, #d4af37));
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            #ps-load circle,
+            #ps-load-txt,
+            #ps-load.ok svg {
+                animation: none;
+            }
+
+            #ps-load-txt {
+                background: none;
+                color: #fff;
+            }
+
+            #ps-load.ok path {
+                animation-duration: .01s;
+            }
+        }
+    </style>
+
+    <div id="ps-load" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12.5l3 3 5.5-6.5" />
+        </svg>
+        <span id="ps-load-txt">Cargando...</span>
+    </div>
+
+    <script>
+        (function () {
+            const caja = document.getElementById('ps-load');
+            const txt = document.getElementById('ps-load-txt');
+            const inicio = Date.now();
+            let cargado = false;
+            addEventListener('load', () => cargado = true);
+
+            /* Qué tiene que existir para considerar que todo está listo */
+            const pruebas = {
+                Firebase: () => window.PichisoftFirebase,
+                Premium: () => document.getElementById('pPremium'),
+                PichiCoins: () => window.PichiCoins && document.getElementById('psc-btn') && PichiCoins.modo() !== 'cargando',
+                Idiomas: () => window.PichisoftIdiomas
+            };
+
+            const reloj = setInterval(() => {
+                const faltan = Object.keys(pruebas).filter(k => !pruebas[k]());
+                const tarde = Date.now() - inicio > 15000;
+
+                if (psFallos.length || tarde) {
+                    clearInterval(reloj);
+                    console.warn('Carga incompleta:', psFallos, faltan);
+                    caja.className = 'error';
+                    txt.textContent = 'No se pudo cargar todo';
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = 'Reintentar';
+                    b.onclick = () => location.reload();
+                    caja.appendChild(b);
+                } else if (cargado && !faltan.length && Date.now() - inicio > 600) {
+                    clearInterval(reloj);
+                    caja.className = 'ok';
+                    txt.textContent = 'Listo';
+                    setTimeout(() => caja.classList.add('fuera'), 1600);
+                    setTimeout(() => caja.remove(), 2100);
+                }
+            }, 100);
+        })();
+    </script>
     <noscript>
         <div
             style="position:fixed;inset:0;background:#111;color:white;z-index:9999999;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:Verdana,sans-serif;">
@@ -2909,6 +3112,274 @@ base-uri 'self'; form-action 'self'">
             }
         }, 100);
     </script>
+
+    <style>
+        /* ===== Botón "?" ===== */
+        .ps-ay {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 22px;
+            height: 22px;
+            padding: 0;
+            margin-left: 8px;
+            vertical-align: middle;
+            border-radius: 50%;
+            border: 1.5px solid var(--gold, #d4af37);
+            background: color-mix(in srgb, var(--gold, #d4af37) 12%, transparent);
+            color: var(--gold2, #f1d98a);
+            font: bold 13px/1 "Times New Roman", Times, serif;
+            cursor: pointer;
+            user-select: none;
+            transition: background .15s, color .15s, box-shadow .15s;
+        }
+
+        .ps-ay::before {
+            content: "?";
+        }
+
+        /* Cartelito "Ayuda" */
+        .ps-ay::after {
+            content: "Ayuda";
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            padding: 4px 8px;
+            background: #111;
+            color: var(--gold2, #f1d98a);
+            border: 1px solid var(--gold, #d4af37);
+            border-radius: 6px;
+            font: bold 11px Verdana, sans-serif;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s;
+            z-index: 80;
+        }
+
+        .ps-ay:hover,
+        .ps-ay:focus-visible {
+            background: var(--gold, #d4af37);
+            color: var(--on-gold, #111);
+            box-shadow: 0 0 10px color-mix(in srgb, var(--gold, #d4af37) 60%, transparent);
+            z-index: 5;
+        }
+
+        .ps-ay:hover::after,
+        .ps-ay:focus-visible::after {
+            opacity: 1;
+        }
+
+        /* En la grilla: esquina superior derecha */
+        .app .ps-ay-card {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            margin: 0;
+            z-index: 3;
+        }
+
+        /* En la vista premium en lista: en la fila */
+        body.vista-lista .app .ps-ay-card {
+            position: relative;
+            top: auto;
+            right: auto;
+        }
+
+        @media (max-width: 600px) {
+            body:not(.vista-lista) .app .ps-ay-card {
+                top: 3px;
+                right: 3px;
+                width: 17px;
+                height: 17px;
+                font-size: 11px;
+            }
+        }
+
+        /* ===== Panel de ayuda ===== */
+        .ps-ay-ov {
+            position: fixed;
+            inset: 0;
+            z-index: 100002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, .8);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .ps-ay-card-panel {
+            position: relative;
+            width: min(520px, 100%);
+            max-height: 85vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+            padding: 26px 24px;
+            background: linear-gradient(180deg, #161616, #0a0a0a);
+            border: 2px solid var(--gold, #d4af37);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .9),
+                0 0 30px color-mix(in srgb, var(--gold, #d4af37) 25%, transparent);
+        }
+
+        .ps-ay-card-panel h2 {
+            margin: 0 0 16px;
+            padding: 0 42px 12px 0;
+            font: bold 1.7rem "Times New Roman", Times, serif;
+            color: var(--gold2, #f1d98a);
+            border-bottom: 1px solid color-mix(in srgb, var(--gold, #d4af37) 40%, transparent);
+        }
+
+        .ps-ay-texto {
+            color: #fff;
+            font: normal .9rem/1.65 Verdana, sans-serif;
+            /* "bold" si lo querés en negrita */
+            white-space: pre-line;
+        }
+
+        /* Botón cerrar, dibujado con CSS */
+        .ps-ay-x {
+            position: absolute;
+            top: 20px;
+            right: 18px;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1.5px solid var(--gold, #d4af37);
+            background: transparent;
+            color: var(--gold2, #f1d98a);
+            cursor: pointer;
+        }
+
+        .ps-ay-x::before,
+        .ps-ay-x::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 12px;
+            height: 2px;
+            margin: -1px 0 0 -6px;
+            background: currentColor;
+            transform: rotate(45deg);
+        }
+
+        .ps-ay-x::after {
+            transform: rotate(-45deg);
+        }
+
+        .ps-ay-x:hover {
+            background: var(--gold, #d4af37);
+            color: var(--on-gold, #111);
+        }
+
+        body:has(.ps-ay-ov) #pichisoft-topbar {
+            visibility: hidden;
+        }
+
+        /* Tema claro */
+        body.psc-claro .ps-ay,
+        body.psc-claro .ps-ay-card-panel {
+            background: #fff;
+        }
+
+        body.psc-claro .ps-ay:hover {
+            background: var(--gold);
+            color: #fff;
+        }
+
+        body.psc-claro .ps-ay::after {
+            background: #fff;
+        }
+
+        body.psc-claro .ps-ay-texto {
+            color: #111;
+        }
+    </style>
+
+    <script>
+        (function () {
+            /* ===== ESCRIBÍ ACÁ TUS TEXTOS (entre las comillas invertidas) ===== */
+            const AYUDAS = {
+                PichonAlarm: ``,
+                PichonBirthday: ``,
+                PichonCalc: ``,
+                PichonCalendar: ``,
+                PichonChess: ``,
+                PichonCode: ``,
+                PichonDestiny: ``,
+                PichonDocs: ``,
+                PichonFood: ``,
+                PichonList: ``,
+                PichMan: ``,
+                PichonMorse: ``,
+                PichonOlympus: ``,
+                PichonOpinion: ``,
+                PichonPaint: ``,
+                PichonPass: ``,
+                PichonPush: ``,
+                PichonRandom: ``,
+                PichonSnake: ``,
+                PichonTraffic: ``,
+                PichonWatch: ``,
+                PichonWeather: ``
+            };
+
+            /* En la grilla figura como "PichonMan" */
+            const real = n => n === 'PichonMan' ? 'PichMan' : n;
+
+            function abrir(nombre, origen) {
+                const o = document.createElement('div');
+                o.className = 'ps-ay-ov';
+                o.innerHTML = '<div class="ps-ay-card-panel" role="dialog" aria-modal="true">' +
+                    '<button type="button" class="ps-ay-x" aria-label="Cerrar"></button>' +
+                    '<h2></h2><div class="ps-ay-texto"></div></div>';
+                o.querySelector('h2').textContent = 'Ayuda para ' + nombre;
+                o.querySelector('.ps-ay-texto').innerHTML = AYUDAS[nombre] || '';
+
+                const esc = e => {
+                    if (e.key === 'Escape') { e.stopImmediatePropagation(); cerrar(); }
+                };
+                const cerrar = () => {
+                    document.removeEventListener('keydown', esc, true);
+                    o.remove();
+                    origen.focus({ preventScroll: true });
+                };
+                document.addEventListener('keydown', esc, true);
+                o.onclick = e => { if (e.target === o) cerrar(); };
+                o.querySelector('.ps-ay-x').onclick = cerrar;
+                document.body.appendChild(o);
+                o.querySelector('.ps-ay-x').focus();
+            }
+
+            window.psBotonAyuda = function (n, clase) {
+                const nombre = real(n);
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'ps-ay ' + (clase || '');
+                b.setAttribute('aria-label', 'Ayuda para ' + nombre);
+                b.onclick = e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    abrir(nombre, b);
+                };
+                return b;
+            };
+
+            /* Vista clásica (la de usuarios sin cuenta) */
+            document.querySelectorAll('body > ul > li').forEach(li => {
+                const a = li.querySelector('a');
+                if (a) a.after(psBotonAyuda(a.textContent.trim()));
+            });
+        })();
+    </script>
+
     <script src="pichisoft-premium.js?v=01102026"></script>
 
     <script type="module" src="pichisoft-community.js?v=01102026"></script>
