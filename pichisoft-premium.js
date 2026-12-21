@@ -1860,7 +1860,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         const nm = document.createElement('span'); nm.className = 'nm';
         nm.innerHTML = '<small>Pichon</small>'; nm.append(a.n.slice(6));
         l.append(ic, nm); d.append(l);
-
+        if (window.psBotonAyuda) d.append(psBotonAyuda(a.n, 'ps-ay-card'));
         if (a.t.length) {
             const t = document.createElement('span'); t.className = 'tags';
             a.t.forEach(k => {
