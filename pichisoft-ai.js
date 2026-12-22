@@ -1107,10 +1107,10 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 const lineas = (r.t || (r.calls && r.calls.length ? '' : 'No pude generar una respuesta.')).split('\n').filter((l, i, a) => !(l === '' && i === a.length - 1));
                 if (lineas.join('').trim() || !r.calls || !r.calls.length) {
                     holder.remove();
-                    const msg = dibujarIA(lineas.length ? lineas : [''], { s: secs, th: data.th || '', sources: [] }, true, texto);
+                    const msg = dibujarIA(lineas.length ? lineas : [''], { s: secs, th: r.th || '', sources: [] }, true, texto);
                     const cuerpo = msg.querySelector('div');
                     if (!abortAnim) await revelar(cuerpo);
-                    guardarMsg({ r: 'a', l: lineas, s: secs, th: data.th || '', sources: [] });
+                    guardarMsg({ r: 'a', l: lineas, s: secs, th: r.th || '', sources: [] });
                     pushHist(texto, lineas.join('\n'));
                 } else {
                     holder.textContent = ''; holder.append(cajaPenso(secs, r.th));
