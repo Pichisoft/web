@@ -1711,7 +1711,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
     ];
 
     /* ------------------------------ ESTADO ------------------------------ */
-    let cfg = { orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas' };
+    let cfg = { orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true };
     let lay = { cats: {}, flat: [] };
     const abierto = {};
     const cerrados = new Set(), pos = {};
@@ -2294,7 +2294,8 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
       ${fila('buscador', 'Mostrar barra de búsqueda', 'Buscá una app escribiendo solo lo que va después de "Pichon".')}
       ${fila('carteles', 'Mostrar carteles de aviso', 'Muestra los avisos flotantes, que podés arrastrar y cerrar con la X. Si lo desactivás, no vuelven a aparecer.')}
       ${fila('ocultarBienvenida', 'Ocultar texto de bienvenida', 'Oculta el mensaje de bienvenida que aparece arriba de la lista de apps.')}
-
+      ${fila('animaciones', 'Permitir animaciones CSS', 'Si lo desactivas, se apagan las animaciones de PichiCoins (neones, brillos y carteles) para que PichonApps no se trabe. El marco de tu foto de perfil sigue animado.')}
+      ${fila('cartelGanaste', 'Permitir cartel de "¡Ganaste PichiCoins!"', 'Si lo desactivas, no aparecerá el aviso al ganar PichiCoins. Los vas a seguir sumando igual.')}
       <!-- CAMBIO B: el bloque "Apps por fila" -->
       <div class="pm-view">
         <b>Apps por fila</b>
@@ -2313,6 +2314,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
             s.checked = !!cfg[s.dataset.k];
             s.onchange = () => {
                 cfg[s.dataset.k] = s.checked; setDev('cfg', cfg);
+                window.dispatchEvent(new Event('pichonapps:prefs'));
                 window.PichiCoins && window.PichiCoins.evento('config');
                 if (s.dataset.k === 'carteles' && s.checked) cerrados.clear(); /* al reactivar, vuelven todos */
                 render();
@@ -2522,7 +2524,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         document.body.classList.toggle('prem', !!u);
         if (!u) { cerrarConfig(); aplicarVista(false); aplicarColumnas(); renderCarteles(); return; }
         const sv = getDev('cfg', {});
-        cfg = Object.assign({ orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas' }, sv);
+        cfg = Object.assign({ orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true }, sv);
         if (!sv.vista && sv.clasica) cfg.vista = 'clasica'; /* migra opciones anteriores */
         if (!sv.vista && sv.lista) cfg.vista = 'lista';
         delete cfg.clasica; delete cfg.lista;
