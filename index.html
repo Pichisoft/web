@@ -1322,6 +1322,637 @@ base-uri 'self'; form-action 'self'">
             padding-bottom: 0;
         }
     </style>
+    <style>
+        /* ===== Cartel Copyright premium ===== */
+        .ps-copyright {
+            display: block;
+            max-width: 540px;
+            width: calc(100% - 40px);
+            margin: 48px auto 56px;
+            padding: 26px 28px 22px;
+            box-sizing: border-box;
+            background: #000 !important;
+            border: 1.5px solid #d4af37;
+            border-radius: 16px;
+            box-shadow:
+                0 12px 40px rgba(0, 0, 0, 0.55),
+                0 0 20px rgba(212, 175, 55, 0.15),
+                inset 0 1px 0 rgba(241, 217, 138, 0.18);
+            text-align: center;
+            text-decoration: none !important;
+            color: #f5f5f5 !important;
+            cursor: pointer;
+            transition: border-color .35s ease, box-shadow .35s ease, transform .25s ease, background .35s ease, color .35s ease;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* Hover oscuro: gris oscuro (no negro) — gana al a:hover global */
+        a.ps-copyright:hover,
+        .ps-copyright:hover {
+            border-color: #f1d98a !important;
+            box-shadow:
+                0 16px 48px rgba(0, 0, 0, 0.65),
+                0 0 28px rgba(212, 175, 55, 0.28),
+                inset 0 1px 0 rgba(241, 217, 138, 0.25);
+            transform: translateY(-2px);
+            background: #1a1a1a !important;
+            color: #ffffff !important;
+        }
+
+        .ps-copyright:focus-visible {
+            outline: 2px solid #d4af37;
+            outline-offset: 3px;
+        }
+
+        .ps-copyright-title {
+            font-family: Verdana, "Open Sans", "Helvetica Neue", sans-serif;
+            font-size: 0.95rem;
+            font-weight: bold;
+            line-height: 1.45;
+            color: #ffffff !important;
+            letter-spacing: 0.2px;
+            margin: 0 0 10px;
+        }
+
+        .ps-copyright-desc {
+            font-family: Verdana, "Open Sans", "Helvetica Neue", sans-serif;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: #c9c9c9 !important;
+            margin: 0 0 16px;
+            font-weight: normal;
+        }
+
+        .ps-copyright-link {
+            display: inline-block;
+            font-family: Verdana, "Open Sans", "Helvetica Neue", sans-serif;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #f1d98a !important;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            transition: color .2s ease, text-shadow .2s ease;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .ps-copyright-link:hover {
+            color: #ffffff !important;
+            text-shadow: 0 0 10px rgba(241, 217, 138, 0.7);
+            background: transparent !important;
+        }
+
+        @media (max-width: 600px) {
+            .ps-copyright {
+                padding: 20px 16px 18px;
+                margin: 36px auto 48px;
+                border-radius: 14px;
+            }
+
+            .ps-copyright-title,
+            .ps-copyright-link {
+                font-size: 0.88rem;
+            }
+
+            .ps-copyright-desc {
+                font-size: 0.74rem;
+            }
+        }
+
+        /* ===== Tema claro / oscuro ===== */
+        html,
+        body {
+            transition: background-color .45s ease, color .45s ease;
+        }
+
+        /* Fondo gris piedra suave + redefinición de dorados a bronce oscuro para alto contraste */
+        html.tema-claro,
+        html.tema-claro body {
+            background-color: #d5d9e0 !important;
+            color: #111827 !important;
+            --gold: #8a6308 !important;
+            --gold2: #6b4b00 !important;
+            --gold-rgb: 138, 99, 8 !important;
+            --line: rgba(138, 99, 8, 0.35) !important;
+            --line-s: rgba(138, 99, 8, 0.55) !important;
+        }
+
+        /* Links de la lista clásica */
+        html.tema-claro a,
+        html.tema-claro a:visited {
+            color: #111827;
+            background: transparent;
+        }
+
+        html.tema-claro a:hover {
+            background-color: #1f2937 !important;
+            color: #f9fafb !important;
+        }
+
+        html.tema-claro .by,
+        html.tema-claro .bienvenida {
+            color: #374151 !important;
+        }
+
+        /* Copyright en modo claro */
+        html.tema-claro .ps-copyright {
+            background: #f8fafc !important;
+            border-color: #9a7412 !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .ps-copyright:hover {
+            background: #cbd2dd !important;
+            border-color: #6b4b00 !important;
+            box-shadow: 0 14px 38px rgba(0, 0, 0, 0.18) !important;
+            transform: translateY(-2px);
+        }
+
+        html.tema-claro .ps-copyright-title {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .ps-copyright-desc {
+            color: #374151 !important;
+        }
+
+        html.tema-claro .ps-copyright-link {
+            color: #7c5804 !important;
+        }
+
+        html.tema-claro .ps-copyright-link:hover {
+            color: #422e00 !important;
+            text-shadow: none !important;
+            background: transparent !important;
+        }
+
+        /* Footer */
+        html.tema-claro .pf-footer {
+            background: #f8fafc !important;
+            border-color: rgba(138, 99, 8, 0.45) !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        html.tema-claro .pf-btn {
+            color: #7c5804 !important;
+            background: transparent !important;
+        }
+
+        html.tema-claro .pf-btn:hover {
+            color: #000000 !important;
+            background: transparent !important;
+            text-shadow: none !important;
+        }
+
+        html.tema-claro #ps-stats {
+            color: #7c5804 !important;
+        }
+
+        /* Cuenta / Ingresar */
+        html.tema-claro #cuenta .btn {
+            background: #f8fafc !important;
+            color: #111827 !important;
+            border-color: #9ca3af !important;
+        }
+
+        html.tema-claro #cuenta .btn:hover {
+            background: #1f2937 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro #cuenta .nom,
+        html.tema-claro #cuenta .cuenta-accion {
+            color: #1f2937 !important;
+        }
+
+        html.tema-claro #cuenta .cuenta-accion:hover {
+            color: #000000 !important;
+        }
+
+        /* ===== INTERFACES PREMIUM (pichisoft-premium.js) EN MODO CLARO ===== */
+        html.tema-claro .p-search {
+            background: #f8fafc !important;
+            border-color: #9ca3af !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        html.tema-claro .p-pre {
+            color: #7c5804 !important;
+        }
+
+        html.tema-claro .p-search input {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .p-search input::placeholder {
+            color: #6b7280 !important;
+        }
+
+        html.tema-claro .acc,
+        html.tema-claro .flat {
+            background: #eef1f6 !important;
+            border-color: #b0b8c4 !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.09) !important;
+        }
+
+        html.tema-claro .acc-h {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .acc-h:hover {
+            background: rgba(0, 0, 0, 0.05) !important;
+        }
+
+        html.tema-claro .acc.sub {
+            background: #e2e6ee !important;
+            border-color: #b0b8c4 !important;
+        }
+
+        html.tema-claro .cat-h {
+            color: #6b4b00 !important;
+            border-bottom-color: #b0b8c4 !important;
+        }
+
+        html.tema-claro .app {
+            background: #ffffff !important;
+            border-color: #b8c0cc !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        html.tema-claro .app:hover {
+            border-color: #8a6308 !important;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        html.tema-claro .app .app-l,
+        html.tema-claro .app .app-l:visited {
+            color: #111827 !important;
+            background: transparent !important;
+        }
+
+        html.tema-claro .nm small {
+            color: #4b5563 !important;
+        }
+
+        html.tema-claro body.vista-optimizada .nm small {
+            color: #7c5804 !important;
+        }
+
+        html.tema-claro .rep-btn {
+            border-color: #9ca3af !important;
+            color: #374151 !important;
+        }
+
+        html.tema-claro .rep-btn:hover {
+            border-color: #111827 !important;
+            color: #111827 !important;
+            background: #e5e7eb !important;
+        }
+
+        /* Barra superior, interfaz optimizada y engranaje */
+        html.tema-claro #pichisoft-topbar,
+        html.tema-claro body.vista-optimizada #ps-obar {
+            background: #f8fafc !important;
+            border-color: #b0b8c4 !important;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+        }
+
+        html.tema-claro #pichisoft-topbar>* {
+            color: #7c5804 !important;
+        }
+
+        html.tema-claro #pichisoft-topbar>*:hover {
+            color: #000000 !important;
+            text-shadow: none !important;
+        }
+
+        html.tema-claro .ps-ob-b i {
+            background: #374151 !important;
+        }
+
+        html.tema-claro .ps-ob-b:hover {
+            background: #e2e6ee !important;
+        }
+
+        html.tema-claro .ps-ob-b:hover i {
+            background: #000000 !important;
+            filter: none !important;
+        }
+
+        html.tema-claro .ps-ob-b::after {
+            background: #ffffff !important;
+            color: #111827 !important;
+            border-color: #8a6308 !important;
+        }
+
+        html.tema-claro .p-gear {
+            background: #f8fafc !important;
+            border-color: #b0b8c4 !important;
+            color: #1f2937 !important;
+        }
+
+        /* Panel lateral de Configuración y carteles flotantes */
+        html.tema-claro .pm-panel,
+        html.tema-claro .pml-card,
+        html.tema-claro .pcf-card {
+            background: #f8fafc !important;
+            color: #111827 !important;
+            border-color: #b0b8c4 !important;
+        }
+
+        html.tema-claro .pm-panel h2,
+        html.tema-claro .pml-card h3,
+        html.tema-claro .pcf-card h3 {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pm-back {
+            color: #7c5804 !important;
+        }
+
+        html.tema-claro .pm-row,
+        html.tema-claro .pm-view {
+            border-bottom-color: #d1d5db !important;
+        }
+
+        html.tema-claro .pm-row small,
+        html.tema-claro .pm-view>small,
+        html.tema-claro .pm-opt small {
+            color: #4b5563 !important;
+        }
+
+        html.tema-claro .pm-opt,
+        html.tema-claro .pm-col {
+            background: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pm-opt.on,
+        html.tema-claro .pm-col.on {
+            background: #fef3c7 !important;
+            border-color: #8a6308 !important;
+        }
+
+        html.tema-claro .cartel {
+            background: #ffffff !important;
+            color: #111827 !important;
+            border-color: #b0b8c4 !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16) !important;
+        }
+
+        /* Cartel rojo flotante de error al cambiar de modo con tema equipado */
+        .ps-err-modo {
+            position: fixed;
+            top: calc(16px + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2147483647;
+            background: linear-gradient(160deg, #450a0a, #1f0505 85%);
+            border: 1.5px solid #ef4444;
+            color: #fecaca;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font: bold .88rem/1.4 Verdana, "Open Sans", sans-serif;
+            box-shadow: 0 14px 38px rgba(0, 0, 0, .65), 0 0 22px rgba(239, 68, 68, .4);
+            max-width: min(440px, calc(100vw - 24px));
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            animation: psErrIn .3s cubic-bezier(.2, 1.3, .35, 1) both;
+        }
+
+        .ps-err-modo.out {
+            animation: psErrOut .3s ease forwards;
+        }
+
+        @keyframes psErrIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -140%) scale(.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1);
+            }
+        }
+
+        @keyframes psErrOut {
+            to {
+                opacity: 0;
+                transform: translate(-50%, -140%) scale(.9);
+            }
+        }
+
+        /* Título clicable + animación */
+        .titulo {
+            cursor: pointer;
+            transition: transform .35s cubic-bezier(.2, .9, .25, 1.1), filter .35s ease;
+        }
+
+        .titulo:hover {
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.45));
+        }
+
+        html.tema-claro .titulo:hover {
+            filter: drop-shadow(0 0 8px rgba(138, 99, 8, 0.45));
+        }
+
+        .titulo.tema-flash {
+            animation: ps-tema-flash .55s ease;
+        }
+
+        @keyframes ps-tema-flash {
+            0% {
+                transform: scale(1);
+            }
+
+            35% {
+                transform: scale(1.04);
+                filter: drop-shadow(0 0 18px rgba(241, 217, 138, 0.85));
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* ===== REFUERZO DE DORADOS Y BOTONES EN MODO CLARO ===== */
+        html.tema-claro,
+        html.tema-claro body {
+            --gold: #7a5200 !important;
+            --gold2: #593a00 !important;
+            --gold-rgb: 122, 82, 0 !important;
+            --on-gold: #ffffff !important;
+        }
+
+        /* Subtítulos y textos dorados dentro de los paneles (.pf-body) */
+        html.tema-claro .pf-body h3,
+        html.tema-claro .pf-body p strong,
+        html.tema-claro .pf-header h2 {
+            color: #6b4600 !important;
+            text-shadow: none !important;
+            border-bottom-color: rgba(122, 82, 0, 0.35) !important;
+        }
+
+        /* Links dentro de paneles, carteles y avisos */
+        html.tema-claro .pf-body a,
+        html.tema-claro .cartel a,
+        html.tema-claro .ps-cb-text a,
+        html.tema-claro .linkdemail {
+            color: #7a5200 !important;
+            font-weight: bold !important;
+            text-decoration-thickness: 1.5px !important;
+        }
+
+        html.tema-claro .pf-body a:hover,
+        html.tema-claro .cartel a:hover,
+        html.tema-claro .ps-cb-text a:hover,
+        html.tema-claro .linkdemail:hover {
+            color: #000000 !important;
+            background-color: rgba(122, 82, 0, 0.12) !important;
+            text-shadow: none !important;
+        }
+
+        /* Botón principal de PichiCoins (con y sin cuenta) */
+        html.tema-claro #psc-btn {
+            background: #ffffff !important;
+            color: #593a00 !important;
+            border: 1.5px solid #8a6308 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        html.tema-claro #psc-btn:hover,
+        html.tema-claro #psc-btn.cuenta:hover {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+            border-color: #593a00 !important;
+        }
+
+        /* Panel de PichiCoins (títulos, acordeones, precios y botones) */
+        html.tema-claro .psc-hd h2,
+        html.tema-claro .psc-h4,
+        html.tema-claro .psc-tt,
+        html.tema-claro .psc-big,
+        html.tema-claro .psc-price-new,
+        html.tema-claro .psc-amt {
+            color: #6b4600 !important;
+            text-shadow: none !important;
+        }
+
+        html.tema-claro .psc-item.own {
+            background: rgba(122, 82, 0, 0.1) !important;
+            border-color: #7a5200 !important;
+        }
+
+        html.tema-claro .psc-buy,
+        html.tema-claro .psc-eq-btn,
+        html.tema-claro .psc-pv-close {
+            background: #1f2937 !important;
+            color: #ffffff !important;
+            border-color: #111827 !important;
+        }
+
+        html.tema-claro .psc-buy:hover:not(:disabled),
+        html.tema-claro .psc-eq-btn:hover,
+        html.tema-claro .psc-pv-close:hover {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+            border-color: #593a00 !important;
+        }
+
+        html.tema-claro .psc-buy:disabled {
+            background: #d1d5db !important;
+            color: #4b5563 !important;
+            border-color: #9ca3af !important;
+            opacity: 1 !important;
+        }
+
+        html.tema-claro .psc-pv {
+            background: #e5e7eb !important;
+            color: #111827 !important;
+            border-color: #9ca3af !important;
+        }
+
+        html.tema-claro .psc-pv:hover {
+            background: #1f2937 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro .psc-eq-item.equipped .psc-eq-btn {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+            border-color: #593a00 !important;
+        }
+
+        /* Botones "Empezá por acá", cookies, cerrar paneles (X) y flechas */
+        html.tema-claro #ps-onb-btn {
+            background: #ffffff !important;
+            color: #6b4600 !important;
+            border-color: #8a6308 !important;
+        }
+
+        html.tema-claro #ps-onb-btn:hover {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro .pf-close,
+        html.tema-claro .psc-x,
+        html.tema-claro .c-x {
+            border-color: #7a5200 !important;
+            color: #7a5200 !important;
+        }
+
+        html.tema-claro .pf-close:hover,
+        html.tema-claro .psc-x:hover,
+        html.tema-claro .c-x:hover {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro .psc-x::before,
+        html.tema-claro .psc-x::after,
+        html.tema-claro .c-x::before,
+        html.tema-claro .c-x::after {
+            background: #7a5200 !important;
+        }
+
+        html.tema-claro .psc-x:hover::before,
+        html.tema-claro .psc-x:hover::after,
+        html.tema-claro .c-x:hover::before,
+        html.tema-claro .c-x:hover::after {
+            background: #ffffff !important;
+        }
+
+        /* Banner de cookies en modo claro */
+        html.tema-claro .ps-cb-btn-sec {
+            background: #ffffff !important;
+            color: #6b4600 !important;
+            border-color: #7a5200 !important;
+        }
+
+        html.tema-claro .ps-cb-btn-sec:hover {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro .ps-cb-btn-pri {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+            border-color: #593a00 !important;
+        }
+
+        html.tema-claro .ps-cb-btn-pri:hover {
+            background: #593a00 !important;
+            color: #ffffff !important;
+        }
+    </style>
 </head>
 
 <body>
@@ -1532,7 +2163,8 @@ base-uri 'self'; form-action 'self'">
     <div id="cuenta"></div>
 
 
-    <h1 class="titulo">
+    <h1 class="titulo" id="ps-titulo-tema" role="button" tabindex="0"
+        title="Cambiar modo claro / oscuro (Ctrl+F o Alt+F)" aria-label="PichonApps — tocar para cambiar tema">
         <span class="nav-marco">
             <span class="nav-arbol" aria-hidden="true">
                 <span class="estrella"></span>
@@ -1547,6 +2179,7 @@ base-uri 'self'; form-action 'self'">
             </span>
         </span>
         <span class="by">- By Pichisoft -</span>
+
     </h1>
     <ul>
         <li>
@@ -4527,10 +5160,31 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             </div>
         </div>
     </div>
-    <p style="text-align:center; font-size:.75rem; color:#888; margin:24px 0; user-select:text;">
-        © <span id="ps-year"></span> Pichisoft Dev., — todos los derechos reservados.
-    </p>
-    <script>document.getElementById('ps-year').textContent = new Date().getFullYear();</script>
+    <div class="ps-copyright" id="ps-copyright" role="link" tabindex="0" title="Ir a pichisoft.cc"
+        onclick="if(!event.target.closest('#ps-copyright-duda')) location.href='https://pichisoft.cc'">
+        <div class="ps-copyright-title">Copyright Pichisoft Dev. - <span id="ps-year"></span>. Todos los derechos
+            reservados.</div>
+        <div class="ps-copyright-desc">Directorio de aplicaciones y juegos gratis sin descargas de los mismos,
+            disfrutándolos en el navegador.</div>
+        <span class="ps-copyright-link" id="ps-copyright-duda" role="button" tabindex="0">Tengo una duda</span>
+    </div>
+
+    <script>
+        document.getElementById('ps-year').textContent = new Date().getFullYear();
+        (function () {
+            const duda = document.getElementById('ps-copyright-duda');
+            const mailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=contacto@pichisoft.cc';
+            const openMail = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                window.open(mailUrl, '_blank', 'noopener');
+            };
+            duda.addEventListener('click', openMail);
+            duda.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') openMail(e);
+            });
+        })();
+    </script>
     <div class="pf-modal" id="pf-modal">
         <div class="pf-card">
             <div class="pf-header">
@@ -5042,6 +5696,101 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             });
         })();
     </script>
+    <script>
+        (function () {
+            const KEY = 'ps_tema';
+            const root = document.documentElement;
+            const titulo = document.getElementById('ps-titulo-tema');
+
+            function tieneTemaEquipado() {
+                if (window.PichiCoins && typeof window.PichiCoins.equipado === 'function') {
+                    if (window.PichiCoins.equipado('tema') || window.PichiCoins.equipado('interfaz')) {
+                        return true;
+                    }
+                }
+                return [...document.body.classList].some(c => c.startsWith('psc-own-tema_')) ||
+                    document.body.classList.contains('psc-neon-global');
+            }
+
+            function mostrarCartelError(msg) {
+                const anterior = document.querySelector('.ps-err-modo');
+                if (anterior) anterior.remove();
+
+                const el = document.createElement('div');
+                el.className = 'ps-err-modo';
+                el.setAttribute('role', 'alert');
+                el.textContent = msg;
+                document.body.appendChild(el);
+
+                let cerrado = false;
+                const cerrar = () => {
+                    if (cerrado) return;
+                    cerrado = true;
+                    el.classList.add('out');
+                    setTimeout(() => el.remove(), 300);
+                };
+
+                el.addEventListener('click', cerrar);
+                setTimeout(cerrar, 4000);
+            }
+
+            function aplicar(tema, animar) {
+                const claro = tema === 'claro';
+                root.classList.toggle('tema-claro', claro);
+                document.body.classList.toggle('psc-claro', claro);
+                try { localStorage.setItem(KEY, claro ? 'claro' : 'oscuro'); } catch (e) { }
+                if (animar && titulo) {
+                    titulo.classList.remove('tema-flash');
+                    void titulo.offsetWidth;
+                    titulo.classList.add('tema-flash');
+                    setTimeout(() => titulo.classList.remove('tema-flash'), 600);
+                }
+            }
+
+            function actual() {
+                return root.classList.contains('tema-claro') ? 'claro' : 'oscuro';
+            }
+
+            function toggle() {
+                if (tieneTemaEquipado()) {
+                    mostrarCartelError('No puedes cambiar de modo mientras tienes un tema equipado.');
+                    return;
+                }
+                aplicar(actual() === 'claro' ? 'oscuro' : 'claro', true);
+            }
+
+            let guardado = 'oscuro';
+            try {
+                const v = localStorage.getItem(KEY);
+                if (v === 'claro' || v === 'oscuro') guardado = v;
+            } catch (e) { }
+            aplicar(guardado, false);
+
+            // Si el usuario equipa un tema en PichiCoins estando en modo claro, desactiva el modo claro para no pisar el tema
+            window.addEventListener('pichicoins:cambio', () => {
+                if (tieneTemaEquipado() && actual() === 'claro') {
+                    aplicar('oscuro', false);
+                }
+            });
+
+            if (titulo) {
+                titulo.addEventListener('click', (e) => { e.preventDefault(); toggle(); });
+                titulo.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (!e.key || e.key.toLowerCase() !== 'f') return;
+                if (!(e.ctrlKey || e.altKey || e.metaKey)) return;
+                const t = e.target;
+                if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+                e.preventDefault();
+                toggle();
+            }, true);
+        })();
+    </script>
+
 </body>
 
 </html>
