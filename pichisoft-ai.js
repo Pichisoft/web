@@ -1276,9 +1276,9 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
 .pai-adjs{padding:0 14px}
 /* menú chats */
 .pai-menub{width:auto!important;padding:0 10px!important;margin-right:4px;height:30px!important;font-size:.78rem!important}
-.pai-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.pai-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .pai-scrim.open{opacity:1;pointer-events:auto}
-.pai-side{position:absolute;top:0;bottom:0;left:0;width:min(300px,86%);background:#101010;border-right:1px solid var(--gold,#d4af37);transform:translateX(-102%);transition:transform .22s;z-index:6;display:flex;flex-direction:column;padding:12px;gap:10px}
+.pai-side{position:absolute;top:0;bottom:0;left:0;width:min(300px,86%);background:#101010;border-right:1px solid var(--gold,#d4af37);transform:translateX(-102%);transition:transform .22s;z-index:10;display:flex;flex-direction:column;padding:12px;gap:10px}
 .pai-side.open{transform:none}
 .pai-sidet{display:flex;align-items:center;justify-content:space-between;font-weight:bold;color:var(--gold2,#f1d98a)}
 .pai-busq{background:#000;border:1px solid #333;border-radius:10px;color:#fff;padding:8px 10px;font:14px Verdana,sans-serif;outline:0}
