@@ -2100,6 +2100,558 @@ base-uri 'self'; form-action 'self'">
                 animation-duration: .01s;
             }
         }
+
+        /* =====================================================================
+           TODOS LOS PANELES Y MODALES EN MODO CLARO (Compartir, Traducir,
+           Mensajería, rAI, Consola, Anuncios, Cuenta y Paneles informativos)
+           ===================================================================== */
+
+        /* 1. PANELES DEL FOOTER (Sobre nosotros, FAQ, Info, Reglas, Privacidad, Cookies, Ayuda) */
+        html.tema-claro .pf-card {
+            background: #ffffff !important;
+            border-color: #7a5200 !important;
+            color: #111827 !important;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        html.tema-claro .pf-header {
+            background: #f1f5f9 !important;
+            border-bottom-color: #cbd5e1 !important;
+        }
+
+        html.tema-claro .pf-body {
+            background: #ffffff !important;
+            color: #1f2937 !important;
+        }
+
+        html.tema-claro .pf-body p {
+            color: #1f2937 !important;
+        }
+
+        html.tema-claro .pf-body code {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        html.tema-claro .pf-body .btn {
+            background: #1f2937 !important;
+            color: #ffffff !important;
+            border-color: #111827 !important;
+        }
+
+        html.tema-claro .pf-body .btn:hover {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+        }
+
+        /* 2. PANEL COMPARTIR (#pf-share-box) */
+        html.tema-claro #pf-share-box {
+            background: #ffffff !important;
+            border-color: #7a5200 !important;
+            color: #111827 !important;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        html.tema-claro #pf-share-box h2 {
+            color: #593a00 !important;
+        }
+
+        html.tema-claro .pf-share-sub {
+            color: #4b5563 !important;
+        }
+
+        html.tema-claro #pf-share-link {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #0369a1 !important;
+            font-weight: bold;
+        }
+
+        html.tema-claro #pf-share-apps a,
+        html.tema-claro #pf-share-native {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro #pf-share-apps a:hover,
+        html.tema-claro #pf-share-native:hover {
+            background: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #15803d !important;
+        }
+
+        html.tema-claro #pf-share-close {
+            background: #e2e8f0 !important;
+            color: #111827 !important;
+            border-color: #94a3b8 !important;
+        }
+
+        html.tema-claro #pf-share-close:hover {
+            background: #1f2937 !important;
+            color: #ffffff !important;
+        }
+
+        /* 3. PANEL TRADUCIR (pichisoft-idiomas.js) */
+        html.tema-claro .psi-card {
+            background: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            border-top: 3px solid #7a5200 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .psi-card h3 {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .psi-sub,
+        html.tema-claro .psi-def small,
+        html.tema-claro .psi-none {
+            color: #4b5563 !important;
+        }
+
+        html.tema-claro #psi-q {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .psi-it {
+            background: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .psi-it small {
+            color: #64748b !important;
+        }
+
+        html.tema-claro .psi-it:hover {
+            border-color: #7a5200 !important;
+        }
+
+        html.tema-claro .psi-it.on {
+            background: #fef3c7 !important;
+            border-color: #7a5200 !important;
+        }
+
+        html.tema-claro .psi-def {
+            border-top-color: #e2e8f0 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro #psi-st {
+            color: #7a5200 !important;
+            font-weight: bold;
+        }
+
+        html.tema-claro .psi-orig {
+            background: #f1f5f9 !important;
+            border-color: #7a5200 !important;
+            color: #593a00 !important;
+            font-weight: bold;
+        }
+
+        html.tema-claro .psi-orig:hover {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro .psi-x {
+            border-color: #7a5200 !important;
+        }
+
+        html.tema-claro .psi-x::before,
+        html.tema-claro .psi-x::after {
+            background: #7a5200 !important;
+        }
+
+        html.tema-claro .psi-x:hover {
+            background: #7a5200 !important;
+        }
+
+        html.tema-claro .psi-x:hover::before,
+        html.tema-claro .psi-x:hover::after {
+            background: #ffffff !important;
+        }
+
+        /* 4. MENSAJERÍA (pichisoft-community.js) */
+        html.tema-claro .pcm-ov {
+            background: rgba(213, 217, 224, 0.92) !important;
+        }
+
+        html.tema-claro .pcm-card,
+        html.tema-claro .pcm-dlg {
+            background: #ffffff !important;
+            border-color: #7a5200 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pcm-hd {
+            background: #f1f5f9 !important;
+            border-bottom-color: #cbd5e1 !important;
+        }
+
+        html.tema-claro .pcm-hd h2,
+        html.tema-claro .pcm-h3,
+        html.tema-claro .pcm-dlg h3 {
+            color: #593a00 !important;
+        }
+
+        html.tema-claro .pcm-tabs {
+            background: #f8fafc !important;
+            border-bottom-color: #cbd5e1 !important;
+        }
+
+        html.tema-claro .pcm-tabs button {
+            color: #64748b !important;
+        }
+
+        html.tema-claro .pcm-tabs button:hover {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pcm-tabs button.on {
+            color: #593a00 !important;
+            border-color: #7a5200 !important;
+        }
+
+        html.tema-claro .pcm-list,
+        html.tema-claro .pcm-am {
+            background: #eef2f6 !important;
+        }
+
+        html.tema-claro .pcm-mc {
+            background: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pcm-msg.mine .pcm-mc {
+            background: #e0f2fe !important;
+            border-color: #7dd3fc !important;
+        }
+
+        html.tema-claro .pcm-msg.adm .pcm-mc {
+            background: #fef9c3 !important;
+            border-color: #ca8a04 !important;
+        }
+
+        html.tema-claro .pcm-tx b {
+            color: #593a00 !important;
+        }
+
+        html.tema-claro .pcm-tx i {
+            color: #374151 !important;
+        }
+
+        html.tema-claro .pcm-tx a {
+            color: #0369a1 !important;
+        }
+
+        html.tema-claro .pcm-tx a:hover {
+            background: #e0f2fe !important;
+            color: #0c4a6e !important;
+        }
+
+        html.tema-claro .pcm-rep-box {
+            background: #f1f5f9 !important;
+            border-left-color: #7a5200 !important;
+            color: #374151 !important;
+        }
+
+        html.tema-claro .pcm-rep-box b {
+            color: #593a00 !important;
+        }
+
+        html.tema-claro .pcm-comp {
+            background: #f8fafc !important;
+            border-top-color: #cbd5e1 !important;
+        }
+
+        html.tema-claro .pcm-in {
+            background: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pcm-send {
+            background: #7a5200 !important;
+            border-color: #593a00 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro .pcm-send:hover:not(:disabled) {
+            background: #593a00 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro .pcm-b {
+            background: #1f2937 !important;
+            color: #ffffff !important;
+            border-color: #111827 !important;
+        }
+
+        html.tema-claro .pcm-b.no {
+            background: #e2e8f0 !important;
+            color: #111827 !important;
+            border-color: #94a3b8 !important;
+        }
+
+        html.tema-claro .pcm-opt,
+        html.tema-claro .pcm-sti {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pcm-ctx {
+            background: #ffffff !important;
+            border-color: #7a5200 !important;
+        }
+
+        html.tema-claro .pcm-ctx button {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pcm-ctx button:hover {
+            background: #fef3c7 !important;
+        }
+
+        html.tema-claro .pcm-x,
+        html.tema-claro .pcm-hs,
+        html.tema-claro .pcm-clip {
+            border-color: #7a5200 !important;
+        }
+
+        html.tema-claro .pcm-x::before,
+        html.tema-claro .pcm-x::after,
+        html.tema-claro .pcm-clip::before,
+        html.tema-claro .pcm-clip::after {
+            background: #7a5200 !important;
+        }
+
+        html.tema-claro .pcm-x:hover,
+        html.tema-claro .pcm-hs:hover,
+        html.tema-claro .pcm-clip:hover {
+            background: #7a5200 !important;
+        }
+
+        html.tema-claro .pcm-x:hover::before,
+        html.tema-claro .pcm-x:hover::after,
+        html.tema-claro .pcm-clip:hover::before,
+        html.tema-claro .pcm-clip:hover::after {
+            background: #ffffff !important;
+        }
+
+        /* 5. LA rAI (pichisoft-ai.js) */
+        html.tema-claro #pai-modal .pai-card {
+            background: #ffffff !important;
+            border-color: #7a5200 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pai-desc {
+            background: #f8fafc !important;
+            color: #4b5563 !important;
+            border-bottom-color: #cbd5e1 !important;
+        }
+
+        html.tema-claro .pai-log {
+            background: #eef2f6 !important;
+        }
+
+        html.tema-claro .pai-ai {
+            background: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pai-user {
+            background: #fef3c7 !important;
+            border-color: #7a5200 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pai-confirm {
+            background: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+        }
+
+        html.tema-claro .pai-t1,
+        html.tema-claro .pai-t2 {
+            color: #593a00 !important;
+        }
+
+        html.tema-claro .pai-chipb,
+        html.tema-claro .pai-ai a {
+            background: #fef3c7 !important;
+            border-color: #7a5200 !important;
+            color: #593a00 !important;
+        }
+
+        html.tema-claro .pai-chipb:hover,
+        html.tema-claro .pai-ai a:hover {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro .pai-q,
+        html.tema-claro .pai-f {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pai-q:hover,
+        html.tema-claro .pai-f:hover {
+            border-color: #7a5200 !important;
+            color: #593a00 !important;
+        }
+
+        html.tema-claro .pai-row {
+            background: #f8fafc !important;
+            border-top: 1px solid #cbd5e1;
+        }
+
+        html.tema-claro .pai-row textarea {
+            background: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pai-side,
+        html.tema-claro .pai-mpanel,
+        html.tema-claro .pai-sesionp,
+        html.tema-claro .pai-dlgb {
+            background: #ffffff !important;
+            border-color: #7a5200 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pai-itx,
+        html.tema-claro .pai-mn {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pai-busq {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pai-scrim {
+            background: rgba(15, 23, 42, 0.35) !important;
+        }
+
+        html.tema-claro .pai-it:hover,
+        html.tema-claro .pai-it.on {
+            background: #fef3c7 !important;
+        }
+
+        /* 6. CONSOLA (pichisoft-atajos.js) */
+        html.tema-claro .ps-con-card {
+            background: #f8fafc !important;
+            border-color: #7a5200 !important;
+        }
+
+        html.tema-claro .ps-con-body,
+        html.tema-claro .ps-con-hint,
+        html.tema-claro .ps-con-row input {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .ps-con-log .cmd {
+            color: #7a5200 !important;
+            font-weight: bold;
+        }
+
+        html.tema-claro .ps-con-row {
+            border-top-color: #cbd5e1 !important;
+        }
+
+        /* 7. ANUNCIOS (pichisoft-carteles.js) */
+        html.tema-claro .pcr-card {
+            background: #ffffff !important;
+            border-color: #7a5200 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pcr-lbl,
+        html.tema-claro .pcr-tit,
+        html.tema-claro .pcr-desc strong {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .pcr-desc {
+            color: #374151 !important;
+        }
+
+        html.tema-claro .pcr-pie {
+            border-top-color: #cbd5e1 !important;
+            color: #4b5563 !important;
+        }
+
+        /* 8. MODALES DE CUENTA, REGISTRO, PERFIL Y DIÁLOGOS (.ov / .ps-dlg) */
+        html.tema-claro .ov {
+            background: rgba(213, 217, 224, 0.94) !important;
+        }
+
+        html.tema-claro .ov.sem {
+            background: rgba(15, 23, 42, 0.6) !important;
+        }
+
+        html.tema-claro .box,
+        html.tema-claro .ov.sem .box,
+        html.tema-claro .ov.sem2 .box,
+        html.tema-claro .ps-dlg {
+            background: #ffffff !important;
+            color: #111827 !important;
+            border: 1.5px solid #7a5200 !important;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2) !important;
+        }
+
+        html.tema-claro .ps-dlg h3,
+        html.tema-claro .box .t {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .ps-dlg p,
+        html.tema-claro .peq {
+            color: #4b5563 !important;
+        }
+
+        html.tema-claro .opt,
+        html.tema-claro .perfil-password-toggle {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .opt:hover {
+            background: #fef3c7 !important;
+            color: #593a00 !important;
+        }
+
+        html.tema-claro .box input[type=text],
+        html.tema-claro .box input[type=email],
+        html.tema-claro .box input[type=password] {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .box .btn {
+            background: #1f2937 !important;
+            color: #ffffff !important;
+            border-color: #111827 !important;
+        }
+
+        html.tema-claro .box .btn:hover {
+            background: #7a5200 !important;
+            color: #ffffff !important;
+        }
     </style>
 
     <div id="ps-load" role="status">
@@ -2163,8 +2715,7 @@ base-uri 'self'; form-action 'self'">
     <div id="cuenta"></div>
 
 
-    <h1 class="titulo" id="ps-titulo-tema" role="button" tabindex="0"
-        title="Cambiar modo claro / oscuro (Ctrl+F o Alt+F)" aria-label="PichonApps — tocar para cambiar tema">
+    <h1 class="titulo" id="ps-titulo-tema" role="button" tabindex="0">
         <span class="nav-marco">
             <span class="nav-arbol" aria-hidden="true">
                 <span class="estrella"></span>
@@ -5160,7 +5711,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             </div>
         </div>
     </div>
-    <div class="ps-copyright" id="ps-copyright" role="link" tabindex="0" title="Ir a pichisoft.cc"
+    <div class="ps-copyright" id="ps-copyright" role="link" tabindex="0"
         onclick="if(!event.target.closest('#ps-copyright-duda')) location.href='https://pichisoft.cc'">
         <div class="ps-copyright-title">Copyright Pichisoft Dev. - <span id="ps-year"></span>. Todos los derechos
             reservados.</div>
@@ -5464,12 +6015,12 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
                 'ayuda': {
                     title: 'Ayuda',
                     html: `
-                        <h3>Atajos con cuenta</h3>
+                        <h3>Atajos para usuarios con cuenta</h3>
                         <p><strong>Ctrl+K</strong> — Buscar apps</p>
                         <p><strong>Ctrl+S</strong> — Configuración</p>
                         <p><strong>Ctrl+T</strong> — Traducir (en el navegador usá Alt+T)</p>
                         <p><strong>Ctrl+M</strong> — Mensajería (Chat)</p>
-                        <p><strong>Ctrl+M y luego F</strong> — Mensajería (Amigos)</p>
+                        <p><strong>Ctrl+M+F</strong> — Mensajería (Amigos)</p>
                         <p><strong>Ctrl+P</strong> — Editar perfil</p>
                         <h3>Atajos para todos</h3>
                         <p><strong>Ctrl+S</strong> — Compartir (sin cuenta) · <strong>Ctrl+Shift+S</strong> — Compartir (con cuenta)</p>
@@ -5478,10 +6029,11 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
                         <p><strong>Ctrl+A</strong> — Preguntas frecuentes (sin texto seleccionado)</p>
                         <p><strong>Ctrl+I</strong> — Información general</p>
                         <p><strong>Ctrl+R</strong> — Nuestras reglas</p>
-                        <p><strong>Ctrl+P y luego P</strong> — Política de Privacidad</p>
-                        <p><strong>Ctrl+P y luego C</strong> — Política de Cookies</p>
+                        <p><strong>Ctrl+P+P</strong> — Política de Privacidad</p>
+                        <p><strong>Ctrl+P+C</strong> — Política de Cookies</p>
                         <p><strong>Ctrl+H</strong> — Esta ayuda</p>
                         <p><strong>Ctrl+/</strong> — Consola</p>
+                        <p><strong>Ctrl+F</strong> — Cambiar de modo (modo oscuro/modo claro)</p>
                         <h3>Notas</h3>
                         <p>En todos los atajos podés usar <strong>Alt</strong> en lugar de Ctrl (en Mac también Cmd). Algunos navegadores se reservan ciertos atajos (por ejemplo Ctrl+T); con Alt funcionan siempre. Los atajos no actúan mientras escribís en un campo o hay un panel abierto.</p>
                         <p>Para más opciones abrí la <strong>Consola</strong> y escribí <strong>/commands</strong>.</p>
