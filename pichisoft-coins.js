@@ -2054,20 +2054,31 @@ body.psc-neon-global .pcm-fab:hover {
         const old = { ...S }, id = uid;
         try {
             detenerSnap();
-            await setDoc(doc(db, 'pichicoins', id), { earned: {}, bought: {}, equipped: {}, rec: 0, tituloTexto: '', custom: [], streak: { last: '', n: 0 }, });
-            S = vacio(); sucio = false;
-            lsSet(keyAcc(id), snapshotLocal()); lsSet('psc_guest', vacioGuest()); lsSet('psc_day', { d: hoy(), s: 0 });
-            cambio(); aviso();
-            modo = 'cargando';
+            clearTimeout(tf);
+            sucio = false;
+            const estadoLimpio = { earned: {}, bought: {}, equipped: {}, rec: 0, tituloTexto: '', custom: [], streak: { last: '', n: 0 } };
+            await setDoc(doc(db, 'pichicoins', id), estadoLimpio); // Sin merge: true, pisa todo el documento
+            S = vacio();
+            lsSet(keyAcc(id), snapshotLocal());
+            localStorage.removeItem('psc_guest');
+            lsSet('psc_day', { d: hoy(), s: 0 });
+            cambio();
+            aviso();
+            // Reactivamos el listener desde cero sin volver a llamar a cargarCuenta() con caché vieja
+            modo = 'cuenta';
             rachaDia = '';
-            revisarRacha();          // queda en cola y corre al terminar de cargar
-            cargarCuenta(id);        // da el bono de 5.000 y reactiva la sincronizacións
+            revisarRacha();
+            if (!S.earned.cuenta_creada) {
+                ganar('cuenta_creada', MONTO_CUENTA, 'volver a empezar en Pichisoft');
+            }
+            revisarHitos();
+            evaluar(); // Reengancha onSnapshot limpio
         } catch (err) {
             S = old; cambio(); console.error('Reset error:', err);
             alert('No se pudo restablecer. Intentá de nuevo más tarde.');
-            if (uid === id) cargarCuenta(id);
         }
     }
+
 
     function render() {
         const bd = document.getElementById('psc-bd'); if (!bd) return;
