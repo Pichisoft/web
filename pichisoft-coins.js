@@ -1309,6 +1309,7 @@ body.psc-neon-global .pcm-fab:hover {
         if (monto > 0) cartelRacha(n, monto);  // ← aviso “¡X días de racha!”
     }
     function cartelRacha(n, monto) {
+        if (!pref('cartelGanaste')) return;
         const t = h('div', 'psc-rk'); t.setAttribute('translate', 'no'); t.setAttribute('role', 'status');
         t.innerHTML = '<div class="psc-fl"></div><div><div class="psc-rk1"></div><div class="psc-rk2"></div></div>';
         const est = estiloCartelActual();
@@ -1401,7 +1402,11 @@ body.psc-neon-global .pcm-fab:hover {
         }
         el.style.boxShadow = '0 18px 50px rgba(0,0,0,.7),0 0 34px ' + v['--dark-glow'];
     }
-    function cartel(o) { cola.push(o); if (!mostrando) siguiente(); }
+    const pref = k => lsGet('dev:PichonApps:cfg', {})[k] !== false;
+    function cartel(o) {
+        if (!o.titulo && !pref('cartelGanaste')) { sonidoMoneda(); return; }
+        cola.push(o); if (!mostrando) siguiente();
+    }
     function siguiente() {
         const o = cola.shift();
         if (!o) { mostrando = false; return; }
@@ -2627,6 +2632,17 @@ body.psc-preview-mode:has(.pf-modal.open) #psc-preview-bar {
 
 `;
     const st2 = document.createElement('style'); st2.id = 'psc-style2'; st2.textContent = CSS2 + CSS3 + CSS4 + CSS_PREVIEW + CSS5; document.head.appendChild(st2);
+    const P0 = 'body.psc-sin-anim:is(body,#psc-x)';
+    const st3 = document.createElement('style');
+    st3.textContent = `
+${P0},
+${P0} :is(#ps-obar,#pf-share-box,.app,.acc,.flat,.p-search,.pm-opt,.pm-col,.pm-panel,.pml-card,.pf-card,.psi-card,.pcm-card,h1,h2,h3,small,strong,i,.bienvenida,.cat-h,.p-pre,.acc-h,.psc-t,.psc-coin,.psc-sp,.psc-rk,.psc-fl){animation:none!important}
+${P0} .psc-t::before,${P0} .psc-rk::before,${P0} .psc-bar{display:none!important}`;
+    document.head.appendChild(st3);
+    const aplicarPrefs = () => document.body.classList.toggle('psc-sin-anim', !pref('animaciones'));
+    addEventListener('pichonapps:prefs', aplicarPrefs);
+    addEventListener('storage', aplicarPrefs);
+    aplicarPrefs();
     if (esIndex) {
         document.body.classList.add('psc-idx');
 
