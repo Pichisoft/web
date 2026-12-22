@@ -169,6 +169,7 @@
         cookies: { d: 'Abre la Política de Cookies', run: ir(() => A.panel('cookies')) },
         share: { d: 'Abre Compartir', run: ir(A.compartir) },
         help: { d: 'Abre Ayuda (atajos de teclado)', run: ir(() => A.panel('ayuda')) },
+        terms: { d: 'Abre Ayuda (atajos de teclado)', run: ir(() => A.panel('terminos')) },
         ask: { d: 'Escribinos por Gmail (contacto@pichisoft.cc)', run: () => nuevaPestana(GMAIL) }
     };
     CMDS.pp = CMDS['privacy-policy'];
