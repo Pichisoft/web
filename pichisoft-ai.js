@@ -20,7 +20,7 @@
             '¡Hola, {usuario}! Soy la **rAI**, la asistente de Pichisoft.',
             'Puedo explicarte cómo funciona cada app, ayudarte con tu cuenta y hacer cosas por ti en segundo plano: crear alarmas, eventos, listas, notas y recetas (hasta 8 en un mismo mensaje). Solo hablo de cosas de Pichisoft.'
         ],
-        caracteresPorSegundo: 160,
+        caracteresPorSegundo: 600,
         email: 'contacto@pichisoft.cc'
     };
     const COOLDOWN_MS = 2000;          // espera mínima entre mensajes (el worker también la exige)
@@ -341,7 +341,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         FORM.resp[i] = { p: FORM_DEF.preguntas[i].texto, r: o.nombre };
         if (o.rechazo.length) { FORM = null; responder(nodoTexto(o.rechazo)); }
         else if (i + 1 < FORM_DEF.preguntas.length) preguntar(i + 1);
-        else { FORM.activo = false; responder(nodoTexto(FORM_DEF.final)); }
+        else {
+            FORM.activo = false;
+            const url = urlFormulario().replace(/\(/g, '%28').replace(/\)/g, '%29');
+            responder(nodoTexto(FORM_DEF.final.map(l => l.replace('(formulario)', '(' + url + ')'))));
+        }
     }
 
 
@@ -614,11 +618,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         const FENCE = /```([a-zA-Z0-9]*)(?:\s+archivo=([^\n]+))?\n([\s\S]*?)```/g;
         let last = 0, m;
         while ((m = FENCE.exec(texto))) {
-            if (m.index > last) bloques(texto.slice(last, m.index).split('\n'), dest);
+            if (m.index > last) bloques(texto.slice(last, m.index).split('\n'), dest, ctx);
             dest.append(bloqueCodigo(m[3].replace(/\n$/, ''), m[2] ? m[2].trim() : null));
             last = FENCE.lastIndex;
         }
-        if (last < texto.length) bloques(texto.slice(last).split('\n'), dest);
+        if (last < texto.length) bloques(texto.slice(last).split('\n'), dest, ctx);
     }
     function bloques(L, dest, ctx) {
         let i = 0;
@@ -630,27 +634,26 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
                 filas.forEach(f => {
                     if (/^[\s|:-]+$/.test(f) && f.indexOf('-') !== -1) return;
                     const tr = el('tr');
-                    f.trim().replace(/^\||\|$/g, '').split('|').forEach(c => { const td = el(primera ? 'th' : 'td'); inline(c.trim(), td); tr.append(td); });
+                    f.trim().replace(/^\||\|$/g, '').split('|').forEach(c => { const td = el(primera ? 'th' : 'td'); inline(c.trim(), td, ctx); tr.append(td); });
                     primera = false; t.append(tr);
                 });
                 dest.append(t); continue;
             }
             if (/^\s*[-*•]\s+/.test(l)) {
                 const ul = el('ul', 'pai-ul');
-                while (i < L.length && /^\s*[-*•]\s+/.test(L[i])) { const li = el('li'); inline(L[i].replace(/^\s*[-*•]\s+/, ''), li); ul.append(li); i++; }
+                while (i < L.length && /^\s*[-*•]\s+/.test(L[i])) { const li = el('li'); inline(L[i].replace(/^\s*[-*•]\s+/, ''), li, ctx); ul.append(li); i++; }
                 dest.append(ul); continue;
             }
             i++;
             if (!l.trim()) continue;
             if (/^---+$/.test(l.trim())) { dest.append(el('div', 'pai-gap', '\u00a0')); continue; }
             let d;
-            if (/^#{2,6}\s+/.test(l)) { d = el('div', 'pai-t2'); inline(l.replace(/^#{2,6}\s+/, ''), d); }
-            else if (/^#\s+/.test(l)) { d = el('div', 'pai-t1'); inline(l.replace(/^#\s+/, ''), d); }
-            else { d = el('div', 'pai-p'); inline(l, d); }
+            if (/^#{2,6}\s+/.test(l)) { d = el('div', 'pai-t2'); inline(l.replace(/^#{2,6}\s+/, ''), d, ctx); }
+            else if (/^#\s+/.test(l)) { d = el('div', 'pai-t1'); inline(l.replace(/^#\s+/, ''), d, ctx); }
+            else { d = el('div', 'pai-p'); inline(l, d, ctx); }
             dest.append(d);
         }
     }
-
     function copiar(txt, span) {
         const ok = () => { span.textContent = '¡Copiado!'; setTimeout(() => { span.textContent = 'Copiar'; }, 1500); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, ok);
@@ -851,7 +854,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     /* ================= CHAT: envío / render ================= */
 
     function pensar(holder, n) {
-        const ms = n.pensandoMs || 3000, pasos = n.pasos;
+        const ms = Math.min(n.pensandoMs || 1000, 1500), pasos = n.pasos;
         const wrap = el('div', 'pai-think'); holder.append(wrap);
         log.scrollTop = log.scrollHeight;
         if (!pasos.length) {
@@ -1027,7 +1030,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             }
             if (res.status === 429) { cooldownHasta = Date.now() + (data.espera || COOLDOWN_MS); return { ok: false, t: 'Estás escribiendo muy rápido. Espera un par de segundos e inténtalo de nuevo.' }; }
             if (res.status === 401) return { ok: false, t: 'Tu sesión de Pichisoft venció. Cierra sesión, vuelve a iniciarla y escríbeme de nuevo.' };
-            if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: '', calls: data.calls || [], sources: [], meta: data.meta || null };
+            if (data.reply != null || (data.calls && data.calls.length)) return { ok: true, t: data.reply || '', th: data.th || '', calls: data.calls || [], sources: [], meta: data.meta || null };
             return { ok: false, t: data.error || 'No pude obtener respuesta de la IA.' };
         } catch (e) {
             if (e && e.name === 'AbortError') throw e;
@@ -1060,11 +1063,12 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     }
 
     function crearPasosEnVivo() {
-        const wrap = el('div', 'pai-think');
-        const b = el('button', 'pai-think-b', 'Pensando…');
-        b.type = 'button';
-        wrap.append(b);
-        wrap._stop = () => { };
+        const wrap = el('div', 'pai-think'), b = el('button', 'pai-think-b'), l = el('div', 'pai-steps');
+        b.type = 'button'; b.append(el('span', 'pai-live', 'Pensando...')); wrap.append(b, l);
+        b.onclick = () => { l.classList.toggle('open'); b.classList.toggle('open'); };
+        const tms = [[0, 'Leyendo tu mensaje…'], [1200, 'Buscando en la información de Pichisoft…'], [4000, 'Preparando la respuesta…']]
+            .map(([ms, s]) => setTimeout(() => l.append(el('div', null, s)), ms));
+        wrap._stop = () => tms.forEach(clearTimeout);
         return wrap;
     }
     async function responderConIA(texto, esReintento) {
@@ -1097,18 +1101,19 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
             }
             if (stopRequested) { interrumpida(); return; }
             if (!holder.parentNode) return;
+            think._stop();
             const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
             if (r.ok) {
                 const lineas = (r.t || (r.calls && r.calls.length ? '' : 'No pude generar una respuesta.')).split('\n').filter((l, i, a) => !(l === '' && i === a.length - 1));
                 if (lineas.join('').trim() || !r.calls || !r.calls.length) {
                     holder.remove();
-                    const msg = dibujarIA(lineas.length ? lineas : [''], { s: secs, th: '', sources: [] }, true, texto);
+                    const msg = dibujarIA(lineas.length ? lineas : [''], { s: secs, th: data.th || '', sources: [] }, true, texto);
                     const cuerpo = msg.querySelector('div');
                     if (!abortAnim) await revelar(cuerpo);
-                    guardarMsg({ r: 'a', l: lineas, s: secs, th: '', sources: [] });
+                    guardarMsg({ r: 'a', l: lineas, s: secs, th: data.th || '', sources: [] });
                     pushHist(texto, lineas.join('\n'));
                 } else {
-                    holder.remove();
+                    holder.textContent = ''; holder.append(cajaPenso(secs, r.th));
                     pushHist(texto, '(Hice las acciones pedidas.)');
                 }
             } else {
