@@ -724,90 +724,12 @@ body[class*="psc-own-tema_"] #pf-share-box h2{color:var(--gold2)}
 @media(max-width:600px){#cuenta{top:calc(8px + env(safe-area-inset-top,0px))}}
 /* ===== MODO NEÓN GLOBAL (Con pulso, pero optimizado y no cegador) ===== */
 
-@keyframes pscGlobalDual3 {
-    0%, 100% {
-        --gold: var(--nd1, #00ffff);
-        --gold2: var(--nd1, #00ffff);
-        --dark-glow: color-mix(in srgb, var(--nd1, #00ffff) 35%, transparent);
-        --line-s: color-mix(in srgb, var(--nd1, #00ffff) 55%, transparent);
-        --glow: color-mix(in srgb, var(--nd1, #00ffff) 90%, transparent);
-    }
-    33% {
-        --gold: var(--nd2, #ff00ff);
-        --gold2: var(--nd2, #ff00ff);
-        --dark-glow: color-mix(in srgb, var(--nd2, #ff00ff) 35%, transparent);
-        --line-s: color-mix(in srgb, var(--nd2, #ff00ff) 55%, transparent);
-        --glow: color-mix(in srgb, var(--nd2, #ff00ff) 90%, transparent);
-    }
-    66% {
-        --gold: var(--nd3, #00ff41);
-        --gold2: var(--nd3, #00ff41);
-        --dark-glow: color-mix(in srgb, var(--nd3, #00ff41) 35%, transparent);
-        --line-s: color-mix(in srgb, var(--nd3, #00ff41) 55%, transparent);
-        --glow: color-mix(in srgb, var(--nd3, #00ff41) 90%, transparent);
-    }
-}
-
-@keyframes pscGlobalDual4 {
-    0%, 100% {
-        --gold: var(--nd1, #00ffff);
-        --gold2: var(--nd1, #00ffff);
-        --dark-glow: color-mix(in srgb, var(--nd1, #00ffff) 35%, transparent);
-        --line-s: color-mix(in srgb, var(--nd1, #00ffff) 55%, transparent);
-        --glow: color-mix(in srgb, var(--nd1, #00ffff) 90%, transparent);
-    }
-    25% {
-        --gold: var(--nd2, #ff00ff);
-        --gold2: var(--nd2, #ff00ff);
-        --dark-glow: color-mix(in srgb, var(--nd2, #ff00ff) 35%, transparent);
-        --line-s: color-mix(in srgb, var(--nd2, #ff00ff) 55%, transparent);
-        --glow: color-mix(in srgb, var(--nd2, #ff00ff) 90%, transparent);
-    }
-    50% {
-        --gold: var(--nd3, #00ff41);
-        --gold2: var(--nd3, #00ff41);
-        --dark-glow: color-mix(in srgb, var(--nd3, #00ff41) 35%, transparent);
-        --line-s: color-mix(in srgb, var(--nd3, #00ff41) 55%, transparent);
-        --glow: color-mix(in srgb, var(--nd3, #00ff41) 90%, transparent);
-    }
-    75% {
-        --gold: var(--nd4, #ffee00);
-        --gold2: var(--nd4, #ffee00);
-        --dark-glow: color-mix(in srgb, var(--nd4, #ffee00) 35%, transparent);
-        --line-s: color-mix(in srgb, var(--nd4, #ffee00) 55%, transparent);
-        --glow: color-mix(in srgb, var(--nd4, #ffee00) 90%, transparent);
-    }
-}
-
-@keyframes pscGlobalDual {
-    0%, 100% {
-        --gold: var(--nd1, #00ffff);
-        --gold2: var(--nd1, #00ffff);
-        --dark-glow: color-mix(in srgb, var(--nd1, #00ffff) 35%, transparent);
-        --line-s: color-mix(in srgb, var(--nd1, #00ffff) 55%, transparent);
-        --glow: color-mix(in srgb, var(--nd1, #00ffff) 90%, transparent);
-    }
-    50% {
-        --gold: var(--nd2, #ff00ff);
-        --gold2: var(--nd2, #ff00ff);
-        --dark-glow: color-mix(in srgb, var(--nd2, #ff00ff) 35%, transparent);
-        --line-s: color-mix(in srgb, var(--nd2, #ff00ff) 55%, transparent);
-        --glow: color-mix(in srgb, var(--nd2, #ff00ff) 90%, transparent);
-    }
-}
-    body.psc-neon-global.psc-neon-dual {
-    animation: pscGlobalDual 2.5s ease-in-out infinite !important;
-}
-body.psc-neon-global.psc-neon-dual.psc-neon-dual-3 {
-    animation: pscGlobalDual3 3.2s ease-in-out infinite !important;
-}
-body.psc-neon-global.psc-neon-dual.psc-neon-dual-4 {
-    animation: pscGlobalDual4 4s ease-in-out infinite !important;
-}
 body.psc-neon-global {
     background-image: radial-gradient(circle at 50% 0%, var(--dark-glow), transparent 60%) !important;
     background-color: #050505 !important;
 }
+
+body.psc-own-tema_hacker h1.titulo { font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace !important; letter-spacing: 3px !important; animation: ps-brillo 7s linear infinite; }
 
 /* Contenedores, tarjetas, paneles y modales */
 body.psc-neon-global .app,
@@ -825,27 +747,10 @@ body.psc-neon-global .pcm-card,
 body.psc-neon-global #pf-share-box {
     background: #0a0a0a !important;
     border: 1.5px solid var(--gold) !important;
-    transition: none !important; /* <-- Quita la transición para que el pulso fluya */
-    will-change: box-shadow, border-color;
-    animation: pscNeonBorderPulse 1.8s ease-in-out infinite !important; /* <-- Pulso más rápido y notorio */
+    box-shadow: 0 0 8px var(--dark-glow), inset 0 0 6px var(--dark-glow);
 }
 
-/* Textos generales e íconos (título, nombres de apps, etc.) */
-body.psc-neon-global h1.titulo,
-body.psc-neon-global .nm small, 
-body.psc-neon-global .bienvenida, 
-body.psc-neon-global .cat-h,
-body.psc-neon-global .p-pre,
-body.psc-neon-global .acc-h,
-body.psc-neon-global .pm-panel h2,
-body.psc-neon-global .ps-ob-b i {
-    color: var(--gold2) !important;
-    will-change: text-shadow;
-    animation: pscNeonTextGlow 2.5s ease-in-out infinite !important;
-}
-body.psc-neon-global h1.titulo {
-    animation: pscNeonTitleGlow 2.5s ease-in-out infinite !important;
-}
+
 
 /* Arreglo de textos y botones específicos dentro de los paneles */
 body.psc-neon-global .pf-header h2,
@@ -937,27 +842,14 @@ body.psc-neon-global * {
     0%, 100% { text-shadow: 0 0 5px var(--gold); }
     50% { text-shadow: 0 0 20px var(--gold2), 0 0 35px var(--glow); }
 }
-
 @media (prefers-reduced-motion: reduce) {
-    body.psc-neon-global * { animation: none !important; }
+    body.psc-neon-global::before,
+    body.psc-neon-global * {
+        animation: none !important;
+    }
 }
 
-/* Textos e íconos: pulso en el resplandor */
-body.psc-neon-global h1.titulo,
-body.psc-neon-global .nm small, 
-body.psc-neon-global .bienvenida, 
-body.psc-neon-global .cat-h,
-body.psc-neon-global .p-pre,
-body.psc-neon-global .acc-h,
-body.psc-neon-global .pm-panel h2,
-body.psc-neon-global .ps-ob-b i {
-    color: var(--gold2) !important;
-    will-change: text-shadow;
-    animation: pscNeonTextGlow 2.5s ease-in-out infinite !important;
-}
-body.psc-neon-global h1.titulo {
-    animation: pscNeonTitleGlow 2.5s ease-in-out infinite !important;
-}
+
 
 /* Hovers mantienen el neón */
 body.psc-neon-global .app:hover,
