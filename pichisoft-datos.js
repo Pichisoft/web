@@ -1,5 +1,11 @@
-/* Pichisoft - Sincronización en la nube (Definitivo) */
 (function () {
+    // 1. Limpia cualquier caché viejo del Service Worker automáticamente
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+            for (var i = 0; i < regs.length; i++) regs[i].unregister();
+        });
+    }
+
     var me = document.currentScript;
     var KEYS = ((me && me.dataset.keys) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     var resolveReady;
@@ -15,7 +21,8 @@
         appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
         measurementId: "G-K7HRKR8BJ1"
     };
-    var SDK = "https://www." + "gstatic.com" + "/firebasejs/12.3.0/";
+
+    var SDK = ["https://www.gstatic.com", "firebasejs", "12.3.0"].join("/") + "/";
 
     var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
     var pend = {}, timers = {}, lastPush = {};
@@ -26,7 +33,6 @@
     var remoto = {}, idleT = null;
     var multiDev = false;
 
-    /* ---------- Cartel minimalista negro ---------- */
     var pillTimer = null;
     function ensurePillUI() {
         if (!document.getElementById("ps-datos-pill-css")) {
@@ -100,7 +106,6 @@
     function dKey(k) { return "ps_dueno__" + k; }
     function localT(k) { return parseInt(localStorage.getItem(tKey(k)) || "0", 10) || 0; }
 
-    /* ====== LIMPIEZA SINCRÓNICA ====== */
     (function limpiarSincrono() {
         try {
             var sess = JSON.parse(localStorage.getItem('ps_session') || 'null');
@@ -122,7 +127,6 @@
         } catch (e) { }
     })();
 
-    /* ---------- Subida a la nube ---------- */
     function flush(k) {
         clearTimeout(timers[k]);
         if (!pend[k]) return Promise.resolve();
@@ -135,13 +139,11 @@
             setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
         }).catch(function (e) {
             pend[k] = true;
-            console.error("Pichisoft Sync Write Error (" + k + "):", e);
             setSyncPill("err", "No se pudo sincronizar");
         });
     }
     function flushAll() { return Promise.all(Object.keys(pend).map(flush)); }
 
-    /* ---------- Interceptores ---------- */
     if (KEYS.length) {
         Storage.prototype.setItem = function (k, v) {
             rawSet.call(this, k, v);
@@ -169,8 +171,7 @@
                     F.deleteDoc(ref(ks)).then(function () {
                         rawRemove.call(localStorage, "ps_borrar_nube__" + ks);
                         setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
-                    }).catch(function (e) {
-                        console.error("Pichisoft Sync Delete Error:", e);
+                    }).catch(function () {
                         setSyncPill("err", "No se pudo sincronizar");
                     });
                 }
@@ -178,7 +179,6 @@
         };
     }
 
-    /* ---------- Registrar dispositivo ---------- */
     async function registrarYComprobarDispositivos() {
         var devId = getDeviceId();
         var devRef = F.doc(db, "users", uid, "data", "ps_devices");
@@ -190,7 +190,6 @@
         window.PichisoftMultiDevice = multiDev;
     }
 
-    /* ---------- Sync Principal ---------- */
     async function sincronizarComo(user) {
         uid = user.uid;
         syncedUid = user.uid;
@@ -295,7 +294,6 @@
             (d.t || 0) > localT(k);
     }
 
-    /* ---------- Arranque ---------- */
     (async function () {
         try {
             var m = await Promise.all([
@@ -351,7 +349,7 @@
             document.addEventListener("visibilitychange", function () { if (!document.hidden) revisar(true); });
             window.addEventListener("online", function () { if (active) revisar(false); });
         } catch (e) {
-            console.error("Pichisoft Sync Fatal Error:", e);
+            console.error("Pichisoft Sync Error:", e);
             setSyncPill("err", "No se pudo sincronizar");
             resolveReady();
         }
