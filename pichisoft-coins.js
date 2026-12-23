@@ -3,7 +3,7 @@
    ===================================================================== */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
 /* =====================================================================
    NOTA DE PRECIOS ORIGINALES (ANTES DEL DESCUENTO NAVIDEÑO):
@@ -988,7 +988,7 @@ body.psc-neon-global .pcm-fab:hover {
     const colaAcc = [];
     const abierto = {};
     const saldo = () => Math.max(0, suma(S.earned) - suma(S.bought));
-    const snapshotLocal = () => ({ streak: S.streak, earned: S.earned, bought: S.bought, equipped: S.equipped, rec: S.rec, tituloTexto: S.tituloTexto || '', custom: S.custom });
+    const snapshotLocal = () => ({ reset: S.reset || 0, streak: S.streak, earned: S.earned, bought: S.bought, equipped: S.equipped, rec: S.rec, tituloTexto: S.tituloTexto || '', custom: S.custom });
     function drenar() { while (colaAcc.length) { try { colaAcc.shift()(); } catch (e) { console.warn(e); } } }
 
     function guardar() {
@@ -1001,15 +1001,34 @@ body.psc-neon-global .pcm-fab:hover {
     async function flush() {
         if (modo !== 'cuenta' || !uid || flushing || !sucio) return;
         flushing = true; sucio = false;
-        const id = uid;
+        const id = uid, ref = doc(db, 'pichicoins', id), local = snapshotLocal();
         try {
-            await setDoc(doc(db, 'pichicoins', id), snapshotLocal(), { merge: true });
-            if (sucio) programarFlush(500);
+            const viejo = await runTransaction(db, async tx => {
+                const s = await tx.get(ref), r = s.exists() ? s.data() : {};
+                if ((r.reset || 0) > local.reset) return true;
+                const datos = {
+                    ...local,
+                    earned: { ...obj(r.earned), ...local.earned },
+                    bought: { ...obj(r.bought), ...local.bought },
+                    rec: Math.max(+r.rec || 0, local.rec)
+                };
+                tx.set(ref, datos, { mergeFields: Object.keys(datos) });
+                return false;
+            });
+            if (viejo) aplicarReset(id);
+            else if (sucio) programarFlush(500);
         } catch (err) {
             sucio = true;
             console.warn('PichiCoins: no se pudo guardar, se reintenta.', err);
             setTimeout(flush, 20000);
         } finally { flushing = false; }
+    }
+    function aplicarReset(id) {
+        clearTimeout(tf); detenerSnap();
+        sucio = false; rachaDia = ''; modo = 'cargando';
+        localStorage.removeItem(keyAcc(id));
+        localStorage.removeItem('psc_day');
+        cargarCuenta(id);
     }
     function detenerSnap() { if (unsubSnap) { try { unsubSnap(); } catch (e) { } unsubSnap = null; } }
 
@@ -1049,7 +1068,8 @@ body.psc-neon-global .pcm-fab:hover {
             });
         };
 
-        unir(cache, !!remoto);   // si Firebase respondió, la config equipada la manda Firebase, no el caché
+        A.reset = remoto ? (+r.reset || 0) : (+cache?.reset || 0);
+        if (cache && (+cache.reset || 0) >= A.reset) unir(cache, !!remoto); // si Firebase respondió, la config equipada la manda Firebase, no el caché
         const g = leerGuest();                         // lo juntado como invitado
         if (!g.fromUid || g.fromUid === id) {
             if (Object.keys(g.earned).length || Object.keys(g.bought).length || g.custom.length || g.rec) {
@@ -1076,6 +1096,7 @@ body.psc-neon-global .pcm-fab:hover {
         unsubSnap = onSnapshot(doc(db, 'pichicoins', id), snap => {
             if (uid !== id || !snap.exists() || modo !== 'cuenta') return;
             const d = snap.data(); let c = false;
+            if ((d.reset || 0) > (S.reset || 0)) { aplicarReset(id); return; }
             for (const t of ['earned', 'bought']) { const o = obj(d[t]); for (const k in o) if (!(k in S[t])) { S[t][k] = o[k]; c = true; } }
             /* Lo equipado y el texto del título se sincronizan entre dispositivos (gana el último que guardó) */
             if (!sucio && !flushing && !snap.metadata.hasPendingWrites) {
@@ -2038,7 +2059,7 @@ body.psc-neon-global .pcm-fab:hover {
                 <h2 id="psc-reset-ttl">¿Restablecer tus PichiCoins?</h2>
                 <p><b>Vas a perder TODOS tus PichiCoins, compras, temas propios y logros.</b></p>
                 <p>Se van a borrar tu saldo actual, las decoraciones que compraste y todos los logros que conseguiste.</p>
-                <p>Pero no te preocupes: <b>podés volver a ganarlos</b> haciendo las mismas cosas que antes. Incluso vas a recibir de nuevo el bono de bienvenida de +5.000 PichiCoins (si tenés cuenta).</p>
+                <p>Pero no te preocupes: <b>podés volver a ganarlos</b> haciendo las mismas cosas que antes. Incluso vas a recibir de nuevo el bono de bienvenida de +${MONTO_CUENTA} PichiCoins (si tenés cuenta).</p>
                 <p>Esta acción no se puede deshacer.</p>
                 <button class="psc-reset-cancel" id="psc-reset-no" type="button">No, quiero conservar mis PichiCoins</button>
                 <button class="psc-reset-confirm" id="psc-reset-yes" type="button">Sí, restablecer todo</button>
@@ -2059,30 +2080,15 @@ body.psc-neon-global .pcm-fab:hover {
             S = vacio(); lsSet('psc_guest', S); lsSet('psc_day', { d: hoy(), s: 0 });
             cambio(); aviso(); return;
         }
-        const old = { ...S }, id = uid;
+        const id = uid;
         try {
-            detenerSnap();
-            clearTimeout(tf);
-            sucio = false;
-            const estadoLimpio = { earned: {}, bought: {}, equipped: {}, rec: 0, tituloTexto: '', custom: [], streak: { last: '', n: 0 } };
-            await setDoc(doc(db, 'pichicoins', id), estadoLimpio); // Sin merge: true, pisa todo el documento
-            S = vacio();
-            lsSet(keyAcc(id), snapshotLocal());
-            localStorage.removeItem('psc_guest');
-            lsSet('psc_day', { d: hoy(), s: 0 });
-            cambio();
+            detenerSnap(); clearTimeout(tf); sucio = false;
+            await setDoc(doc(db, 'pichicoins', id), { reset: Date.now(), earned: {}, bought: {}, equipped: {}, rec: 0, tituloTexto: '', custom: [], streak: { last: '', n: 0 } });
+            aplicarReset(id);
             aviso();
-            // Reactivamos el listener desde cero sin volver a llamar a cargarCuenta() con caché vieja
-            modo = 'cuenta';
-            rachaDia = '';
-            revisarRacha();
-            if (!S.earned.cuenta_creada) {
-                ganar('cuenta_creada', MONTO_CUENTA, 'volver a empezar en Pichisoft');
-            }
-            revisarHitos();
-            evaluar(); // Reengancha onSnapshot limpio
         } catch (err) {
-            S = old; cambio(); console.error('Reset error:', err);
+            console.error('Reset error:', err);
+            aplicarReset(id);
             alert('No se pudo restablecer. Intentá de nuevo más tarde.');
         }
     }
@@ -2594,6 +2600,7 @@ ${P0} .psc-t::before,${P0} .psc-rk::before,${P0} .psc-bar{display:none!important
                 equipped: { ...obj(cache.equipped) },
                 rec: +cache.rec || 0,
                 tituloTexto: cache.tituloTexto || '',
+                reset: +cache.reset || 0,
                 custom: (Array.isArray(cache.custom) ? cache.custom : []).filter(okCustom).slice(0, MAX_CUSTOM)
             };
             modo = 'cuenta';
