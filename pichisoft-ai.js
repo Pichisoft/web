@@ -1471,7 +1471,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     let usuario = false;
     function quitarBotones() { document.querySelectorAll('.pai-btn,.pai-sep,#pf-ai').forEach(e => e.remove()); }
     function sincronizar() {
-        if (!usuario) { quitarBotones(); cerrar(); return true; }
+        if (!usuario && !window.psPreviewPrem) { quitarBotones(); cerrar(); return true; }
         const bar = document.getElementById('ps-obar'), pie = document.getElementById('pf-consola');
         if (bar && !bar.querySelector('.pai-btn')) {
             const s = el('span', 'ps-ob-s pai-sep'), b = el('button', 'ps-ob-b pai-btn'), i = el('i');
@@ -1485,6 +1485,7 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
         }
         return !!(bar && pie);
     }
+
     function iniciar() {
         const P = window.Pichisoft;
         if (P && typeof P.onAuth === 'function') P.onAuth(u => { usuario = !!u; sincronizar(); });
