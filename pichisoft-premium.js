@@ -1732,7 +1732,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
     ];
 
     /* ------------------------------ ESTADO ------------------------------ */
-    let cfg = { orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true, sinDorado: false };
+    let cfg = { novFavPrimero: true, orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true, sinDorado: false };
     let lay = { cats: {}, flat: [] };
     const abierto = {};
     const cerrados = new Set(), pos = {};
@@ -2320,7 +2320,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
       ${fila('animaciones', 'Permitir animaciones CSS', 'Si lo desactivas, se apagan las animaciones de PichiCoins (neones, brillos y carteles) para que PichonApps no se trabe. El marco de tu foto de perfil sigue animado.')}
       ${fila('cartelGanaste', 'Permitir cartel de "¡Ganaste PichiCoins!"', 'Si lo desactivas, no aparecerá el aviso al ganar PichiCoins. Los vas a seguir sumando igual.')}
    ${fila('sinDorado', 'Desactivar Premium (estilo neutro)', 'Reemplaza los colores dorados de los bordes, textos e íconos por tonos neutros según el modo claro u oscuro.')}
-
+${fila('novFavPrimero', 'Novedades favoritas primero', 'En Novedades, muestra tus favoritas antes que el resto.')}
 
    
       <!-- CAMBIO B: el bloque "Apps por fila" -->
@@ -2557,7 +2557,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         document.body.classList.toggle('prem', !!u);
         if (!u) { cerrarConfig(); aplicarVista(false); aplicarColumnas(); renderCarteles(); return; }
         const sv = window.psPreviewPrem ? (window._pvCfg || {}) : getDev('cfg', {});
-        cfg = Object.assign({ orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true, sinDorado: false }, sv);
+        cfg = Object.assign({ novFavPrimero: true, orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true, sinDorado: false }, sv);
         if (!sv.vista && sv.clasica) cfg.vista = 'clasica';
         if (!sv.vista && sv.lista) cfg.vista = 'lista';
         delete cfg.clasica; delete cfg.lista;
