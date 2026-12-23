@@ -1321,6 +1321,243 @@ base-uri 'self'; form-action 'self'">
         html:not(.navidad) .nav-nombre {
             padding-bottom: 0;
         }
+
+        /* ===== OPCIÓN "DESACTIVAR PREMIUM" (Cero dorado en toda la interfaz) ===== */
+        body.sin-dorado,
+        html:has(body.sin-dorado) {
+            --gold: #9ca3af !important;
+            --gold2: #f3f4f6 !important;
+            --gold-rgb: 156, 163, 175 !important;
+            --on-gold: #111827 !important;
+            --line: rgba(156, 163, 175, 0.3) !important;
+            --line-s: rgba(156, 163, 175, 0.5) !important;
+            --glow: rgba(243, 244, 246, 0.45) !important;
+            --dark-glow: rgba(156, 163, 175, 0.2) !important;
+        }
+
+        html.tema-claro body.sin-dorado,
+        html.tema-claro:has(body.sin-dorado) {
+            --gold: #4b5563 !important;
+            --gold2: #111827 !important;
+            --gold-rgb: 75, 85, 99 !important;
+            --on-gold: #ffffff !important;
+            --line: rgba(75, 85, 99, 0.3) !important;
+            --line-s: rgba(75, 85, 99, 0.5) !important;
+            --glow: rgba(17, 24, 39, 0.25) !important;
+            --dark-glow: rgba(75, 85, 99, 0.15) !important;
+        }
+
+        /* Todos los contenedores, tarjetas, modales y bordes */
+        body.sin-dorado .pf-footer,
+        body.sin-dorado .ps-copyright,
+        body.sin-dorado #pichisoft-topbar,
+        body.sin-dorado .pf-card,
+        body.sin-dorado #pf-share-box,
+        body.sin-dorado .psi-card,
+        body.sin-dorado .pcm-card,
+        body.sin-dorado .pcm-dlg,
+        body.sin-dorado #pai-modal .pai-card,
+        body.sin-dorado .pai-side,
+        body.sin-dorado .pai-dlgb,
+        body.sin-dorado .ps-con-card,
+        body.sin-dorado .psc-card,
+        body.sin-dorado .ps-dlg,
+        body.sin-dorado #ps-cookie-banner,
+        body.sin-dorado .ps-toast,
+        body.sin-dorado .pcf-card,
+        body.sin-dorado .pml-card,
+        body.sin-dorado .app,
+        body.sin-dorado .acc,
+        body.sin-dorado .flat,
+        body.sin-dorado .p-search,
+        body.sin-dorado .pm-panel,
+        body.sin-dorado .pm-opt.on,
+        body.sin-dorado .pm-col.on {
+            border-color: var(--gold) !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        body.sin-dorado .ps-copyright:hover,
+        body.sin-dorado .app:hover {
+            border-color: var(--gold2) !important;
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6) !important;
+        }
+
+        /* Textos, subtítulos, links y punto de arrastre (.grip) */
+        body.sin-dorado .pf-btn,
+        body.sin-dorado .pf-header h2,
+        body.sin-dorado .pf-body h3,
+        body.sin-dorado .pf-body p strong,
+        body.sin-dorado .pf-body a,
+        body.sin-dorado .ps-copyright-link,
+        body.sin-dorado #pichisoft-topbar>*,
+        body.sin-dorado #ps-stats,
+        body.sin-dorado #ps-onb-btn,
+        body.sin-dorado .grip,
+        body.sin-dorado .psi-card h3,
+        body.sin-dorado .psi-orig,
+        body.sin-dorado #psi-st,
+        body.sin-dorado .pcm-hd h2,
+        body.sin-dorado .pcm-h3,
+        body.sin-dorado .pcm-tabs button.on,
+        body.sin-dorado .pai-t1,
+        body.sin-dorado .pai-t2,
+        body.sin-dorado .pai-chipb,
+        body.sin-dorado .pai-ai a,
+        body.sin-dorado .pai-sidet,
+        body.sin-dorado .ps-con-log .cmd,
+        body.sin-dorado .psc-hd h2,
+        body.sin-dorado .psc-h4,
+        body.sin-dorado .psc-tt,
+        body.sin-dorado .psc-big,
+        body.sin-dorado .psc-price-new,
+        body.sin-dorado .psc-amt,
+        body.sin-dorado .ps-cb-text a {
+            color: var(--gold2) !important;
+            border-color: var(--gold) !important;
+            text-shadow: none !important;
+        }
+
+        body.sin-dorado .pf-btn::after {
+            background-color: var(--gold2) !important;
+            box-shadow: none !important;
+        }
+
+        /* Botones de cerrar (X), switches, badges y botones de acción */
+        body.sin-dorado .pf-close,
+        body.sin-dorado .psi-x,
+        body.sin-dorado .pcm-x,
+        body.sin-dorado .pcm-hs,
+        body.sin-dorado .pcm-clip,
+        body.sin-dorado .psc-x,
+        body.sin-dorado .c-x {
+            border-color: var(--gold) !important;
+            color: var(--gold2) !important;
+        }
+
+        body.sin-dorado .pf-close:hover,
+        body.sin-dorado .psi-x:hover,
+        body.sin-dorado .pcm-x:hover,
+        body.sin-dorado .psc-x:hover,
+        body.sin-dorado .c-x:hover,
+        body.sin-dorado .badge-prem,
+        body.sin-dorado .pai-send,
+        body.sin-dorado .ps-cb-btn-pri,
+        body.sin-dorado .ps-dlg-si,
+        body.sin-dorado .sw:checked,
+        body.sin-dorado .psi-sw:checked {
+            background: var(--gold) !important;
+            color: var(--on-gold) !important;
+            border-color: var(--gold) !important;
+            box-shadow: none !important;
+        }
+
+        body.sin-dorado .psi-x::before,
+        body.sin-dorado .psi-x::after,
+        body.sin-dorado .pcm-x::before,
+        body.sin-dorado .pcm-x::after,
+        body.sin-dorado .psc-x::before,
+        body.sin-dorado .psc-x::after,
+        body.sin-dorado .c-x::before,
+        body.sin-dorado .c-x::after {
+            background: var(--gold2) !important;
+        }
+
+        body.sin-dorado .psi-x:hover::before,
+        body.sin-dorado .psi-x:hover::after,
+        body.sin-dorado .pcm-x:hover::before,
+        body.sin-dorado .pcm-x:hover::after,
+        body.sin-dorado .psc-x:hover::before,
+        body.sin-dorado .psc-x:hover::after,
+        body.sin-dorado .c-x:hover::before,
+        body.sin-dorado .c-x:hover::after {
+            background: var(--on-gold) !important;
+        }
+
+        body.sin-dorado .pai-user,
+        body.sin-dorado .pai-chipb,
+        body.sin-dorado .pai-ai a,
+        body.sin-dorado .pai-it.on {
+            background: color-mix(in srgb, var(--gold) 15%, transparent) !important;
+        }
+
+        /* ===== BOTÓN Y BARRA FLOTANTE DE VISTA PREVIA PREMIUM ===== */
+        #ps-prev-prem-btn {
+            background: linear-gradient(135deg, #2b2107, #100c02);
+            color: #f1d98a;
+            border: 1.5px solid #d4af37;
+            border-radius: 6px;
+            padding: 8px 13px;
+            font: bold .8rem Georgia, "Times New Roman", serif;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+
+        #ps-prev-prem-btn:hover {
+            background: linear-gradient(135deg, #f1d98a, #d4af37);
+            color: #111;
+        }
+
+        html.tema-claro #ps-prev-prem-btn {
+            background: #ffffff;
+            color: #593a00;
+            border-color: #7a5200;
+        }
+
+        html.tema-claro #ps-prev-prem-btn:hover {
+            background: #7a5200;
+            color: #ffffff;
+        }
+
+        /* Barra inferior fija para salir de la vista previa */
+        #ps-prev-prem-banner {
+            position: fixed;
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2147483640;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(18, 18, 18, 0.96);
+            border: 1.5px solid var(--gold, #d4af37);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font: .8rem Verdana, sans-serif;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+            max-width: calc(100vw - 24px);
+        }
+
+        #ps-prev-prem-exit {
+            background: linear-gradient(135deg, var(--gold2, #f1d98a), var(--gold, #d4af37));
+            color: #111;
+            border: 0;
+            border-radius: 8px;
+            padding: 7px 14px;
+            font: bold .8rem Georgia, serif;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* Texto de avatar ficticio en 3 líneas */
+        .av-fake-txt {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.05;
+            font-size: 9px;
+            font-weight: bold;
+            text-align: center;
+            font-family: Verdana, sans-serif;
+        }
+
+        .circ .av-fake-txt {
+            font-size: 16px;
+            line-height: 1.2;
+        }
     </style>
     <style>
         /* ===== Cartel Copyright premium ===== */
@@ -2652,6 +2889,62 @@ base-uri 'self'; form-action 'self'">
             background: #7a5200 !important;
             color: #ffffff !important;
         }
+
+        /* 9. MODAL DE CALIFICAR APPS (.rt-box de pichisoft-premium.js) */
+        html.tema-claro .ov.sem .box.rt-box {
+            background: #ffffff !important;
+            border: 2px solid #7a5200 !important;
+            color: #111827 !important;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        html.tema-claro .rt-box h2 {
+            color: #111827 !important;
+        }
+
+        html.tema-claro .rt-box .rt-sub {
+            color: #4b5563 !important;
+        }
+
+        html.tema-claro .rt-box label {
+            color: #1f2937 !important;
+            font-weight: bold;
+        }
+
+        html.tema-claro .rt-box textarea {
+            background: #f8fafc !important;
+            border: 1.5px solid #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        html.tema-claro .rt-box textarea:focus {
+            border-color: #7a5200 !important;
+            box-shadow: 0 0 0 3px rgba(122, 82, 0, 0.16) !important;
+        }
+
+        html.tema-claro .rt-send {
+            background: #7a5200 !important;
+            border-color: #593a00 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro .rt-send:hover:not(:disabled) {
+            background: #593a00 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(122, 82, 0, 0.35) !important;
+        }
+
+        html.tema-claro .rt-cancel {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #374151 !important;
+        }
+
+        html.tema-claro .rt-cancel:hover {
+            background: #e2e8f0 !important;
+            border-color: #7a5200 !important;
+            color: #111827 !important;
+        }
     </style>
 
     <div id="ps-load" role="status">
@@ -3297,21 +3590,18 @@ base-uri 'self'; form-action 'self'">
                 LS.set('ps_session', { k, t, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 }); // 30 días
             },
             async cerrarSesion() {
-
                 const k = sesionK();
-
                 if (k) {
                     const u = this.users();
                     delete u[k].tok;
                     LS.set('ps_users', u);
                 }
-
                 const fb = firebaseAuth();
                 await fb.signOut(fb.auth);
-
                 localStorage.removeItem('ps_session');
-
+                localStorage.removeItem('dev:PichonApps:cfg');
             },
+
             async newCode() {
                 const now = Date.now();
 
@@ -6340,6 +6630,204 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
                 e.preventDefault();
                 toggle();
             }, true);
+        })();
+    </script>
+    <script>
+        (function () {
+            window.psPreviewPrem = false;
+            const MSG_BLOQUEO = 'En la vista previa no puedes ejecutar acciones que cambien el estado de la página, excepto poder configurar tu PichonApps';
+
+            function mostrarAvisoBloqueo() {
+                const prev = document.querySelector('.ps-err-modo');
+                if (prev) prev.remove();
+                const el = document.createElement('div');
+                el.className = 'ps-err-modo';
+                el.setAttribute('role', 'alert');
+                el.textContent = MSG_BLOQUEO;
+                document.body.appendChild(el);
+                let fin = false;
+                const cerrar = () => {
+                    if (fin) return; fin = true;
+                    el.classList.add('out');
+                    setTimeout(() => el.remove(), 300);
+                };
+                el.onclick = cerrar;
+                setTimeout(cerrar, 4500);
+            }
+
+            // 1. Interceptar renderCuenta para inyectar el botón de Vista Previa o la UI simulada
+            const origRenderCuenta = window.renderCuenta;
+            window.renderCuenta = function () {
+                if (origRenderCuenta) origRenderCuenta.apply(this, arguments);
+                const box = document.getElementById('cuenta');
+                if (!box) return;
+
+                // Si el usuario inició sesión de verdad, salir de vista previa
+                if (window.Pichisoft && Pichisoft.user) {
+                    if (window.psPreviewPrem) salirVistaPreviaPremium(true);
+                    return;
+                }
+
+                // MODO INVITADO NORMAL: agregar botón a la izquierda de "Ingresar"
+                if (!window.psPreviewPrem) {
+                    const btnIngresar = box.querySelector('button');
+                    if (btnIngresar && !document.getElementById('ps-prev-prem-btn')) {
+                        const bPrev = document.createElement('button');
+                        bPrev.id = 'ps-prev-prem-btn';
+                        bPrev.type = 'button';
+                        bPrev.textContent = 'Vista previa de Versión Premium';
+                        bPrev.setAttribute('data-sin-anuncio', '');
+                        bPrev.onclick = activarVistaPreviaPremium;
+                        box.insertBefore(bPrev, btnIngresar);
+                    }
+                    return;
+                }
+
+                // MODO VISTA PREVIA ACTIVO: dibujar cuenta ficticia
+                box.innerHTML = '';
+                const t = document.createElement('div');
+                t.style.textAlign = 'right';
+                const n = document.createElement('div');
+                n.className = 'nom';
+                n.textContent = '[Tu nombre de usuario]';
+
+                const acciones = document.createElement('div');
+                acciones.className = 'cuenta-acciones';
+
+                const editar = document.createElement('button');
+                editar.className = 'cuenta-accion';
+                editar.textContent = 'Editar perfil';
+                editar.onclick = abrirPerfilPreview;
+
+                const salir = document.createElement('button');
+                salir.className = 'cuenta-accion';
+                salir.textContent = 'Cerrar sesión';
+                salir.onclick = () => {
+                    const m = document.createElement('div');
+                    m.className = 'ov sem sem2';
+                    m.innerHTML = `<div class="box">
+                <h2 class="t">Cerrar sesión</h2>
+                <div class="confirmacion-texto">¿Estás seguro de que querés cerrar tu sesión de Pichisoft?</div>
+                <button class="confirmacion-opcion confirmacion-no" id="pv-no">No cerrar sesión</button>
+                <button class="confirmacion-opcion confirmacion-si" id="pv-si">Cerrar sesión</button>
+            </div>`;
+                    document.body.appendChild(m);
+                    m.querySelector('#pv-no').onclick = () => m.remove();
+                    m.querySelector('#pv-si').onclick = () => { m.remove(); mostrarAvisoBloqueo(); };
+                };
+
+                acciones.append(editar, salir);
+                t.append(n, acciones);
+
+                const w = document.createElement('div'); w.className = 'avwrap';
+                const a = document.createElement('div'); a.className = 'av';
+                a.innerHTML = '<span class="av-fake-txt"><span>Tu foto</span><span>de</span><span>Perfil</span></span>';
+                w.append(a);
+                box.append(t, w);
+            };
+
+            // 2. Modal de "Editar perfil" simulado
+            function abrirPerfilPreview() {
+                const m = document.createElement('div');
+                m.className = 'ov sem';
+                m.innerHTML = `<div class="box">
+            <h2 class="t">Editar perfil</h2>
+            <label>Nombre de usuario:</label>
+            <input type="text" value="[Tu nombre de usuario]" readonly>
+            <label>Email:</label>
+            <input type="text" value="[Tu email]" readonly>
+            <div class="perfil-seccion">
+                <button class="perfil-password-toggle" id="pv-tf"><span>Foto de perfil</span><span>↓</span></button>
+                <div class="perfil-password-panel abierto">
+                    <div class="c"><button class="circ" type="button" id="pv-foto"><span class="av-fake-txt"><span>Tu foto</span><span>de</span><span>Perfil</span></span></button></div>
+                </div>
+            </div>
+            <div class="perfil-seccion">
+                <button class="perfil-password-toggle" id="pv-tp"><span>Contraseña</span><span>↓</span></button>
+                <div class="perfil-password-panel abierto">
+                    <label>Contraseña:</label>
+                    <input type="text" value="[Tu contraseña]" readonly>
+                </div>
+            </div>
+            <button class="btn" id="pv-save">Guardar</button>
+            <button class="btn" id="pv-cancel">Cancelar</button>
+        </div>`;
+                document.body.appendChild(m);
+                m.querySelector('#pv-cancel').onclick = () => m.remove();
+                m.querySelector('#pv-foto').onclick = mostrarAvisoBloqueo;
+                m.querySelector('#pv-save').onclick = mostrarAvisoBloqueo;
+            }
+
+            // 3. Activar y Salir de Vista Previa
+            function activarVistaPreviaPremium() {
+                window.psPreviewPrem = true;
+                window._pvCfg = {};
+                document.body.classList.add('prem');
+
+                if (!document.getElementById('ps-prev-prem-banner')) {
+                    const bar = document.createElement('div');
+                    bar.id = 'ps-prev-prem-banner';
+                    bar.innerHTML = '<span>Estás viendo la <b>Vista previa de Versión Premium</b></span><button type="button" id="ps-prev-prem-exit">Salir de vista previa</button>';
+                    document.body.appendChild(bar);
+                    bar.querySelector('#ps-prev-prem-exit').onclick = () => salirVistaPreviaPremium(false);
+                }
+
+                const topbar = document.getElementById('pichisoft-topbar');
+                if (topbar) topbar.classList.add('ready');
+
+                if (window.renderCuenta) window.renderCuenta();
+            }
+
+            function salirVistaPreviaPremium(silencioso) {
+                window.psPreviewPrem = false;
+                window._pvCfg = null;
+                document.body.classList.remove('prem', 'vista-orig', 'vista-lista', 'vista-optimizada', 'sin-dorado', 'cols-custom', 'cols-denso', 'cols-muydenso');
+                document.body.style.removeProperty('--cols');
+                const bar = document.getElementById('ps-prev-prem-banner');
+                if (bar) bar.remove();
+                const obar = document.getElementById('ps-obar');
+                if (obar) obar.remove();
+                if (!silencioso && window.renderCuenta) window.renderCuenta();
+            }
+
+            // 4. Bloqueador global en fase de captura para acciones que modifican estado
+            document.addEventListener('click', function (e) {
+                if (!window.psPreviewPrem) return;
+                const t = e.target;
+
+                // Permitir siempre salir de vista previa, abrir/usar Configuración y cerrar modales
+                if (t.closest('#ps-prev-prem-exit, #pCfg, #pcfOv, .pm-back, .pf-close, .psc-x, .psi-x, .pcm-x, .ps-ay-x, #pf-share-close')) return;
+
+                // Bloquear: entrar a apps, estrellas de calificación, enviar mensajes, traducir idioma, comprar/equipar/resetear PichiCoins, enviar a rAI
+                const bloqueado = t.closest(
+                    '#pPremium a.app-l, #dirClasico a, .estrellas, .rep-btn,' + // Abrir apps, calificar o reportar
+                    '.pcm-send, .pcm-clip, .pcm-like, .pcm-b:not(.no),' +     // Enviar/interactuar en Mensajería
+                    '.psi-it, #psi-def, #psi-orig,' +                          // Traducir a otro idioma
+                    '.psc-buy:not(.psc-pv), .psc-eq-btn, .psc-reset-btn,' +    // Comprar/equipar/resetear en PichiCoins
+                    '.pai-send, .pai-q, .pai-chipb:not(.pai-panelb), .pai-clear, .pai-ibd' // Enviar/borrar en rAI
+                );
+
+                if (bloqueado) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    mostrarAvisoBloqueo();
+                }
+            }, true);
+
+            // Bloquear también el envío con Enter en Mensajería, rAI o Consola
+            document.addEventListener('keydown', function (e) {
+                if (!window.psPreviewPrem || e.key !== 'Enter') return;
+                if (e.target.closest('#pcmTa, #pai-modal textarea, #ps-con input')) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    mostrarAvisoBloqueo();
+                }
+            }, true);
+
+            // Ejecutar una vez al cargar por si renderCuenta ya corrió antes
+            window.addEventListener('load', () => {
+                if (!window.Pichisoft || !Pichisoft.user) window.renderCuenta();
+            });
         })();
     </script>
 
