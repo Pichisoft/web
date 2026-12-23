@@ -12,7 +12,6 @@
     var resolveReady;
     window.PichisoftDatosReady = new Promise(function (r) { resolveReady = r; });
     window.PichisoftFlush = function () { return Promise.resolve(); };
-    if (!KEYS.length) { resolveReady(); return; }
 
     var CFG = {
         apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
@@ -26,12 +25,12 @@
     var V = "https://gstatic.com";
     var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
     var pend = {}, timers = {}, lastPush = {};
-    var active = false, noUser = false;
+    var active = false;
     var F = null, db = null, auth = null, uid = null;
     var syncedUid = null;
     var unsubs = [];
     var remoto = {}, idleT = null;
-    var multiDev = true;
+    var multiDev = false;
 
     /* ---------- Cartel minimalista de sincronización ---------- */
     var pillTimer = null;
@@ -65,6 +64,7 @@
     }
 
     function setSyncPill(estado, texto) {
+        if (!KEYS.length) return; // En index.html (sin data-keys) registra dispositivo silenciosamente sin mostrar cartel
         if (!document.body) {
             document.addEventListener("DOMContentLoaded", function () { setSyncPill(estado, texto); }, { once: true });
             return;
@@ -143,38 +143,52 @@
     function flushAll() { return Promise.all(Object.keys(pend).map(flush)); }
 
     /* ---------- Interceptores (se instalan YA) ---------- */
-    Storage.prototype.setItem = function (k, v) {
-        rawSet.call(this, k, v);
-        var ks = String(k);
-        if (this === localStorage && KEYS.indexOf(ks) > -1) {
-            rawRemove.call(localStorage, "ps_borrar_nube__" + ks);
-            rawSet.call(localStorage, tKey(ks), String(Date.now()));
-            if (active) {
-                pend[ks] = true;
+    if (KEYS.length) {
+        Storage.prototype.setItem = function (k, v) {
+            rawSet.call(this, k, v);
+            var ks = String(k);
+            if (this === localStorage && KEYS.indexOf(ks) > -1) {
+                rawRemove.call(localStorage, "ps_borrar_nube__" + ks);
+                rawSet.call(localStorage, tKey(ks), String(Date.now()));
+                if (active) {
+                    pend[ks] = true;
+                    clearTimeout(timers[ks]);
+                    timers[ks] = setTimeout(function () { flush(ks); }, 1200);
+                }
+            }
+        };
+        Storage.prototype.removeItem = function (k) {
+            rawRemove.call(this, k);
+            var ks = String(k);
+            if (this === localStorage && KEYS.indexOf(ks) > -1) {
+                delete pend[ks];
                 clearTimeout(timers[ks]);
-                timers[ks] = setTimeout(function () { flush(ks); }, 1200);
+                rawRemove.call(localStorage, tKey(ks));
+                if (active && uid) {
+                    rawSet.call(localStorage, "ps_borrar_nube__" + ks, "1");
+                    setSyncPill("loading", "Sincronizando...");
+                    F.deleteDoc(ref(ks)).then(function () {
+                        rawRemove.call(localStorage, "ps_borrar_nube__" + ks);
+                        setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
+                    }).catch(function () {
+                        setSyncPill("err", "No se pudo sincronizar");
+                    });
+                }
             }
-        }
-    };
-    Storage.prototype.removeItem = function (k) {
-        rawRemove.call(this, k);
-        var ks = String(k);
-        if (this === localStorage && KEYS.indexOf(ks) > -1) {
-            delete pend[ks];
-            clearTimeout(timers[ks]);
-            rawRemove.call(localStorage, tKey(ks));
-            if (active && uid) {
-                rawSet.call(localStorage, "ps_borrar_nube__" + ks, "1");
-                setSyncPill("loading", "Sincronizando...");
-                F.deleteDoc(ref(ks)).then(function () {
-                    rawRemove.call(localStorage, "ps_borrar_nube__" + ks);
-                    setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
-                }).catch(function () {
-                    setSyncPill("err", "No se pudo sincronizar");
-                });
-            }
-        }
-    };
+        };
+    }
+
+    /* ---------- Registrar dispositivo global de la cuenta ---------- */
+    async function registrarYComprobarDispositivos() {
+        var devId = getDeviceId();
+        var devRef = F.doc(db, "users", uid, "data", "ps_devices");
+        var devSnap = await timeout(F.getDoc(devRef), 10000);
+        var devs = (devSnap.exists() && devSnap.data() && typeof devSnap.data().list === "object") ? devSnap.data().list : {};
+        devs[devId] = Date.now();
+        await timeout(F.setDoc(devRef, { list: devs, t: Date.now() }), 10000);
+        multiDev = Object.keys(devs).length > 1;
+        window.PichisoftMultiDevice = multiDev;
+    }
 
     /* ---------- Sync como uid ---------- */
     async function sincronizarComo(user) {
@@ -182,19 +196,8 @@
         syncedUid = user.uid;
         setSyncPill("loading", "Sincronizando...");
 
-        /* Registrar dispositivo dentro de users/{uid}/data/ps_devices (ruta permitida por tus reglas de Firestore) */
-        try {
-            var devId = getDeviceId();
-            var devRef = F.doc(db, "users", uid, "data", "ps_devices");
-            var devSnap = await timeout(F.getDoc(devRef), 10000);
-            var devs = (devSnap.exists() && devSnap.data() && typeof devSnap.data().list === "object") ? devSnap.data().list : {};
-            devs[devId] = Date.now();
-            await timeout(F.setDoc(devRef, { list: devs, t: Date.now() }), 10000);
-            multiDev = Object.keys(devs).length > 1;
-        } catch (eDev) {
-            console.warn("Pichisoft: error comprobando dispositivos", eDev);
-            multiDev = true;
-        }
+        await registrarYComprobarDispositivos();
+        if (!KEYS.length) return;
 
         /* 0) Borrados pendientes */
         for (var b = 0; b < KEYS.length; b++) {
@@ -317,14 +320,15 @@
                 if (user.uid === syncedUid) return;
                 try { await Promise.race([flushAll(), wait(3000)]); } catch (e) { }
                 if (syncedUid) detenerSync();
-                location.reload();
+                if (KEYS.length) location.reload();
             });
 
             var user = await Promise.race([primero, wait(10000).then(function () { return null; })]);
-            if (!user) { noUser = true; resolveReady(); return; }
+            if (!user) { resolveReady(); return; }
             await sincronizarComo(user);
             resolveReady();
 
+            if (!KEYS.length) return;
             document.addEventListener("visibilitychange", function () { if (document.hidden) flushAll(); });
             window.addEventListener("pagehide", flushAll);
             ["pointerdown", "keydown", "touchstart", "input"].forEach(function (ev) { document.addEventListener(ev, programar, true); });
