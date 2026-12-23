@@ -1561,6 +1561,56 @@ base-uri 'self'; form-action 'self'">
             font-size: 16px;
             line-height: 1.2;
         }
+
+        /* ===== FIX 1: TÍTULO EN MODO CLARO + INTERFAZ OPTIMIZADA (Sin neblina blanca) ===== */
+        html.tema-claro body.vista-optimizada h1.titulo {
+            background: linear-gradient(100deg, #593a00 0%, #9a6b00 35%, #c99310 50%, #9a6b00 65%, #593a00 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            color: transparent !important;
+        }
+
+        /* Si además tiene "Desactivar Premium" (sin dorado) activado en modo claro */
+        html.tema-claro body.vista-optimizada.sin-dorado h1.titulo {
+            background: linear-gradient(100deg, #111827 0%, #374151 50%, #111827 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            color: transparent !important;
+        }
+
+        /* ===== FIX 2: HOVER EN BOTONES DE LA BARRA SUPERIOR (#pichisoft-topbar) ===== */
+        #pichisoft-topbar>* {
+            border-radius: 8px !important;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, text-shadow 0.2s ease !important;
+        }
+
+        #pichisoft-topbar>*:hover {
+            background-color: rgba(212, 175, 55, 0.16) !important;
+            color: #ffffff !important;
+            text-shadow: 0 0 10px rgba(241, 217, 138, 0.7) !important;
+            transform: translateY(-1px) !important;
+        }
+
+        /* Hover de la barra superior en Modo Claro */
+        html.tema-claro #pichisoft-topbar>*:hover {
+            background-color: rgba(122, 82, 0, 0.14) !important;
+            color: #000000 !important;
+            text-shadow: none !important;
+            transform: translateY(-1px) !important;
+        }
+
+        /* Hover de la barra superior con "Desactivar Premium" (neutro) */
+        body.sin-dorado #pichisoft-topbar>*:hover {
+            background-color: rgba(163, 163, 163, 0.18) !important;
+            color: #ffffff !important;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.4) !important;
+        }
+
+        html.tema-claro body.sin-dorado #pichisoft-topbar>*:hover {
+            background-color: rgba(31, 41, 55, 0.12) !important;
+            color: #000000 !important;
+            text-shadow: none !important;
+        }
     </style>
     <style>
         /* ===== Cartel Copyright premium ===== */
