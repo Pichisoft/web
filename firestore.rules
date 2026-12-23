@@ -354,7 +354,17 @@ match /po_reviews/{rid} {
         && request.resource.data.d is string && request.resource.data.d.size() <= 500
         && request.resource.data.ts == request.time;
     }
-
+    // ==========================================
+    // CONTADOR DE USUARIOS REGISTRADOS
+    // ==========================================
+      match /user_count/{uid} {
+      allow read: if true;
+      allow create: if ((signedIn() && request.auth.uid == uid) || isAdmin())
+        && request.resource.data.keys().hasOnly(['ok'])
+        && request.resource.data.ok == true;
+      allow update: if false;
+      allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
+    }
     // ==========================================
     // RATINGS (VOTACIÓN DE APPS)
     // ==========================================
@@ -653,20 +663,27 @@ match /po_reviews/{rid} {
                   && request.resource.data.winner == resource.data.guest)));
       allow delete: if resource.data.status in ['waiting', 'done'];
     }
-
-        // ==========================================
+    // ==========================================
+    // rAI · LÍMITES DE MENSAJES
+    // ==========================================
+         match /rai_limits/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+      // ==========================================
     // PICHICOINS
     // ==========================================
     match /pichicoins/{uid} {
       allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['earned', 'bought', 'rec', 'equipped', 'tituloTexto', 'custom', 'streak'])
         && request.resource.data.earned is map && request.resource.data.earned.size() <= 150
         && request.resource.data.bought is map && request.resource.data.bought.size() <= 250
         && request.resource.data.rec is number
         && request.resource.data.get('equipped', {}) is map
-        && request.resource.data.get('equipped', {}).size() <= 10
-        && request.resource.data.get('equipped', {}).keys().hasOnly(['marco', 'tema', 'cartel', 'titulo', 'sonido', 'interfaz'])
+        && request.resource.data.get('equipped', {}).size() <= 15
+        && request.resource.data.get('equipped', {}).keys().hasOnly(['marco', 'tema', 'cartel', 'titulo', 'sonido', 'interfaz', 'dual1', 'dual2', 'dual3', 'dual4', 'neon_tema_id'])
         && request.resource.data.earned.get('cuenta_creada', 50) in [50, 5000]
         && request.resource.data.get('tituloTexto', '') is string
         && request.resource.data.get('tituloTexto', '').size() <= 30
@@ -690,8 +707,8 @@ match /po_reviews/{rid} {
             && request.resource.data.rec >= resource.data.get('rec', 0)
             && request.resource.data.earned.get('cuenta_creada', 50) in [50, 5000]
             && request.resource.data.get('equipped', {}) is map
-            && request.resource.data.get('equipped', {}).size() <= 10
-            && request.resource.data.get('equipped', {}).keys().hasOnly(['marco', 'tema', 'cartel', 'titulo', 'sonido', 'interfaz'])
+            && request.resource.data.get('equipped', {}).size() <= 15
+            && request.resource.data.get('equipped', {}).keys().hasOnly(['marco', 'tema', 'cartel', 'titulo', 'sonido', 'interfaz', 'dual1', 'dual2', 'dual3', 'dual4', 'neon_tema_id'])
             && request.resource.data.get('tituloTexto', '') is string
             && request.resource.data.get('tituloTexto', '').size() <= 30
             && request.resource.data.get('custom', []) is list
@@ -710,6 +727,14 @@ match /po_reviews/{rid} {
         );
       allow delete: if false;
     }
-
+match /novedades/{id} {
+  allow read: if true;
+  allow create: if isAdmin() && request.resource.data.uid == request.auth.uid;
+  allow delete: if isAdmin();
+  allow update: if isAdmin() || (signedIn() && notDisabled()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+    && request.resource.data.likes.diff(resource.data.likes).affectedKeys().hasOnly([request.auth.uid])
+    && request.resource.data.likes[request.auth.uid] is bool);
+}
   }
 }
