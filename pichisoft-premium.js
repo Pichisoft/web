@@ -1711,7 +1711,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
     ];
 
     /* ------------------------------ ESTADO ------------------------------ */
-    let cfg = { orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true };
+    let cfg = { orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true, sinDorado: false };
     let lay = { cats: {}, flat: [] };
     const abierto = {};
     const cerrados = new Set(), pos = {};
@@ -1982,6 +1982,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
     /* Vistas: 'tarjetas' (grilla), 'lista' (categorías en filas, sin grilla) y 'clasica' (la lista simple de
        index.html). Sin cuenta solo existe la clásica; con cuenta se elige en Configuración. */
     function aplicarVista(prem) {
+        document.body.classList.toggle('sin-dorado', !!prem && !!cfg.sinDorado);
         document.body.classList.toggle('vista-orig', !!prem && cfg.vista === 'clasica');
         document.body.classList.toggle('vista-lista', !!prem && cfg.vista === 'lista');
         document.body.classList.toggle('vista-optimizada', !!prem && cfg.vista === 'optimizada');
@@ -2004,7 +2005,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
 
     function aplicarColumnas() {
         const b = document.body, n = +cfg.columnas || 0;
-        const on = n > 0 && (cfg.vista === 'tarjetas' || cfg.vista === 'optimizada') && !!Pichisoft.user;
+        const on = n > 0 && (cfg.vista === 'tarjetas' || cfg.vista === 'optimizada') && (!!Pichisoft.user || !!window.psPreviewPrem);
         b.classList.toggle('cols-custom', on);
         if (!on) {
             b.classList.remove('cols-denso', 'cols-muydenso');
@@ -2269,7 +2270,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
     }
 
     function abrirConfig() {
-        if (!Pichisoft.user) return;
+        if (!Pichisoft.user && !window.psPreviewPrem) return;
         if ($('#pCfg')) return;
         const o = document.createElement('div'); o.id = 'pCfg'; o.className = 'pm-ov';
         const fila = (k, t, d) => `<label class="pm-row"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" class="sw" data-k="${k}"></label>`;
@@ -2296,6 +2297,10 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
       ${fila('ocultarBienvenida', 'Ocultar texto de bienvenida', 'Oculta el mensaje de bienvenida que aparece arriba de la lista de apps.')}
       ${fila('animaciones', 'Permitir animaciones CSS', 'Si lo desactivas, se apagan las animaciones de PichiCoins (neones, brillos y carteles) para que PichonApps no se trabe. El marco de tu foto de perfil sigue animado.')}
       ${fila('cartelGanaste', 'Permitir cartel de "¡Ganaste PichiCoins!"', 'Si lo desactivas, no aparecerá el aviso al ganar PichiCoins. Los vas a seguir sumando igual.')}
+   ${fila('sinDorado', 'Desactivar Premium (estilo neutro)', 'Reemplaza los colores dorados de los bordes, textos e íconos por tonos neutros según el modo claro u oscuro.')}
+
+
+   
       <!-- CAMBIO B: el bloque "Apps por fila" -->
       <div class="pm-view">
         <b>Apps por fila</b>
@@ -2313,7 +2318,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         o.querySelectorAll('.sw').forEach(s => {
             s.checked = !!cfg[s.dataset.k];
             s.onchange = () => {
-                cfg[s.dataset.k] = s.checked; setDev('cfg', cfg);
+                cfg[s.dataset.k] = s.checked; if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else setDev('cfg', cfg);
                 window.dispatchEvent(new Event('pichonapps:prefs'));
                 window.PichiCoins && window.PichiCoins.evento('config');
                 if (s.dataset.k === 'carteles' && s.checked) cerrados.clear(); /* al reactivar, vuelven todos */
@@ -2324,15 +2329,20 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
             const on = b.dataset.v === cfg.vista; b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
         });
         o.querySelectorAll('.pm-opt').forEach(b => {
-            b.onclick = () => { cfg.vista = b.dataset.v; setDev('cfg', cfg); window.PichiCoins && window.PichiCoins.evento('config'); marcar(); render(); };
+            b.onclick = () => {
+                cfg.vista = b.dataset.v; if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else setDev('cfg', cfg);
+                window.PichiCoins && window.PichiCoins.evento('config'); marcar(); render();
+            };
         });
         marcar();
-
         /* CAMBIO C: los eventos de los botones de "Apps por fila" */
         const marcarCols = () => o.querySelectorAll('.pm-col').forEach(b =>
             b.classList.toggle('on', +b.dataset.c === (+cfg.columnas || 0)));
         o.querySelectorAll('.pm-col').forEach(b => {
-            b.onclick = () => { cfg.columnas = +b.dataset.c; setDev('cfg', cfg); window.PichiCoins && window.PichiCoins.evento('config'); marcarCols(); render(); };
+            b.onclick = () => {
+                cfg.columnas = +b.dataset.c; if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else setDev('cfg', cfg);
+                window.PichiCoins && window.PichiCoins.evento('config'); marcarCols(); render();
+            };
         });
         marcarCols();
 
@@ -2520,18 +2530,18 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
     }
     /* ------------------------ ACTIVAR / DESACTIVAR ------------------------ */
     function renderPremium() {
-        const u = Pichisoft.user;
+        const u = Pichisoft.user || (window.psPreviewPrem ? { name: '[Tu nombre de usuario]' } : null);
         document.body.classList.toggle('prem', !!u);
         if (!u) { cerrarConfig(); aplicarVista(false); aplicarColumnas(); renderCarteles(); return; }
-        const sv = getDev('cfg', {});
-        cfg = Object.assign({ orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true }, sv);
-        if (!sv.vista && sv.clasica) cfg.vista = 'clasica'; /* migra opciones anteriores */
+        const sv = window.psPreviewPrem ? (window._pvCfg || {}) : getDev('cfg', {});
+        cfg = Object.assign({ orden: true, blank: true, buscador: true, carteles: true, ocultarBienvenida: false, columnas: 0, vista: 'tarjetas', animaciones: true, cartelGanaste: true, sinDorado: false }, sv);
+        if (!sv.vista && sv.clasica) cfg.vista = 'clasica';
         if (!sv.vista && sv.lista) cfg.vista = 'lista';
         delete cfg.clasica; delete cfg.lista;
         if (!['tarjetas', 'lista', 'clasica', 'optimizada'].includes(cfg.vista)) cfg.vista = 'tarjetas';
-
         cargarLay(); render();
     }
+
 
     /* Mantiene los carteles sueltos dentro de la pantalla al rotar o redimensionar */
     addEventListener('resize', () => {
