@@ -132,14 +132,11 @@
         var v = localStorage.getItem(k);
         if (v === null) return Promise.resolve();
         lastPush[k] = v;
-        setSyncPill("loading", "Sincronizando...");
-        return F.setDoc(ref(k), { v: v, t: localT(k) || Date.now() }).then(function () {
-            setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
-        }).catch(function () {
+        return F.setDoc(ref(k), { v: v, t: localT(k) || Date.now() }).catch(function () {
             pend[k] = true;
-            setSyncPill("err", "No se pudo sincronizar");
         });
     }
+
     function flushAll() { return Promise.all(Object.keys(pend).map(flush)); }
     if (KEYS.length) {
         Storage.prototype.setItem = function (k, v) {
@@ -168,12 +165,10 @@
                 rawRemove.call(localStorage, tKey(ks));
                 if (active && uid) {
                     rawSet.call(localStorage, "ps_borrar_nube__" + ks, "1");
-                    setSyncPill("loading", "Sincronizando...");
                     F.deleteDoc(ref(ks)).then(function () {
                         rawRemove.call(localStorage, "ps_borrar_nube__" + ks);
-                        setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
+                      
                     }).catch(function () {
-                        setSyncPill("err", "No se pudo sincronizar");
                     });
                 }
             }
