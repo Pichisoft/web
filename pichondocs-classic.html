@@ -864,12 +864,47 @@
                 padding: 6px 12px;
             }
         }
+
+        html.pdoc-checking body {
+            visibility: hidden;
+        }
+
+        .premiumBanner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 6px 12px;
+            background: #0b0b0b;
+            color: #ffffff;
+            font-size: 12.5px;
+            line-height: 1.4;
+            text-align: center;
+            border-bottom: 1px solid #262626;
+            flex-shrink: 0;
+        }
+
+        .premiumBanner a {
+            color: #ffffff;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            white-space: nowrap;
+        }
+
+        .premiumBanner a:hover {
+            color: #4db8ff;
+        }
     </style>
 
 </head>
 
 <body>
-
+    <div class="premiumBanner" role="note">
+        <span>Ya está disponible la Versión Premium para PichonDocs. ¿Quiere obtenerla?</span>
+        <a href="https://pichisoft.cc" target="_blank" rel="noopener">Hágase una cuenta</a>
+    </div>
     <!-- HEADER -->
     <div class="appHeader">
         <div class="brandGroup">
@@ -1746,6 +1781,55 @@
     </script>
     <script src="/pichisoft-idiomas.js"></script>
     <script type="module" src="/pichisoft-coins.js"></script>
+    <script>
+        (function () {
+            const CFG = {
+                apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
+                authDomain: "firebaseapp.com",
+                projectId: "pichisoft",
+                storageBucket: "pichisoft.firebasestorage.app",
+                messagingSenderId: "690032082295",
+                appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
+                measurementId: "G-K7HRKR8BJ1"
+            };
+            const V = "https://gstatic.com";
+
+            const last = Number(sessionStorage.getItem("pdoc_gate_ts") || 0);
+            if (Date.now() - last < 4000) return;
+
+            document.documentElement.classList.add("pdoc-checking");
+
+            function showPage() {
+                document.documentElement.classList.remove("pdoc-checking");
+            }
+
+            const safety = setTimeout(showPage, 2500);
+
+            (async function () {
+                try {
+                    const [appMod, authMod] = await Promise.all([
+                        import(V + "firebase-app.js"),
+                        import(V + "firebase-auth.js")
+                    ]);
+                    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(CFG);
+                    const auth = authMod.getAuth(app);
+
+                    authMod.onAuthStateChanged(auth, (user) => {
+                        clearTimeout(safety);
+                        if (user) {
+                            sessionStorage.setItem("pdoc_gate_ts", String(Date.now()));
+                            location.replace("pichondocs.html");
+                            return;
+                        }
+                        showPage();
+                    });
+                } catch (e) {
+                    clearTimeout(safety);
+                    showPage();
+                }
+            })();
+        })();
+    </script>
 </body>
 
 </html>
