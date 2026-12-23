@@ -1763,18 +1763,18 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
        dispositivo guarda la suya. */
     const getDev = (k, d) => {
         try {
-            const raw = localStorage.getItem('dev:PichonApps:' + k);
-            if (raw !== null) { const v = JSON.parse(raw); return v == null ? d : v; }
-            const old = getD(k, null);
-            if (old != null) { localStorage.setItem('dev:PichonApps:' + k, JSON.stringify(old)); return old; }
-            return d;
+            const v = JSON.parse(localStorage.getItem('dev:PichonApps:' + k));
+            return v == null ? d : v;
         } catch (e) { return d; }
     };
     const setDev = (k, v) => { try { localStorage.setItem('dev:PichonApps:' + k, JSON.stringify(v)); } catch (e) { console.error(e); } };
 
 
     function cargarLay() {
-        const sv = getD('layout', {}), usadas = new Set(), cats = {};
+        // Copia una sola vez tu orden actual a este dispositivo
+        if (Pichisoft.user && localStorage.getItem('dev:PichonApps:layout') === null)
+            setDev('layout', getD('layout', {}));
+        const sv = getDev('layout', {}), usadas = new Set(), cats = {};
         CATS.forEach(c => {
             cats[c.id] = ((sv.cats && sv.cats[c.id]) || []).filter(n => MAP[n] && !usadas.has(n) && usadas.add(n));
         });
@@ -2112,7 +2112,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
     function guardarLay() {
         if (cfg.orden) CATS.forEach(c => { lay.cats[c.id] = [...document.querySelectorAll('#pBody .lista[data-cat="' + c.id + '"] .app')].map(x => x.dataset.n); });
         else lay.flat = [...document.querySelectorAll('#pBody .lista[data-flat] .app')].map(x => x.dataset.n);
-        setD('layout', lay);
+        if (!window.psPreviewPrem) setDev('layout', lay);
     }
 
     function arrastrar(e, el, grip) {
@@ -2287,7 +2287,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         document.addEventListener('keydown', esc, true);
         d.onclick = e => { if (e.target === d) cerrar(); };
         d.querySelector('#pcfNo').onclick = cerrar;
-        d.querySelector('#pcfSi').onclick = () => { cerrar(); setD('layout', null); cargarLay(); render(); };
+        d.querySelector('#pcfSi').onclick = () => { cerrar(); if (!window.psPreviewPrem) setDev('layout', null); cargarLay(); render(); };
         d.querySelector('#pcfNo').focus();
     }
 
