@@ -1,5 +1,22 @@
 (function () {
-    // 1. Limpia cualquier caché viejo del Service Worker automáticamente
+    // 1. Oculta al instante (milisegundo 0) cualquier cartel viejo de error de las apps
+    var st0 = document.createElement("style");
+    st0.id = "ps-datos-pill-css";
+    st0.textContent =
+        "#ps-sync-pill{display:none!important;opacity:0!important;visibility:hidden!important}" +
+        "#ps-datos-pill{position:fixed;top:52px;right:20px;z-index:2147483647;display:none;align-items:center;gap:8px;background:#000;color:#e5e7eb;border:1px solid #333;border-radius:999px;padding:7px 14px;font:13px/1.3 Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.55);max-width:calc(100vw - 24px);cursor:pointer;transition:opacity .35s ease,transform .35s ease}" +
+        "#ps-datos-pill.on{display:flex}" +
+        "#ps-datos-pill.out{opacity:0;transform:translateY(-8px);pointer-events:none}" +
+        "#ps-datos-pill.ok{border-color:rgba(34,197,94,.45);color:#22c55e;font-weight:bold}" +
+        "#ps-datos-pill.err{border-color:rgba(239,68,68,.5);color:#ef4444;font-weight:bold}" +
+        ".psd-sp{width:12px;height:12px;flex:none;border:2px solid #555;border-top-color:#fff;border-radius:50%;animation:psdSpin .75s linear infinite}" +
+        "@keyframes psdSpin{to{transform:rotate(360deg)}}" +
+        ".psd-tick{width:13px;height:7px;flex:none;border-left:2.5px solid #22c55e;border-bottom:2.5px solid #22c55e;transform:rotate(-45deg) translate(1px,-1px);animation:psdTickIn .35s cubic-bezier(.2,1.4,.4,1)}" +
+        "@keyframes psdTickIn{from{opacity:0;transform:rotate(-45deg) scale(.3)}to{opacity:1;transform:rotate(-45deg) translate(1px,-1px) scale(1)}}" +
+        "@media(max-width:600px){#ps-datos-pill{top:48px;right:10px;font-size:12px;padding:6px 12px}}";
+    (document.head || document.documentElement).appendChild(st0);
+
+    // 2. Desregistrar Service Workers viejos si quedaron activos
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then(function (regs) {
             for (var i = 0; i < regs.length; i++) regs[i].unregister();
@@ -22,7 +39,7 @@
         measurementId: "G-K7HRKR8BJ1"
     };
 
-    var SDK = ["https://www.gstatic.com", "firebasejs", "12.3.0"].join("/") + "/";
+    var SDK = ["https://gstatic.com", "firebasejs", "12.3.0"].join("/") + "/";
 
     var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
     var pend = {}, timers = {}, lastPush = {};
@@ -34,24 +51,7 @@
     var multiDev = false;
 
     var pillTimer = null;
-    function ensurePillUI() {
-        if (!document.getElementById("ps-datos-pill-css")) {
-            var st = document.createElement("style");
-            st.id = "ps-datos-pill-css";
-            st.textContent =
-                "#ps-sync-pill{display:none!important}" +
-                "#ps-datos-pill{position:fixed;top:52px;right:20px;z-index:2147483647;display:none;align-items:center;gap:8px;background:#000;color:#e5e7eb;border:1px solid #333;border-radius:999px;padding:7px 14px;font:13px/1.3 Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.55);max-width:calc(100vw - 24px);cursor:pointer;transition:opacity .35s ease,transform .35s ease}" +
-                "#ps-datos-pill.on{display:flex}" +
-                "#ps-datos-pill.out{opacity:0;transform:translateY(-8px);pointer-events:none}" +
-                "#ps-datos-pill.ok{border-color:rgba(34,197,94,.45);color:#22c55e;font-weight:bold}" +
-                "#ps-datos-pill.err{border-color:rgba(239,68,68,.5);color:#ef4444;font-weight:bold}" +
-                ".psd-sp{width:12px;height:12px;flex:none;border:2px solid #555;border-top-color:#fff;border-radius:50%;animation:psdSpin .75s linear infinite}" +
-                "@keyframes psdSpin{to{transform:rotate(360deg)}}" +
-                ".psd-tick{width:13px;height:7px;flex:none;border-left:2.5px solid #22c55e;border-bottom:2.5px solid #22c55e;transform:rotate(-45deg) translate(1px,-1px);animation:psdTickIn .35s cubic-bezier(.2,1.4,.4,1)}" +
-                "@keyframes psdTickIn{from{opacity:0;transform:rotate(-45deg) scale(.3)}to{opacity:1;transform:rotate(-45deg) translate(1px,-1px) scale(1)}}" +
-                "@media(max-width:600px){#ps-datos-pill{top:48px;right:10px;font-size:12px;padding:6px 12px}}";
-            (document.head || document.documentElement).appendChild(st);
-        }
+    function getPillEl() {
         var el = document.getElementById("ps-datos-pill");
         if (!el && document.body) {
             el = document.createElement("div");
@@ -70,7 +70,7 @@
             document.addEventListener("DOMContentLoaded", function () { setSyncPill(estado, texto); }, { once: true });
             return;
         }
-        var el = ensurePillUI();
+        var el = getPillEl();
         if (!el) return;
         clearTimeout(pillTimer);
         el.className = "on" + (estado === "ok" ? " ok" : estado === "err" ? " err" : "");
@@ -137,7 +137,7 @@
         setSyncPill("loading", "Sincronizando...");
         return F.setDoc(ref(k), { v: v, t: localT(k) || Date.now() }).then(function () {
             setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
-        }).catch(function (e) {
+        }).catch(function () {
             pend[k] = true;
             setSyncPill("err", "No se pudo sincronizar");
         });
@@ -182,11 +182,33 @@
     async function registrarYComprobarDispositivos() {
         var devId = getDeviceId();
         var devRef = F.doc(db, "users", uid, "data", "ps_devices");
+        var patch = { list: {}, t: Date.now() };
+        patch.list[devId] = Date.now();
+        await timeout(F.setDoc(devRef, patch, { merge: true }), 10000);
+
         var devSnap = await timeout(F.getDoc(devRef), 10000);
         var devs = (devSnap.exists() && devSnap.data() && typeof devSnap.data().list === "object") ? devSnap.data().list : {};
-        devs[devId] = Date.now();
-        await timeout(F.setDoc(devRef, { list: devs, t: Date.now() }), 10000);
-        multiDev = Object.keys(devs).length > 1;
+        var count = Object.keys(devs).length;
+
+        // También revisa si la subcolección devices o el perfil de usuario ya tienen más de 1 sesión/dispositivo
+        if (count <= 1) {
+            try {
+                var subSnap = await timeout(F.getDocs(F.collection(db, "users", uid, "devices")), 4000);
+                if (subSnap && subSnap.size > count) count = subSnap.size;
+            } catch (e) { }
+        }
+        if (count <= 1) {
+            try {
+                var uSnap = await timeout(F.getDoc(F.doc(db, "users", uid)), 4000);
+                if (uSnap.exists()) {
+                    var ud = uSnap.data() || {};
+                    if (Array.isArray(ud.tokens) && ud.tokens.length > count) count = ud.tokens.length;
+                    if (ud.sessions && typeof ud.sessions === "object" && Object.keys(ud.sessions).length > count) count = Object.keys(ud.sessions).length;
+                }
+            } catch (e) { }
+        }
+
+        multiDev = count > 1;
         window.PichisoftMultiDevice = multiDev;
     }
 
