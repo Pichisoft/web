@@ -1060,6 +1060,96 @@
                 padding: 7px 14px
             }
         }
+
+        /* ===== CARTEL MINIMALISTA DE SINCRONIZACIÓN ===== */
+        #ps-sync-pill {
+            position: fixed;
+            top: 52px;
+            right: max(20px, env(safe-area-inset-right, 0px));
+            z-index: 10001;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: #000000;
+            color: #e5e7eb;
+            border: 1px solid #333;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font: 13px/1.3 Georgia, serif;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+            max-width: calc(100vw - 24px);
+            cursor: pointer;
+            transition: opacity .35s ease, transform .35s ease;
+        }
+
+        #ps-sync-pill.on {
+            display: flex;
+        }
+
+        #ps-sync-pill.out {
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+        }
+
+        #ps-sync-pill.ok {
+            border-color: rgba(34, 197, 94, .45);
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        #ps-sync-pill.err {
+            border-color: rgba(239, 68, 68, .5);
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .ps-sp {
+            width: 12px;
+            height: 12px;
+            flex: none;
+            border: 2px solid #555;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: psSpin .75s linear infinite;
+        }
+
+        @keyframes psSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .ps-tick {
+            width: 13px;
+            height: 7px;
+            flex: none;
+            border-left: 2.5px solid #22c55e;
+            border-bottom: 2.5px solid #22c55e;
+            transform: rotate(-45deg) translate(1px, -1px);
+            animation: psTickIn .35s cubic-bezier(.2, 1.4, .4, 1);
+        }
+
+        @keyframes psTickIn {
+            from {
+                opacity: 0;
+                transform: rotate(-45deg) scale(.3);
+            }
+
+            to {
+                opacity: 1;
+                transform: rotate(-45deg) translate(1px, -1px) scale(1);
+            }
+        }
+
+        @media (max-width: 600px) {
+            #ps-sync-pill {
+                top: 50px;
+                right: 10px;
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+        }
     </style>
 </head>
 
@@ -1161,6 +1251,7 @@
     <div class="modal off" id="modal">
         <div class="box" id="mbox"></div>
     </div>
+    <div id="ps-sync-pill" role="status" aria-live="polite"></div>
 
     <script>
         (function () {
@@ -1342,8 +1433,40 @@
             ];
             const DEF = { bt: 0, ps: 0, pc: 0, ac: 0, pg: 0, cb: null, cp: null, coord: 1, dots: 1, snd: 1 };
             let CF = { ...DEF }; try { Object.assign(CF, JSON.parse(lsG('pcCfg') || '{}')) } catch (e) { }
-            let DIRTY = 0, STM = 0, RDY = 0, SYNC = '';
-            const setSync = t => { SYNC = t; const e = $('sync'); if (e) e.textContent = t };
+            let DIRTY = 0, STM = 0, RDY = 0, SYNC = '', MULTI_DEV = true;
+            function setSyncPill(estado, texto) {
+                const el = $('ps-sync-pill');
+                if (!el) return;
+                clearTimeout(el._t);
+                el.className = 'on' + (estado === 'ok' ? ' ok' : estado === 'err' ? ' err' : '');
+                if (estado === 'loading') {
+                    el.innerHTML = '<span class="ps-sp"></span><span>' + esc(texto) + '</span>';
+                } else if (estado === 'ok') {
+                    el.innerHTML = '<span class="ps-tick"></span><span>Sincronizado</span>';
+                    el._t = setTimeout(() => el.classList.add('out'), 3500);
+                } else {
+                    el.textContent = texto;
+                    el._t = setTimeout(() => el.classList.add('out'), 5000);
+                }
+                el.onclick = () => el.classList.add('out');
+            }
+            function getDeviceId() {
+                let id = lsG('ps_device_id');
+                if (!id) {
+                    id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+                    lsS('ps_device_id', id);
+                }
+                return id;
+            }
+            const setSync = t => {
+                SYNC = t;
+                const e = $('sync'); if (e) e.textContent = t;
+                if (!ME.uid) return;
+                if (t.includes('Guardando') || t.includes('Conectando')) setSyncPill('loading', 'Sincronizando...');
+                else if (t.includes('✓')) setSyncPill(MULTI_DEV ? 'ok' : 'err', MULTI_DEV ? 'Sincronizado' : 'No tienes más de un dispositivo con esta cuenta');
+                else if (t.includes('No se pudo')) setSyncPill('err', 'No se pudo sincronizar');
+            };
+
             function pushRemote() {
                 clearTimeout(STM);
                 if (!RDY) { setSync('Conectando con tu cuenta...'); return }
@@ -1577,7 +1700,13 @@
             ready.then(async () => {
                 RDY = 1;
                 if (!ME.uid || !FB) { if (DIRTY) setSync('Sin sesión de Pichisoft: se guarda solo en este dispositivo.'); return }
+                setSyncPill('loading', 'Sincronizando...');
                 try {
+                    const devId = getDeviceId();
+                    await FB.setDoc(FB.doc(PF.db, 'users', ME.uid, 'devices', devId), { ua: navigator.userAgent.slice(0, 120), lastSeen: Date.now() }, { merge: true });
+                    const devsSnap = await FB.getDocs(FB.collection(PF.db, 'users', ME.uid, 'devices'));
+                    MULTI_DEV = devsSnap.size > 1;
+
                     const sn = await FB.getDoc(FB.doc(PF.db, 'pichonchess_styles', ME.uid)), has = DIRTY || STY.length || JSON.stringify(lookOf(CF)) != JSON.stringify(lookOf(DEF)), keep = () => { lsS('pcCfg', JSON.stringify(CF)); lsS('pcStyles', JSON.stringify(STY)) };
                     if (sn.exists()) {
                         const d = sn.data(), rts = (d.cf && d.cf.ts) || 0, lts = CF.ts || 0, rem = Array.isArray(d.styles) ? d.styles : [];
@@ -1588,9 +1717,17 @@
                             if (extra.length) { touch(); pushRemote() } else setSync('Sincronizado con tu cuenta ✓')
                         }
                         else { CF = { ...DEF, ...(d.cf || {}) }; STY = rem; keep(); applyCfg(); setSync('Sincronizado con tu cuenta ✓') }
-                    } else if (has) pushRemote(); else setSync('Tus estilos se guardarán en tu cuenta.')
-                } catch (e) { console.error('PichonChess: no se pudo leer el estilo guardado', e && e.code, e && e.message); setSync('No se pudo leer tu cuenta (' + ((e && e.code) || 'error') + '). Se guarda solo en este dispositivo.') }
+                    } else if (has) pushRemote(); else {
+                        setSync('Tus estilos se guardarán en tu cuenta.');
+                        setSyncPill(MULTI_DEV ? 'ok' : 'err', MULTI_DEV ? 'Sincronizado' : 'No tienes más de un dispositivo con esta cuenta');
+                    }
+                } catch (e) {
+                    console.error('PichonChess: no se pudo leer el estilo guardado', e && e.code, e && e.message);
+                    setSync('No se pudo leer tu cuenta (' + ((e && e.code) || 'error') + '). Se guarda solo en este dispositivo.');
+                    setSyncPill('err', 'No se pudo sincronizar');
+                }
             });
+
             function leave() { if (G && G.cu) G.cu(); if (G && G.un) { G.un(); if (G.mode == 'online' && !G.st && G.me == 'w') FB.deleteDoc(GD(G.gid)).catch(() => { }) } clearSave(); G = null }
             ready.then(async () => {
                 if (!ME.uid || !FB || !ME.p || G) return; const sv = lsG('pcg' + ME.uid); if (!sv) return; const [id, me] = sv.split(':');
