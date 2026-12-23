@@ -1,6 +1,4 @@
-/* Pichisoft - guarda los datos de la app en tu cuenta (si hay sesión).
-   Uso:
-   <script src="pichisoft-datos.js" data-keys="clave1,clave2"></script> */
+/* Pichisoft - Sincronización en la nube (v6) */
 (function () {
     var me = document.currentScript;
     var KEYS = ((me && me.dataset.keys) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
@@ -17,7 +15,8 @@
         appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
         measurementId: "G-K7HRKR8BJ1"
     };
-    var V = "https://gstatic.com";
+    var SDK = ["https://gstatic.com", "firebasejs", "12.3.0"].join("/") + "/";
+
     var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
     var pend = {}, timers = {}, lastPush = {};
     var active = false;
@@ -27,7 +26,7 @@
     var remoto = {}, idleT = null;
     var multiDev = false;
 
-    /* ---------- Cartel minimalista exclusivo (evita que los scripts viejos lo pisen) ---------- */
+    /* ---------- Cartel minimalista negro ---------- */
     var pillTimer = null;
     function ensurePillUI() {
         if (!document.getElementById("ps-datos-pill-css")) {
@@ -76,21 +75,26 @@
             pillTimer = setTimeout(function () { el.classList.add("out"); }, 3500);
         } else {
             el.textContent = texto || "No se pudo sincronizar";
-            pillTimer = setTimeout(function () { el.classList.add("out"); }, 5000);
+            pillTimer = setTimeout(function () { el.classList.add("out"); }, 5500);
         }
     }
 
+    /* Huella única por dispositivo físico (evita colisión si Chrome sincroniza localStorage entre PC y móvil) */
     function getDeviceId() {
-        var id = localStorage.getItem("ps_device_id");
+        var isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? "M" : "D";
+        var scr = (screen.width || 0) + "x" + (screen.height || 0);
+        var fp = isMob + "_" + scr + "_" + (navigator.platform || "web").replace(/\W+/g, "");
+        var key = "ps_dev_" + fp;
+        var id = localStorage.getItem(key);
         if (!id) {
-            id = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
-            rawSet.call(localStorage, "ps_device_id", id);
+            id = fp + "_" + Math.random().toString(36).slice(2, 7);
+            rawSet.call(localStorage, key, id);
         }
         return id;
     }
 
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-    function timeout(p, ms) { return Promise.race([p, wait(ms).then(function () { throw new Error("tiempo agotado"); })]); }
+    function timeout(p, ms) { return Promise.race([p, wait(ms).then(function () { throw new Error("timeout"); })]); }
     function id(k) { return encodeURIComponent(k); }
     function ref(k) { return F.doc(db, "users", uid, "data", id(k)); }
     function tKey(k) { return "ps_t__" + k; }
@@ -116,7 +120,7 @@
                     rawRemove.call(localStorage, dKey(k));
                 }
             }
-        } catch (e) { /* noop */ }
+        } catch (e) { }
     })();
 
     /* ---------- Subida a la nube ---------- */
@@ -132,13 +136,13 @@
             setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
         }).catch(function (e) {
             pend[k] = true;
-            console.warn("Pichisoft: no se pudo guardar " + k, e);
+            console.warn("Pichisoft: error al guardar " + k, e && e.code, e && e.message);
             setSyncPill("err", "No se pudo sincronizar");
         });
     }
     function flushAll() { return Promise.all(Object.keys(pend).map(flush)); }
 
-    /* ---------- Interceptores (se instalan YA) ---------- */
+    /* ---------- Interceptores ---------- */
     if (KEYS.length) {
         Storage.prototype.setItem = function (k, v) {
             rawSet.call(this, k, v);
@@ -149,7 +153,7 @@
                 if (active) {
                     pend[ks] = true;
                     clearTimeout(timers[ks]);
-                    timers[ks] = setTimeout(function () { flush(ks); }, 1200);
+                    timers[ks] = setTimeout(function () { flush(ks); }, 1000);
                 }
             }
         };
@@ -174,7 +178,7 @@
         };
     }
 
-    /* ---------- Registrar dispositivo en users/{uid}/data/ps_devices ---------- */
+    /* ---------- Registrar dispositivo ---------- */
     async function registrarYComprobarDispositivos() {
         var devId = getDeviceId();
         var devRef = F.doc(db, "users", uid, "data", "ps_devices");
@@ -186,26 +190,29 @@
         window.PichisoftMultiDevice = multiDev;
     }
 
-    /* ---------- Sync como uid ---------- */
+    /* ---------- Sync Principal ---------- */
     async function sincronizarComo(user) {
         uid = user.uid;
         syncedUid = user.uid;
         setSyncPill("loading", "Sincronizando...");
 
+        /* Refrescar token por si el usuario verificó su email recientemente */
+        if (!user.emailVerified && typeof user.reload === "function") {
+            try { await user.reload(); } catch (e) { }
+        }
+
         await registrarYComprobarDispositivos();
         if (!KEYS.length) return;
 
-        /* 0) Borrados pendientes */
         for (var b = 0; b < KEYS.length; b++) {
             var bk = KEYS[b], marca = "ps_borrar_nube__" + bk;
             if (localStorage.getItem(marca) === "1") {
                 try { await timeout(F.deleteDoc(ref(bk)), 10000); }
-                catch (e) { console.warn("Pichisoft: no se pudo borrar " + bk + " de la nube.", e); continue; }
+                catch (e) { continue; }
                 rawRemove.call(localStorage, marca);
             }
         }
 
-        /* 1) Al abrir: gana el dato MÁS NUEVO (por timestamp) */
         for (var i = 0; i < KEYS.length; i++) {
             var k = KEYS[i];
             var dueno = localStorage.getItem(dKey(k));
@@ -245,7 +252,6 @@
 
         setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
 
-        /* 2) onSnapshot para cambios desde otro dispositivo */
         KEYS.forEach(function (kk) {
             var unsub = F.onSnapshot(ref(kk), function (sn) {
                 if (sn.metadata.hasPendingWrites || !sn.exists()) return;
@@ -294,9 +300,9 @@
     (async function () {
         try {
             var m = await Promise.all([
-                import(V + "firebase-app.js"),
-                import(V + "firebase-auth.js"),
-                import(V + "firebase-firestore.js")
+                import(SDK + "firebase-app.js"),
+                import(SDK + "firebase-auth.js"),
+                import(SDK + "firebase-firestore.js")
             ]);
             var A = m[0], Au = m[1];
             F = m[2];
@@ -343,11 +349,10 @@
                 }
                 if (Object.keys(remoto).length) { if (ya) aplicar(); else programar(); }
             }
-            document.addEventListener("visibilitychange", function () { if (!hiddenSafe()) revisar(true); });
+            document.addEventListener("visibilitychange", function () { if (!document.hidden) revisar(true); });
             window.addEventListener("online", function () { if (active) revisar(false); });
-            function hiddenSafe() { return document.hidden; }
         } catch (e) {
-            console.warn("Pichisoft: datos en la nube no disponibles, se usa solo LocalStorage.", e);
+            console.warn("Pichisoft: error de sincronización:", e && e.code, e && e.message);
             setSyncPill("err", "No se pudo sincronizar");
             resolveReady();
         }
