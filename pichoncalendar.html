@@ -2,6 +2,8 @@
 <html lang="es">
 
 <head>
+    <script src="pichisoft-datos.js?v=4" data-keys="events,bgType,bgColor"></script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>PichonCalendar</title>
@@ -569,6 +571,96 @@
             margin: 0;
             padding: 8px 16px;
         }
+
+        /* ===== CARTEL MINIMALISTA DE SINCRONIZACIÓN ===== */
+        #ps-sync-pill {
+            position: fixed;
+            top: 56px;
+            right: 20px;
+            z-index: 10001;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: #000000;
+            color: #e5e7eb;
+            border: 1px solid #333;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font: 13px/1.3 Georgia, serif;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+            max-width: calc(100vw - 24px);
+            cursor: pointer;
+            transition: opacity .35s ease, transform .35s ease;
+        }
+
+        #ps-sync-pill.on {
+            display: flex;
+        }
+
+        #ps-sync-pill.out {
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+        }
+
+        #ps-sync-pill.ok {
+            border-color: rgba(34, 197, 94, .45);
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        #ps-sync-pill.err {
+            border-color: rgba(239, 68, 68, .5);
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .ps-sp {
+            width: 12px;
+            height: 12px;
+            flex: none;
+            border: 2px solid #555;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: psSpin .75s linear infinite;
+        }
+
+        @keyframes psSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .ps-tick {
+            width: 13px;
+            height: 7px;
+            flex: none;
+            border-left: 2.5px solid #22c55e;
+            border-bottom: 2.5px solid #22c55e;
+            transform: rotate(-45deg) translate(1px, -1px);
+            animation: psTickIn .35s cubic-bezier(.2, 1.4, .4, 1);
+        }
+
+        @keyframes psTickIn {
+            from {
+                opacity: 0;
+                transform: rotate(-45deg) scale(.3);
+            }
+
+            to {
+                opacity: 1;
+                transform: rotate(-45deg) translate(1px, -1px) scale(1);
+            }
+        }
+
+        @media (max-width: 600px) {
+            #ps-sync-pill {
+                top: 54px;
+                right: 10px;
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+        }
     </style>
 </head>
 
@@ -765,11 +857,11 @@
             else if (newMonth < 0) { newMonth = 11; newYear--; }
             showDays(newYear, newMonth);
         }
-
         function openDay(day) {
             currentDay = day;
             const events = getEvents();
-            const key = dateToKey(currentYear, currentMonth, day);
+            const key = dateToKey(day, currentMonth, currentYear);
+
             const ev = events[key] || { title: "", text: "" };
             const hasEvent = !!events[key];
 
@@ -795,7 +887,7 @@
             }
 
             const events = getEvents();
-            const key = dateToKey(currentYear, currentMonth, currentDay);
+            const key = dateToKey(currentDay, currentMonth, currentYear);
             events[key] = { title, text };
             saveEvents(events);
 
@@ -1032,6 +1124,11 @@
         /* ===================== INICIO ===================== */
         applySavedBackground();
         showDays(currentYear, currentMonth);
+        (window.PichisoftDatosReady || Promise.resolve()).then(() => {
+            applySavedBackground();
+            showDays(currentYear, currentMonth);
+        });
+
     </script>
 
     <p
@@ -1039,41 +1136,93 @@
         <a href="https://pichisoft.cc" target="_blank" style="color:#4db8ff; text-decoration: underline;">Pichisoft</a>
     </p>
 
+    <div id="ps-sync-pill" role="status" aria-live="polite"></div>
     <script>
         (function () {
             const CFG = {
                 apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
-                authDomain: "pichisoft.firebaseapp.com",
+                authDomain: "firebaseapp.com",
                 projectId: "pichisoft",
                 storageBucket: "pichisoft.firebasestorage.app",
                 messagingSenderId: "690032082295",
                 appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
                 measurementId: "G-K7HRKR8BJ1"
             };
-            const V = "https://www.gstatic.com/firebasejs/12.3.0/";
+            const V = "https://gstatic.com";
+
+            function setSyncPill(estado, texto) {
+                const el = document.getElementById('ps-sync-pill');
+                if (!el) return;
+                clearTimeout(el._t);
+                el.className = 'on' + (estado === 'ok' ? ' ok' : estado === 'err' ? ' err' : '');
+                if (estado === 'loading') {
+                    el.innerHTML = '<span class="ps-sp"></span><span>' + texto + '</span>';
+                } else if (estado === 'ok') {
+                    el.innerHTML = '<span class="ps-tick"></span><span>Sincronizado</span>';
+                    el._t = setTimeout(() => el.classList.add('out'), 3500);
+                } else {
+                    el.textContent = texto;
+                    el._t = setTimeout(() => el.classList.add('out'), 5000);
+                }
+                el.onclick = () => el.classList.add('out');
+            }
+
+            function getDeviceId() {
+                let id = localStorage.getItem('ps_device_id');
+                if (!id) {
+                    id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+                    localStorage.setItem('ps_device_id', id);
+                }
+                return id;
+            }
 
             (async function () {
                 try {
-                    const [appMod, authMod, firestoreMod] = await Promise.all([
+                    const [appMod, authMod, fs] = await Promise.all([
                         import(V + "firebase-app.js"),
                         import(V + "firebase-auth.js"),
                         import(V + "firebase-firestore.js")
                     ]);
-
-                    const app = appMod.initializeApp(CFG);
+                    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(CFG);
                     const auth = authMod.getAuth(app);
-                    const db = firestoreMod.getFirestore(app);
+                    const db = fs.getFirestore(app);
 
-                    authMod.onAuthStateChanged(auth, (user) => {
+                    authMod.onAuthStateChanged(auth, async (user) => {
                         window.PichisoftFirebase = { auth, db, currentUser: user };
+                        if (!user) return;
+
+                        setSyncPill('loading', 'Sincronizando...');
+                        try {
+                            const devId = getDeviceId();
+                            // 1. Registrar este dispositivo en la cuenta
+                            await fs.setDoc(fs.doc(db, 'users', user.uid, 'devices', devId), {
+                                ua: navigator.userAgent.slice(0, 120),
+                                lastSeen: Date.now()
+                            }, { merge: true });
+
+                            // 2. Verificar si tiene más de un dispositivo con esta cuenta
+                            const devsSnap = await fs.getDocs(fs.collection(db, 'users', user.uid, 'devices'));
+                            if (devsSnap.size <= 1) {
+                                setSyncPill('err', 'No tienes más de un dispositivo con esta cuenta');
+                                return;
+                            }
+
+                            // 3. Esperar a que pichisoft-datos.js termine de sincronizar
+                            await (window.PichisoftDatosReady || Promise.resolve());
+                            setSyncPill('ok', 'Sincronizado');
+                        } catch (err) {
+                            console.error('Sync error:', err);
+                            setSyncPill('err', 'No se pudo sincronizar');
+                        }
                     });
                 } catch (e) {
                     console.error("Firebase error:", e);
+                    setSyncPill('err', 'No se pudo sincronizar');
                 }
             })();
         })();
     </script>
-    <script src="pichisoft-datos.js?v=4" data-keys="events,bgType,bgColor"></script>
+
     <script src="/pichisoft-idiomas.js"></script>
     <script type="module" src="/pichisoft-coins.js"></script>
 </body>
