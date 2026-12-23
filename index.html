@@ -6274,6 +6274,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
         <button class="pf-btn" data-pf="cookies">Cookies</button>
         <button class="pf-btn" data-pf="terminos">Términos de uso</button>
         <button class="pf-btn" data-pf="ayuda">Ayuda</button>
+        <button class="pf-btn" id="pf-acc" type="button" onclick="psAccesibilidad()">Accesibilidad</button>
         <button class="pf-btn" id="pf-consola" type="button">Consola</button>
     </div>
     <div id="ps-cookie-banner" role="dialog" aria-modal="false" aria-label="Aviso de cookies">
@@ -7119,6 +7120,139 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
         })();
     </script>
     <script src="pichisoft-novedades.js?v=23122026" defer></script>
+    <style>
+        body.prem #pf-acc {
+            display: none;
+        }
+
+        html.acc-negrita body * {
+            font-weight: bold !important;
+        }
+
+        html.acc-lineas body :is(p, li, .nv-prev, .nv-art div, .ps-ay-texto) {
+            line-height: 2 !important;
+        }
+
+        html.acc-quieto *,
+        html.acc-quieto *::before,
+        html.acc-quieto *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+
+        body:has(#ps-acc-ov) #pichisoft-topbar {
+            visibility: hidden;
+        }
+
+        #ps-acc-ov {
+            position: fixed;
+            inset: 0;
+            z-index: 1000001;
+            background: rgba(0, 0, 0, .8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        #ps-acc-box {
+            width: min(440px, 100%);
+            max-height: 90vh;
+            overflow: auto;
+            box-sizing: border-box;
+            padding: 22px;
+            border-radius: 16px;
+            background: #141414;
+            color: #f5f5f5;
+            border: 2px solid var(--gold, #d4af37);
+        }
+
+        html.tema-claro #ps-acc-box,
+        body.psc-claro #ps-acc-box {
+            background: #fff;
+            color: #111;
+        }
+
+        #ps-acc-box h2 {
+            margin: 0 0 12px;
+            color: var(--gold2, #f1d98a);
+        }
+
+        #ps-acc-box label {
+            display: block;
+            margin: 12px 0;
+        }
+
+        #ps-acc-box input[type=range] {
+            width: 100%;
+            accent-color: var(--gold, #d4af37);
+        }
+
+        #ps-acc-box button {
+            margin: 10px 8px 0 0;
+        }
+    </style>
+    <script>
+        (function () {
+            const TAM = [
+                ['principal', 'Título principal', 'h1.titulo, h1.titulo .by, .badge-prem'],
+                ['titulos', 'Títulos', 'h1:not(.titulo), h2, .t'],
+                ['subtitulos', 'Subtítulos', 'h3, h4, .acc-h, .cat-h, .psc-h4, .psc-tt'],
+                ['botones', 'Botones', 'button:not(.acc-h, .ps-ob-b), .btn'],
+                ['textos', 'Textos informativos', 'p, li, li a, label, .nm, .nm small, .peq, .cartel, .psc-tx, .psc-row, .ps-ay-texto, .nv-art div']
+            ];
+            const EXTRAS = [['negrita', 'Texto en negrita'], ['lineas', 'Más espacio entre líneas'], ['quieto', 'Reducir animaciones']];
+            let cfg = {}, pendiente = false;
+            try { cfg = JSON.parse(localStorage.getItem('ps_acc')) || {}; } catch (e) { }
+            const originales = new Map();
+
+            function aplicar() {
+                pendiente = false;
+                originales.forEach(([v, p], el) => el.style.setProperty('font-size', v, p));
+                originales.clear();
+                EXTRAS.forEach(([k]) => document.documentElement.classList.toggle('acc-' + k, !!cfg[k]));
+                const nuevos = new Map();
+                TAM.forEach(([k, , sel]) => {
+                    const f = (cfg[k] || 100) / 100;
+                    if (f === 1) return;
+                    document.querySelectorAll(sel).forEach(el => {
+                        if (!nuevos.has(el)) nuevos.set(el, parseFloat(getComputedStyle(el).fontSize) * f);
+                    });
+                });
+                nuevos.forEach((px, el) => {
+                    originales.set(el, [el.style.getPropertyValue('font-size'), el.style.getPropertyPriority('font-size')]);
+                    el.style.setProperty('font-size', px + 'px', 'important');
+                });
+            }
+            const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(aplicar); } };
+            const guardar = () => { localStorage.setItem('ps_acc', JSON.stringify(cfg)); pedir(); };
+
+            window.psAccesibilidad = function () {
+                if (document.getElementById('ps-acc-ov')) return;
+                const o = document.createElement('div');
+                o.id = 'ps-acc-ov';
+                o.innerHTML = '<div id="ps-acc-box" role="dialog" aria-modal="true"><h2>Accesibilidad</h2>' +
+                    TAM.map(([k, n]) => `<label>${n}: <b>${cfg[k] || 100}%</b><input type="range" min="80" max="160" step="10" data-k="${k}" value="${cfg[k] || 100}"></label>`).join('') +
+                    EXTRAS.map(([k, n]) => `<label><input type="checkbox" data-k="${k}" ${cfg[k] ? 'checked' : ''}> ${n}</label>`).join('') +
+                    '<button type="button" class="btn" id="acc-reset">Restablecer</button><button type="button" class="btn" id="acc-cerrar">Cerrar</button></div>';
+                document.body.appendChild(o);
+                o.querySelectorAll('input').forEach(i => i.onchange = () => {
+                    cfg[i.dataset.k] = i.type === 'checkbox' ? i.checked : +i.value;
+                    if (i.type === 'range') i.parentNode.querySelector('b').textContent = i.value + '%';
+                    guardar();
+                });
+                o.querySelector('#acc-reset').onclick = () => { cfg = {}; guardar(); o.remove(); psAccesibilidad(); };
+                o.querySelector('#acc-cerrar').onclick = () => o.remove();
+                o.onclick = e => { if (e.target === o) o.remove(); };
+            };
+
+            new MutationObserver(pedir).observe(document.body, { childList: true, subtree: true });
+            new MutationObserver(pedir).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            addEventListener('resize', pedir);
+            addEventListener('load', pedir);
+            pedir();
+        })();
+    </script>
 </body>
 
 </html>
