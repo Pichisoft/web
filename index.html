@@ -3239,6 +3239,41 @@ base-uri 'self'; form-action 'self'">
                 font-size: .72rem !important;
             }
         }
+
+        /* ===== QUITAR DESTELLO AZUL Y SELECCIÓN DE TEXTO AL TOCAR BOTONES EN TELÉFONO ===== */
+        button,
+        a,
+        [role="button"],
+        input[type="button"],
+        input[type="submit"],
+        input[type="checkbox"],
+        input[type="radio"],
+        select,
+        label,
+        .app,
+        .app-l,
+        .acc-h,
+        .grip,
+        .pf-btn,
+        .pf-close,
+        .pm-opt,
+        .pm-col,
+        .ps-ob-b,
+        .ps-copyright,
+        .psc-buy,
+        .psc-eq-btn,
+        .psc-x,
+        .psi-it,
+        .psi-x,
+        .pcm-x,
+        .estrellas,
+        .estrellas span,
+        .titulo {
+            -webkit-tap-highlight-color: transparent !important;
+            -webkit-touch-callout: none !important;
+            user-select: none !important;
+            -webkit-user-select: none !important;
+        }
     </style>
 
     <div id="ps-load" role="status">
