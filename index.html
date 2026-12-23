@@ -2945,6 +2945,43 @@ base-uri 'self'; form-action 'self'">
             border-color: #7a5200 !important;
             color: #111827 !important;
         }
+
+        @media (max-width: 600px) {
+            .nav-marco {
+                gap: 6px;
+                padding: 7px 10px 5px;
+                border-radius: 12px;
+            }
+
+            .nav-arbol {
+                width: 22px;
+                height: 32px;
+            }
+
+            .nav-arbol .copa::before {
+                border-left-width: 11px;
+                border-right-width: 11px;
+                border-bottom-width: 11px;
+            }
+
+            .nav-arbol .copa::after {
+                bottom: 11px;
+                border-left-width: 8px;
+                border-right-width: 8px;
+                border-bottom-width: 9px;
+                filter: drop-shadow(0 -7px 0 #146b36);
+            }
+
+            html.navidad .titulo {
+                font-size: 1.25rem;
+            }
+
+            #pf-share-btn {
+                right: 8px !important;
+                padding: 4px 9px !important;
+                font-size: .72rem !important;
+            }
+        }
     </style>
 
     <div id="ps-load" role="status">
