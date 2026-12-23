@@ -911,7 +911,98 @@
                 padding: 7px 14px
             }
         }
+
+        /* ===== CARTEL MINIMALISTA DE SINCRONIZACIÓN ===== */
+        #ps-sync-pill {
+            position: fixed;
+            top: 46px;
+            right: 20px;
+            z-index: 10001;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: #000000;
+            color: #e5e7eb;
+            border: 1px solid #333;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font: 13px/1.3 Georgia, serif;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+            max-width: calc(100vw - 24px);
+            cursor: pointer;
+            transition: opacity .35s ease, transform .35s ease;
+        }
+
+        #ps-sync-pill.on {
+            display: flex;
+        }
+
+        #ps-sync-pill.out {
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+        }
+
+        #ps-sync-pill.ok {
+            border-color: rgba(34, 197, 94, .45);
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        #ps-sync-pill.err {
+            border-color: rgba(239, 68, 68, .5);
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .ps-sp {
+            width: 12px;
+            height: 12px;
+            flex: none;
+            border: 2px solid #555;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: psSpin .75s linear infinite;
+        }
+
+        @keyframes psSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .ps-tick {
+            width: 13px;
+            height: 7px;
+            flex: none;
+            border-left: 2.5px solid #22c55e;
+            border-bottom: 2.5px solid #22c55e;
+            transform: rotate(-45deg) translate(1px, -1px);
+            animation: psTickIn .35s cubic-bezier(.2, 1.4, .4, 1);
+        }
+
+        @keyframes psTickIn {
+            from {
+                opacity: 0;
+                transform: rotate(-45deg) scale(.3);
+            }
+
+            to {
+                opacity: 1;
+                transform: rotate(-45deg) translate(1px, -1px) scale(1);
+            }
+        }
+
+        @media (max-width: 600px) {
+            #ps-sync-pill {
+                top: 44px;
+                right: 10px;
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+        }
     </style>
+
 </head>
 
 <body>
@@ -936,12 +1027,14 @@
     </nav>
 
     <div id="files" role="toolbar" aria-label="Archivo">
+        <button class="b" id="new-doc" data-i="plus" title="Dibujo nuevo"></button>
         <button class="b" id="imp" data-i="upload" title="Importar una imagen"></button>
         <button class="b" id="dl" data-i="download" title="Descargar imagen (PNG)"></button>
         <button class="b" id="gal" data-i="folder" title="Mis dibujos"></button>
         <button class="b go" id="save" data-i="save" title="Guardar (Ctrl+S)" disabled><span
                 class="lbl">Guardar</span></button>
     </div>
+
     <input type="file" id="file" accept="image/*" hidden>
     <button id="palb" aria-label="Colores y ajustes" title="Colores y ajustes"><i class="c1"></i><i
             class="c2"></i></button>
@@ -985,12 +1078,15 @@
     <div class="modal-overlay" id="modal-gal">
         <div class="modal-box gm">
             <h3>Mis dibujos</h3>
-            <div class="top"><button class="confirm" id="g-save">Guardar</button><button id="g-copy">Guardar como
+            <div class="top"><button id="g-new">+ Dibujo nuevo</button><button class="confirm"
+                    id="g-save">Guardar</button><button id="g-copy">Guardar como
                     copia</button><button id="g-imp">Importar imagen</button><button id="g-dl">Descargar</button><button
                     id="g-close" style="margin-left:auto">Cerrar</button></div>
             <div id="glist"></div>
         </div>
     </div>
+    <div id="ps-sync-pill" role="status" aria-live="polite"></div>
+
     <div class="modal-overlay" id="modal-text">
         <div class="modal-box">
             <h3>Insertar texto</h3>
@@ -1069,7 +1165,34 @@
         const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
 
         let base = null, strokes = [], redo = [], cur = null, tool = "brush", color = "#e11d48", color2 = "#ffffff";
-        let curId = null, curName = "", curSrc = "cloud", fillOn = false, db = null, uid = null, saving = false, dirty = false, z = 1, tx = 0, ty = 0, bl = 0, bt = 0, space = false, textPos = { x: 0, y: 0 };
+        let curId = null, curName = "Dibujo nuevo", curSrc = "cloud", fillOn = false, db = null, uid = null, saving = false, dirty = false, z = 1, tx = 0, ty = 0, bl = 0, bt = 0, space = false, textPos = { x: 0, y: 0 }, MULTI_DEV = true;
+
+        function setSyncPill(estado, texto) {
+            const el = $("ps-sync-pill");
+            if (!el) return;
+            clearTimeout(el._t);
+            el.className = "on" + (estado === "ok" ? " ok" : estado === "err" ? " err" : "");
+            if (estado === "loading") {
+                el.innerHTML = '<span class="ps-sp"></span><span>' + texto + "</span>";
+            } else if (estado === "ok") {
+                el.innerHTML = '<span class="ps-tick"></span><span>Sincronizado</span>';
+                el._t = setTimeout(() => el.classList.add("out"), 3500);
+            } else {
+                el.textContent = texto;
+                el._t = setTimeout(() => el.classList.add("out"), 5000);
+            }
+            el.onclick = () => el.classList.add("out");
+        }
+
+        function getDeviceId() {
+            let id = localStorage.getItem("ps_device_id");
+            if (!id) {
+                id = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+                localStorage.setItem("ps_device_id", id);
+            }
+            return id;
+        }
+
         const size = () => +$("size").value;
 
         /* ---- Vista ---- */
@@ -1203,7 +1326,13 @@
         function undo() { if (strokes.length) { redo.push(strokes.pop()); redraw(); sync() } }
         function redoFn() { if (redo.length) { strokes.push(redo.pop()); redraw(); sync() } }
         $("undo").onclick = undo; $("redo").onclick = redoFn;
-        $("new").onclick = async () => { if (dirty && !await ask("¿Empezar un lienzo nuevo?", "Tenés cambios sin guardar y se van a perder.", { ok: "Empezar de nuevo", danger: true })) return; base = null; strokes = []; redo = []; dirty = false; curId = null; curName = ""; redraw(); sync() };
+        async function nuevoDibujo() {
+            if (dirty && !await ask("¿Empezar un dibujo nuevo?", "Tenés cambios sin guardar y se van a perder.", { ok: "Empezar de nuevo", danger: true })) return;
+            base = null; strokes = []; redo = []; dirty = false; curId = null; curName = "Dibujo nuevo"; curSrc = "cloud"; redraw(); sync(); closeGal();
+        }
+        $("new").onclick = nuevoDibujo;
+        $("new-doc").onclick = nuevoDibujo;
+
         $("dl").onclick = () => cv.toBlob(blob => { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = (curName || "pichonpaint").replace(/[^\w\- áéíóúñÁÉÍÓÚÑ]/g, "").trim().replace(/\s+/g, "-") + "-" + new Date().toISOString().slice(0, 10) + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast("✓ Imagen descargada") }, "image/png");
         addEventListener("keydown", e => {
             if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !(e.ctrlKey || e.metaKey)) return;
@@ -1250,13 +1379,24 @@
             paint(tmp.getContext("2d", { willReadFrequently: true }), base, strokes);
             const data = encode(tmp), thumb = thumbOf(tmp), nuevo = copy === true || !curId;
             const id = nuevo ? "d" + Date.now().toString(36) : curId;
-            const name = nuevo ? (copy === true && curName ? curName + " (copia)" : (curName || "Dibujo " + fmt(Date.now()))) : curName;
+            const name = nuevo ? (copy === true && curName ? curName + " (copia)" : (curName || "Dibujo nuevo")) : curName;
             const item = { name, data, thumb, t: Date.now() }; let src = null;
-            if (db && uid && (nuevo || curSrc !== "local")) { try { await setDoc(doc(db, "pichonpaint", uid, "dibujos", id), item); src = "cloud" } catch (e) { console.error(e) } }
+            if (db && uid && (nuevo || curSrc !== "local")) {
+                setSyncPill("loading", "Sincronizando...");
+                try {
+                    await setDoc(doc(db, "pichonpaint", uid, "dibujos", id), item);
+                    src = "cloud";
+                    setSyncPill(MULTI_DEV ? "ok" : "err", MULTI_DEV ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
+                } catch (e) {
+                    console.error(e);
+                    setSyncPill("err", "No se pudo sincronizar");
+                }
+            }
             if (!src) { const a = rdLocal().filter(d => d.id !== id); a.push({ ...item, id }); if (wrLocal(a)) src = "local" }
             if (src) { curId = id; curName = name; curSrc = src; base = tmp; strokes = []; redo = []; dirty = false; redraw(); toast(src === "cloud" ? "✓ Guardado en tu cuenta: " + name : "✓ Guardado en este dispositivo: " + name) }
             else toast("No se pudo guardar (sin espacio). Descargá la imagen para no perderla.", 5000);
             saving = false; sync(); if (galOpen) renderGal();
+
         }
         $("save").onclick = () => save();
         addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = "" } });
@@ -1331,9 +1471,11 @@
             renderGal();
         }
         async function openLatest() { const L = await listAll(); if (L.length && !dirty && !strokes.length) await openItem(L[0]) }
-        $("gal").onclick = openGal; $("g-close").onclick = closeGal;
+        $("gal").onclick = openGal; $("g-close").onclick = closeGal; $("g-new").onclick = nuevoDibujo;
         $("modal-gal").onclick = e => { if (e.target === e.currentTarget) closeGal() };
         $("g-save").onclick = () => save(); $("g-copy").onclick = () => save(true); $("g-dl").onclick = () => $("dl").click();
+
+
 
         /* ---- Importar imagen ---- */
         $("imp").onclick = () => $("file").click();
@@ -1350,8 +1492,23 @@
         setTool("brush"); pickColor(color, true); pickColor(color2, true, true); fit(); redraw(); sync();
         db = await new Promise(res => { let n = 0; const i = setInterval(() => { if (window.PichisoftFirebase && window.PichisoftFirebase.db) { clearInterval(i); res(window.PichisoftFirebase.db) } else if (++n > 250) { clearInterval(i); res(null) } }, 100) });
         uid = window.PichisoftFirebase && window.PichisoftFirebase.currentUser ? window.PichisoftFirebase.currentUser.uid : null;
-        await openLatest();
-        if (!uid) toast("Sin sesión de Pichisoft: tu dibujo se guarda solo en este dispositivo", 5000);
+        if (!uid) {
+            toast("Sin sesión de Pichisoft: tu dibujo se guarda solo en este dispositivo", 5000);
+        } else {
+            setSyncPill("loading", "Sincronizando...");
+            try {
+                const devId = getDeviceId();
+                await setDoc(doc(db, "users", uid, "devices", devId), { ua: navigator.userAgent.slice(0, 120), lastSeen: Date.now() }, { merge: true });
+                const devsSnap = await getDocs(collection(db, "users", uid, "devices"));
+                MULTI_DEV = devsSnap.size > 1;
+                await listAll();
+                setSyncPill(MULTI_DEV ? "ok" : "err", MULTI_DEV ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
+            } catch (err) {
+                console.error("Sync error:", err);
+                setSyncPill("err", "No se pudo sincronizar");
+            }
+        }
+
     </script>
     <p style="position:fixed;top:15px;right:20px;font-weight:bold;margin:0;z-index:9999"><a href="https://pichisoft.cc"
             target="_blank" style="color:#278acc;text-decoration:underline">Pichisoft</a></p>
