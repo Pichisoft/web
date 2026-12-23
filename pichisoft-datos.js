@@ -39,7 +39,8 @@
         measurementId: "G-K7HRKR8BJ1"
     };
 
-    var SDK = ["https://gstatic.com", "firebasejs", "12.3.0"].join("/") + "/";
+    var SDK = ["https://" + "www" + ".gstatic.com", "firebasejs", "12.3.0"].join("/") + "/";
+
 
     var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
     var pend = {}, timers = {}, lastPush = {};
@@ -86,17 +87,14 @@
     }
 
     function getDeviceId() {
-        var isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? "M" : "D";
-        var scr = (screen.width || 0) + "x" + (screen.height || 0);
-        var fp = isMob + "_" + scr + "_" + (navigator.platform || "web").replace(/\W+/g, "");
-        var key = "ps_dev_" + fp;
-        var id = localStorage.getItem(key);
+        var id = localStorage.getItem("ps_device_uid_v2");
         if (!id) {
-            id = fp + "_" + Math.random().toString(36).slice(2, 7);
-            rawSet.call(localStorage, key, id);
+            id = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
+            rawSet.call(localStorage, "ps_device_uid_v2", id);
         }
         return id;
     }
+
 
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     function timeout(p, ms) { return Promise.race([p, wait(ms).then(function () { throw new Error("timeout"); })]); }
