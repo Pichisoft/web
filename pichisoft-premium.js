@@ -167,14 +167,19 @@ body.prem.vista-orig #pPremium {
 }
 
 .acc {
-    background: linear-gradient(180deg, #1b1b1b, #131313);
+    background: #171717;
     border: 1px solid var(--line);
     border-radius: 16px;
-    overflow: hidden;
     margin-bottom: 14px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
     user-select: none;
 }
+.acc > .acc-h {
+    border-radius: 15px;
+}
+.acc.open > .acc-h {
+    border-radius: 15px 15px 0 0;
+}
+
 
 .acc-h {
     width: 100%;
@@ -313,12 +318,11 @@ body.prem.vista-orig #pPremium {
 }
 
 .flat {
-    background: linear-gradient(180deg, #1b1b1b, #131313);
+    background: #171717;
     border: 1px solid var(--line);
     border-radius: 16px;
     padding: 6px 16px 18px;
     margin: 0;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
     user-select: none;
 }
 
@@ -449,21 +453,21 @@ body.prem.vista-orig #pPremium {
     align-items: center;
     justify-content: flex-start;
     gap: 7px;
-    background: linear-gradient(180deg, #232323, #191919);
+    background: #1d1d1d;
     border: 1px solid #2d2d2d;
     border-radius: 16px;
     padding: 16px 8px 10px;
     user-select: none;
     -webkit-user-select: none;
-    transition: border-color .15s, transform .15s, box-shadow .15s
+    transition: border-color .12s ease, transform .12s ease
 }
 
 .app:hover {
     border-color: var(--gold);
     transform: translateY(-3px);
-    box-shadow: 0 10px 22px rgba(0, 0, 0, .45);
     user-select: none;
 }
+
 
 .app.moviendo {
     opacity: .3;
@@ -556,23 +560,22 @@ body.arrastrando {
     width: 56px;
     height: 56px;
     border-radius: 16px;
-    overflow: hidden;
     font: bold 1.7rem Georgia, "Times New Roman", serif;
     color: #fff;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, .35);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 14px rgba(0, 0, 0, .4);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
     user-select: none;
 }
-
 .ico img {
-    position: absolute;
-    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
+    border-radius: inherit;
     object-fit: cover;
     -webkit-user-drag: none;
     user-select: none;
 }
+
+
 
 .nm {
     display: block;
@@ -616,32 +619,41 @@ body.vista-lista .lista-p {
     gap: 7px;
     user-select: none;
 }
-
 body.vista-lista .lista:empty {
     min-height: 46px;
     border-radius: 10px;
     user-select: none;
 }
-
 body.vista-lista .app {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: flex-start;
-    gap: 6px 10px;
+    gap: 10px;
     background: #202020;
     border-radius: 10px;
     padding: 11px 12px;
     font-size: .95rem;
+    contain: none;
+    transition: border-color .08s linear, background-color .08s linear;
     user-select: none;
 }
-
 body.vista-lista .app:hover {
     transform: none;
     box-shadow: none;
-    background: #242220;
+    background: #26231e;
     user-select: none;
 }
+body.vista-lista .estrellas span {
+    transition: none !important;
+}
+@media (max-width: 600px) {
+    body.vista-lista .app {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+    }
+}
+
 
 body.vista-lista .grip {
     position: relative;
@@ -1545,19 +1557,15 @@ body.vista-optimizada #ps-obar {
     background: linear-gradient(transparent, var(--line-s, rgba(212,175,55,.55)), transparent);
 }
 
-/* Título centrado con brillo */
+/* Título centrado con degradado dorado */
 body.vista-optimizada h1.titulo {
     display: flex; flex-direction: column; align-items: center; text-align: center;
     padding-right: 0 !important;
     margin: 6px 0 4px; font-size: clamp(1.65rem, 7.5vw, 2.6rem); line-height: 1.1; letter-spacing: 1.5px;
-    background: linear-gradient(100deg, var(--gold, #d4af37) 0%, var(--gold2, #f1d98a) 22%, #fff 38%, var(--gold2, #f1d98a) 52%, var(--gold, #d4af37) 74%, var(--gold2, #f1d98a) 100%);
-    background-size: 220% 100%;
+    background: linear-gradient(100deg, var(--gold, #d4af37) 0%, var(--gold2, #f1d98a) 35%, #fff 50%, var(--gold2, #f1d98a) 65%, var(--gold, #d4af37) 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 0 14px color-mix(in srgb, var(--gold, #d4af37) 45%, transparent));
-    animation: ps-brillo 7s linear infinite;
 }
-@keyframes ps-brillo { 0% { background-position: 120% 0; } 100% { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) { body.vista-optimizada h1.titulo { animation: none; } }
+
 body.vista-optimizada h1.titulo .by { display: none; }
 
 /* VERSIÓN PREMIUM debajo del título */
@@ -1609,7 +1617,20 @@ body.vista-optimizada .app::before {
 body.vista-optimizada .app:hover {
     border-color: var(--gold, #d4af37);
     box-shadow: 0 12px 26px rgba(0,0,0,.5), 0 0 18px color-mix(in srgb, var(--gold, #d4af37) 28%, transparent);
+}body.vista-optimizada .app {
+    min-height: 160px; padding: 20px 10px 12px; gap: 8px; border-radius: 18px;
+    background: #1c1c1c;
+    border: 1px solid #2f2f2f;
 }
+body.vista-optimizada .app {
+    border-top: 2px solid color-mix(in srgb, var(--gold, #d4af37) 55%, #2f2f2f);
+}
+
+body.vista-optimizada .app:hover {
+    border-color: var(--gold, #d4af37);
+    background: #23211a;
+}
+
 body.vista-optimizada .grip { top: 9px; left: 9px; }
 body.vista-optimizada .nm { font-size: .86rem; }
 body.vista-optimizada .nm small { font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold, #d4af37); opacity: .85; }
@@ -1852,11 +1873,12 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         ic.textContent = a.n.charAt(6).toUpperCase();
         const src = a.i || LOGO;
         if (src) {
-            const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.draggable = false;
-            im.onload = () => { ic.style.background = '#1a1a1a'; ic.style.color = 'transparent'; ic.style.textShadow = 'none'; };
+            const im = document.createElement('img'); im.alt = ''; im.draggable = false;
+            im.onload = () => { ic.style.background = 'none'; ic.textContent = ''; ic.append(im); };
             im.onerror = () => im.remove();
-            im.src = src; ic.append(im);
+            im.src = src;
         }
+
         const nm = document.createElement('span'); nm.className = 'nm';
         nm.innerHTML = '<small>Pichon</small>'; nm.append(a.n.slice(6));
         l.append(ic, nm); d.append(l);
@@ -2318,7 +2340,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
         o.querySelectorAll('.sw').forEach(s => {
             s.checked = !!cfg[s.dataset.k];
             s.onchange = () => {
-                cfg[s.dataset.k] = s.checked; if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else setDev('cfg', cfg);
+                cfg[s.dataset.k] = s.checked; if (window.psPreviewPrem) window._pvCfg = { ...cfg }; else setDev('cfg', cfg);
                 window.dispatchEvent(new Event('pichonapps:prefs'));
                 window.PichiCoins && window.PichiCoins.evento('config');
                 if (s.dataset.k === 'carteles' && s.checked) cerrados.clear(); /* al reactivar, vuelven todos */
@@ -2354,6 +2376,7 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
     // --- SISTEMA DE RATINGS ---
     const RATING_CACHE = {};
     async function cargarRating(appId, container, retries = 10) {
+        const fb = window.PichisoftFirebase; if (!fb) return;
         if (RATING_CACHE[appId] && RATING_CACHE[appId].prom !== undefined) {
             container.innerHTML = `<span style="color:var(--gold);">★</span> ${RATING_CACHE[appId].prom}`;
             container.title = RATING_CACHE[appId].count + ' votos';
@@ -2409,11 +2432,11 @@ body.vista-optimizada .app > .tags { align-self: center; justify-content: center
             })();
         }
 
+        cont.onmouseleave = () => paint(userRating);
         for (let i = 1; i <= 5; i++) {
             const star = document.createElement('span');
             star.textContent = '★';
             star.style.color = '#555';
-            star.style.transition = 'color 0.2s';
             star.onmouseenter = () => paint(i);
             star.onmouseleave = () => paint(userRating);
             star.onclick = (e) => {
