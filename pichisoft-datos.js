@@ -1,11 +1,6 @@
 /* Pichisoft - guarda los datos de la app en tu cuenta (si hay sesión).
    Uso:
-   <script src="pichisoft-datos.js" data-keys="clave1,clave2"></script>
-   Expone:
-   - window.PichisoftDatosReady : Promise que se resuelve cuando terminó la
-     primera sincronización (hay que esperarla ANTES de leer/crear el vault).
-   - window.PichisoftFlush()    : Promise que se resuelve cuando los cambios
-     pendientes ya se subieron a la nube (usar antes de recargar/cerrar sesión). */
+   <script src="pichisoft-datos.js" data-keys="clave1,clave2"></script> */
 (function () {
     var me = document.currentScript;
     var KEYS = ((me && me.dataset.keys) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
@@ -32,29 +27,30 @@
     var remoto = {}, idleT = null;
     var multiDev = false;
 
-    /* ---------- Cartel minimalista de sincronización ---------- */
+    /* ---------- Cartel minimalista exclusivo (evita que los scripts viejos lo pisen) ---------- */
     var pillTimer = null;
     function ensurePillUI() {
-        if (!document.getElementById("ps-sync-pill-css")) {
+        if (!document.getElementById("ps-datos-pill-css")) {
             var st = document.createElement("style");
-            st.id = "ps-sync-pill-css";
+            st.id = "ps-datos-pill-css";
             st.textContent =
-                "#ps-sync-pill{position:fixed;top:52px;right:20px;z-index:2147483640;display:none;align-items:center;gap:8px;background:#000;color:#e5e7eb;border:1px solid #333;border-radius:999px;padding:7px 14px;font:13px/1.3 Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.55);max-width:calc(100vw - 24px);cursor:pointer;transition:opacity .35s ease,transform .35s ease}" +
-                "#ps-sync-pill.on{display:flex}" +
-                "#ps-sync-pill.out{opacity:0;transform:translateY(-8px);pointer-events:none}" +
-                "#ps-sync-pill.ok{border-color:rgba(34,197,94,.45);color:#22c55e;font-weight:bold}" +
-                "#ps-sync-pill.err{border-color:rgba(239,68,68,.5);color:#ef4444;font-weight:bold}" +
-                ".ps-sp{width:12px;height:12px;flex:none;border:2px solid #555;border-top-color:#fff;border-radius:50%;animation:psSpin .75s linear infinite}" +
-                "@keyframes psSpin{to{transform:rotate(360deg)}}" +
-                ".ps-tick{width:13px;height:7px;flex:none;border-left:2.5px solid #22c55e;border-bottom:2.5px solid #22c55e;transform:rotate(-45deg) translate(1px,-1px);animation:psTickIn .35s cubic-bezier(.2,1.4,.4,1)}" +
-                "@keyframes psTickIn{from{opacity:0;transform:rotate(-45deg) scale(.3)}to{opacity:1;transform:rotate(-45deg) translate(1px,-1px) scale(1)}}" +
-                "@media(max-width:600px){#ps-sync-pill{top:48px;right:10px;font-size:12px;padding:6px 12px}}";
+                "#ps-sync-pill{display:none!important}" +
+                "#ps-datos-pill{position:fixed;top:52px;right:20px;z-index:2147483647;display:none;align-items:center;gap:8px;background:#000;color:#e5e7eb;border:1px solid #333;border-radius:999px;padding:7px 14px;font:13px/1.3 Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.55);max-width:calc(100vw - 24px);cursor:pointer;transition:opacity .35s ease,transform .35s ease}" +
+                "#ps-datos-pill.on{display:flex}" +
+                "#ps-datos-pill.out{opacity:0;transform:translateY(-8px);pointer-events:none}" +
+                "#ps-datos-pill.ok{border-color:rgba(34,197,94,.45);color:#22c55e;font-weight:bold}" +
+                "#ps-datos-pill.err{border-color:rgba(239,68,68,.5);color:#ef4444;font-weight:bold}" +
+                ".psd-sp{width:12px;height:12px;flex:none;border:2px solid #555;border-top-color:#fff;border-radius:50%;animation:psdSpin .75s linear infinite}" +
+                "@keyframes psdSpin{to{transform:rotate(360deg)}}" +
+                ".psd-tick{width:13px;height:7px;flex:none;border-left:2.5px solid #22c55e;border-bottom:2.5px solid #22c55e;transform:rotate(-45deg) translate(1px,-1px);animation:psdTickIn .35s cubic-bezier(.2,1.4,.4,1)}" +
+                "@keyframes psdTickIn{from{opacity:0;transform:rotate(-45deg) scale(.3)}to{opacity:1;transform:rotate(-45deg) translate(1px,-1px) scale(1)}}" +
+                "@media(max-width:600px){#ps-datos-pill{top:48px;right:10px;font-size:12px;padding:6px 12px}}";
             (document.head || document.documentElement).appendChild(st);
         }
-        var el = document.getElementById("ps-sync-pill");
+        var el = document.getElementById("ps-datos-pill");
         if (!el && document.body) {
             el = document.createElement("div");
-            el.id = "ps-sync-pill";
+            el.id = "ps-datos-pill";
             el.setAttribute("role", "status");
             el.setAttribute("aria-live", "polite");
             el.onclick = function () { el.classList.add("out"); };
@@ -64,7 +60,7 @@
     }
 
     function setSyncPill(estado, texto) {
-        if (!KEYS.length) return; // En index.html (sin data-keys) registra dispositivo silenciosamente sin mostrar cartel
+        if (!KEYS.length) return;
         if (!document.body) {
             document.addEventListener("DOMContentLoaded", function () { setSyncPill(estado, texto); }, { once: true });
             return;
@@ -74,9 +70,9 @@
         clearTimeout(pillTimer);
         el.className = "on" + (estado === "ok" ? " ok" : estado === "err" ? " err" : "");
         if (estado === "loading") {
-            el.innerHTML = '<span class="ps-sp"></span><span>' + (texto || "Sincronizando...") + '</span>';
+            el.innerHTML = '<span class="psd-sp"></span><span>' + (texto || "Sincronizando...") + '</span>';
         } else if (estado === "ok") {
-            el.innerHTML = '<span class="ps-tick"></span><span>Sincronizado</span>';
+            el.innerHTML = '<span class="psd-tick"></span><span>Sincronizado</span>';
             pillTimer = setTimeout(function () { el.classList.add("out"); }, 3500);
         } else {
             el.textContent = texto || "No se pudo sincronizar";
@@ -178,7 +174,7 @@
         };
     }
 
-    /* ---------- Registrar dispositivo global de la cuenta ---------- */
+    /* ---------- Registrar dispositivo en users/{uid}/data/ps_devices ---------- */
     async function registrarYComprobarDispositivos() {
         var devId = getDeviceId();
         var devRef = F.doc(db, "users", uid, "data", "ps_devices");
@@ -297,7 +293,11 @@
     /* ---------- Arranque ---------- */
     (async function () {
         try {
-            var m = await Promise.all([import(V + "firebase-app.js"), import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")]);
+            var m = await Promise.all([
+                import(V + "firebase-app.js"),
+                import(V + "firebase-auth.js"),
+                import(V + "firebase-firestore.js")
+            ]);
             var A = m[0], Au = m[1];
             F = m[2];
             var app = A.getApps().length ? A.getApp() : A.initializeApp(CFG);
