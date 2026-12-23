@@ -163,7 +163,7 @@ body:has(.nv) #pichisoft-topbar{visibility:hidden}
         h.append(el('h1', '', 'Novedades en Pichisoft'), el('p', 'nv-desc', DESC));
         if (admin()) h.append(btn('Publicar novedad', () => editor()));
         panel.append(h, el('div', 'nv-filtros'), z); filtros();
-        try { await cargar(); pintarLista(); }
+        try { if (!lista.length) await cargar(); pintarLista(); }
         catch (e) { console.error(e); z.textContent = 'No se pudieron cargar las novedades. Volvé atrás e intentá de nuevo.'; }
     }
 
@@ -206,9 +206,9 @@ body:has(.nv) #pichisoft-topbar{visibility:hidden}
             if (!file.files[0]) return;
             const im = new Image(), url = URL.createObjectURL(file.files[0]);
             im.onload = () => {
-                const k = Math.min(1, 1100 / Math.max(im.width, im.height)), c = el('canvas');
+                const k = Math.min(1, 800 / Math.max(im.width, im.height)), c = el('canvas');
                 c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-                img = c.toDataURL('image/jpeg', .8); estado.textContent = 'Foto lista.'; URL.revokeObjectURL(url);
+                img = c.toDataURL('image/jpeg', .7); estado.textContent = 'Foto lista.'; URL.revokeObjectURL(url);
             };
             const r = new FileReader(); r.onload = () => im.src = r.result; r.readAsDataURL(file.files[0]);
         };
