@@ -1102,10 +1102,11 @@ body.psc-neon-global .pcm-fab:hover {
 
         if (nuevo && nuevo === uid && (modo === 'cuenta' || modo === 'cargando')) { actualizarBoton(); return; }
         if (!nuevo && !uid && modo === 'invitado') { actualizarBoton(); return; }
-        if (uid && modo === 'cuenta') {                // cierre de sesión: se deja una copia como invitado
+        if (uid && modo === 'cuenta') {
             flush();
-            lsSet('psc_guest', { ...snapshotLocal(), fromUid: uid });
+            lsSet('psc_guest', vacioGuest());
         }
+
         uid = nuevo;
         if (!nuevo) {
             detenerSnap(); sucio = false;
