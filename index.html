@@ -2946,6 +2946,148 @@ base-uri 'self'; form-action 'self'">
             color: #111827 !important;
         }
 
+        /* ===== FIX: "DESACTIVAR PREMIUM" EN MODO CLARO (Gana sobre los bronces/dorados) ===== */
+        html.tema-claro body.sin-dorado,
+        html.tema-claro:has(body.sin-dorado) {
+            --gold: #4b5563 !important;
+            --gold2: #111827 !important;
+            --gold-rgb: 75, 85, 99 !important;
+            --on-gold: #ffffff !important;
+            --line: rgba(75, 85, 99, 0.35) !important;
+            --line-s: rgba(75, 85, 99, 0.55) !important;
+        }
+
+        /* Botón PichiCoins, paneles, footer, copyright y links en Modo Claro + Sin Dorado */
+        html.tema-claro body.sin-dorado #psc-btn,
+        html.tema-claro body.sin-dorado .ps-copyright,
+        html.tema-claro body.sin-dorado .pf-footer,
+        html.tema-claro body.sin-dorado .pf-card,
+        html.tema-claro body.sin-dorado #pf-share-box,
+        html.tema-claro body.sin-dorado .psi-card,
+        html.tema-claro body.sin-dorado .pcm-card,
+        html.tema-claro body.sin-dorado .pcm-dlg,
+        html.tema-claro body.sin-dorado #pai-modal .pai-card,
+        html.tema-claro body.sin-dorado .pai-side,
+        html.tema-claro body.sin-dorado .pai-dlgb,
+        html.tema-claro body.sin-dorado .ps-con-card,
+        html.tema-claro body.sin-dorado .psc-card,
+        html.tema-claro body.sin-dorado .ps-dlg,
+        html.tema-claro body.sin-dorado .box,
+        html.tema-claro body.sin-dorado .rt-box,
+        html.tema-claro body.sin-dorado #ps-onb-btn,
+        html.tema-claro body.sin-dorado #ps-prev-prem-btn,
+        html.tema-claro body.sin-dorado .pm-opt.on,
+        html.tema-claro body.sin-dorado .pm-col.on,
+        html.tema-claro body.sin-dorado .psi-it.on,
+        html.tema-claro body.sin-dorado .psc-item.own {
+            border-color: #4b5563 !important;
+        }
+
+        html.tema-claro body.sin-dorado #psc-btn,
+        html.tema-claro body.sin-dorado .pf-btn,
+        html.tema-claro body.sin-dorado .pf-header h2,
+        html.tema-claro body.sin-dorado .pf-body h3,
+        html.tema-claro body.sin-dorado .pf-body p strong,
+        html.tema-claro body.sin-dorado .pf-body a,
+        html.tema-claro body.sin-dorado .ps-copyright-link,
+        html.tema-claro body.sin-dorado #pichisoft-topbar>*,
+        html.tema-claro body.sin-dorado #ps-stats,
+        html.tema-claro body.sin-dorado #ps-onb-btn,
+        html.tema-claro body.sin-dorado #ps-prev-prem-btn,
+        html.tema-claro body.sin-dorado .pm-back,
+        html.tema-claro body.sin-dorado .cat-h,
+        html.tema-claro body.sin-dorado .p-pre,
+        html.tema-claro body.sin-dorado .psc-hd h2,
+        html.tema-claro body.sin-dorado .psc-h4,
+        html.tema-claro body.sin-dorado .psc-tt,
+        html.tema-claro body.sin-dorado .psc-big,
+        html.tema-claro body.sin-dorado .psc-price-new,
+        html.tema-claro body.sin-dorado .psc-amt,
+        html.tema-claro body.sin-dorado .pcm-hd h2,
+        html.tema-claro body.sin-dorado .pcm-h3,
+        html.tema-claro body.sin-dorado .pcm-tabs button.on,
+        html.tema-claro body.sin-dorado .pai-t1,
+        html.tema-claro body.sin-dorado .pai-t2,
+        html.tema-claro body.sin-dorado .pai-chipb,
+        html.tema-claro body.sin-dorado .pai-ai a,
+        html.tema-claro body.sin-dorado .ps-con-log .cmd,
+        html.tema-claro body.sin-dorado .ps-cb-text a,
+        html.tema-claro body.sin-dorado .psi-orig,
+        html.tema-claro body.sin-dorado #psi-st {
+            color: #1f2937 !important;
+        }
+
+        /* Fondos activos (toggles, chips, botones principales) en gris neutro oscuro */
+        html.tema-claro body.sin-dorado .pm-opt.on,
+        html.tema-claro body.sin-dorado .pm-col.on,
+        html.tema-claro body.sin-dorado .psi-it.on,
+        html.tema-claro body.sin-dorado .pai-user,
+        html.tema-claro body.sin-dorado .pai-chipb,
+        html.tema-claro body.sin-dorado .pai-ai a,
+        html.tema-claro body.sin-dorado .pai-it.on,
+        html.tema-claro body.sin-dorado .psc-item.own {
+            background: #e5e7eb !important;
+        }
+
+        html.tema-claro body.sin-dorado #psc-btn:hover,
+        html.tema-claro body.sin-dorado #ps-onb-btn:hover,
+        html.tema-claro body.sin-dorado #ps-prev-prem-btn:hover,
+        html.tema-claro body.sin-dorado .psc-buy:hover:not(:disabled),
+        html.tema-claro body.sin-dorado .psc-eq-btn:hover,
+        html.tema-claro body.sin-dorado .psc-eq-item.equipped .psc-eq-btn,
+        html.tema-claro body.sin-dorado .pcm-send,
+        html.tema-claro body.sin-dorado .rt-send,
+        html.tema-claro body.sin-dorado .ps-cb-btn-pri,
+        html.tema-claro body.sin-dorado .psi-orig:hover,
+        html.tema-claro body.sin-dorado .pai-chipb:hover,
+        html.tema-claro body.sin-dorado .pai-ai a:hover {
+            background: #1f2937 !important;
+            border-color: #111827 !important;
+            color: #ffffff !important;
+        }
+
+        /* Botones de cerrar (X) en neutro */
+        html.tema-claro body.sin-dorado .pf-close,
+        html.tema-claro body.sin-dorado .psc-x,
+        html.tema-claro body.sin-dorado .psi-x,
+        html.tema-claro body.sin-dorado .pcm-x,
+        html.tema-claro body.sin-dorado .c-x {
+            border-color: #4b5563 !important;
+            color: #1f2937 !important;
+        }
+
+        html.tema-claro body.sin-dorado .psc-x::before,
+        html.tema-claro body.sin-dorado .psc-x::after,
+        html.tema-claro body.sin-dorado .psi-x::before,
+        html.tema-claro body.sin-dorado .psi-x::after,
+        html.tema-claro body.sin-dorado .pcm-x::before,
+        html.tema-claro body.sin-dorado .pcm-x::after,
+        html.tema-claro body.sin-dorado .c-x::before,
+        html.tema-claro body.sin-dorado .c-x::after {
+            background: #1f2937 !important;
+        }
+
+        html.tema-claro body.sin-dorado .pf-close:hover,
+        html.tema-claro body.sin-dorado .psc-x:hover,
+        html.tema-claro body.sin-dorado .psi-x:hover,
+        html.tema-claro body.sin-dorado .pcm-x:hover,
+        html.tema-claro body.sin-dorado .c-x:hover {
+            background: #1f2937 !important;
+            color: #ffffff !important;
+        }
+
+        html.tema-claro body.sin-dorado .psc-x:hover::before,
+        html.tema-claro body.sin-dorado .psc-x:hover::after,
+        html.tema-claro body.sin-dorado .psi-x:hover::before,
+        html.tema-claro body.sin-dorado .psi-x:hover::after,
+        html.tema-claro body.sin-dorado .pcm-x:hover::before,
+        html.tema-claro body.sin-dorado .pcm-x:hover::after,
+        html.tema-claro body.sin-dorado .c-x:hover::before,
+        html.tema-claro body.sin-dorado .c-x:hover::after {
+            background: #ffffff !important;
+        }
+
+
         @media (max-width: 600px) {
             .nav-marco {
                 gap: 6px;
