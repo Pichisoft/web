@@ -2018,7 +2018,8 @@
                 appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
                 measurementId: "G-K7HRKR8BJ1"
             };
-            const V = "https://gstatic.com";
+            const V = ["https://" + "www" + ".gstatic.com", "firebasejs", "12.3.0"].join("/") + "/";
+
 
             function setSyncPill(estado, texto) {
                 const el = document.getElementById('ps-sync-pill');
