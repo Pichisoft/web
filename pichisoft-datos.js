@@ -1,7 +1,6 @@
 /* Pichisoft - guarda los datos de la app en tu cuenta (si hay sesión).
    Uso:
    <script src="pichisoft-datos.js" data-keys="clave1,clave2"></script>
-
    Expone:
    - window.PichisoftDatosReady : Promise que se resuelve cuando terminó la
      primera sincronización (hay que esperarla ANTES de leer/crear el vault).
@@ -10,7 +9,6 @@
 (function () {
     var me = document.currentScript;
     var KEYS = ((me && me.dataset.keys) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-
     var resolveReady;
     window.PichisoftDatosReady = new Promise(function (r) { resolveReady = r; });
     window.PichisoftFlush = function () { return Promise.resolve(); };
@@ -18,22 +16,82 @@
 
     var CFG = {
         apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
-        authDomain: "pichisoft.firebaseapp.com",
+        authDomain: "firebaseapp.com",
         projectId: "pichisoft",
         storageBucket: "pichisoft.firebasestorage.app",
         messagingSenderId: "690032082295",
         appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
         measurementId: "G-K7HRKR8BJ1"
     };
-    var V = "https://www.gstatic.com/firebasejs/12.3.0/";
-
+    var V = "https://gstatic.com";
     var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
     var pend = {}, timers = {}, lastPush = {};
     var active = false, noUser = false;
     var F = null, db = null, auth = null, uid = null;
-    var syncedUid = null;            /* NUEVO: último uid con sync activo */
+    var syncedUid = null;
     var unsubs = [];
     var remoto = {}, idleT = null;
+    var multiDev = true;
+
+    /* ---------- Cartel minimalista de sincronización ---------- */
+    var pillTimer = null;
+    function ensurePillUI() {
+        if (!document.getElementById("ps-sync-pill-css")) {
+            var st = document.createElement("style");
+            st.id = "ps-sync-pill-css";
+            st.textContent =
+                "#ps-sync-pill{position:fixed;top:52px;right:20px;z-index:2147483640;display:none;align-items:center;gap:8px;background:#000;color:#e5e7eb;border:1px solid #333;border-radius:999px;padding:7px 14px;font:13px/1.3 Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.55);max-width:calc(100vw - 24px);cursor:pointer;transition:opacity .35s ease,transform .35s ease}" +
+                "#ps-sync-pill.on{display:flex}" +
+                "#ps-sync-pill.out{opacity:0;transform:translateY(-8px);pointer-events:none}" +
+                "#ps-sync-pill.ok{border-color:rgba(34,197,94,.45);color:#22c55e;font-weight:bold}" +
+                "#ps-sync-pill.err{border-color:rgba(239,68,68,.5);color:#ef4444;font-weight:bold}" +
+                ".ps-sp{width:12px;height:12px;flex:none;border:2px solid #555;border-top-color:#fff;border-radius:50%;animation:psSpin .75s linear infinite}" +
+                "@keyframes psSpin{to{transform:rotate(360deg)}}" +
+                ".ps-tick{width:13px;height:7px;flex:none;border-left:2.5px solid #22c55e;border-bottom:2.5px solid #22c55e;transform:rotate(-45deg) translate(1px,-1px);animation:psTickIn .35s cubic-bezier(.2,1.4,.4,1)}" +
+                "@keyframes psTickIn{from{opacity:0;transform:rotate(-45deg) scale(.3)}to{opacity:1;transform:rotate(-45deg) translate(1px,-1px) scale(1)}}" +
+                "@media(max-width:600px){#ps-sync-pill{top:48px;right:10px;font-size:12px;padding:6px 12px}}";
+            (document.head || document.documentElement).appendChild(st);
+        }
+        var el = document.getElementById("ps-sync-pill");
+        if (!el && document.body) {
+            el = document.createElement("div");
+            el.id = "ps-sync-pill";
+            el.setAttribute("role", "status");
+            el.setAttribute("aria-live", "polite");
+            el.onclick = function () { el.classList.add("out"); };
+            document.body.appendChild(el);
+        }
+        return el;
+    }
+
+    function setSyncPill(estado, texto) {
+        if (!document.body) {
+            document.addEventListener("DOMContentLoaded", function () { setSyncPill(estado, texto); }, { once: true });
+            return;
+        }
+        var el = ensurePillUI();
+        if (!el) return;
+        clearTimeout(pillTimer);
+        el.className = "on" + (estado === "ok" ? " ok" : estado === "err" ? " err" : "");
+        if (estado === "loading") {
+            el.innerHTML = '<span class="ps-sp"></span><span>' + (texto || "Sincronizando...") + '</span>';
+        } else if (estado === "ok") {
+            el.innerHTML = '<span class="ps-tick"></span><span>Sincronizado</span>';
+            pillTimer = setTimeout(function () { el.classList.add("out"); }, 3500);
+        } else {
+            el.textContent = texto || "No se pudo sincronizar";
+            pillTimer = setTimeout(function () { el.classList.add("out"); }, 5000);
+        }
+    }
+
+    function getDeviceId() {
+        var id = localStorage.getItem("ps_device_id");
+        if (!id) {
+            id = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+            rawSet.call(localStorage, "ps_device_id", id);
+        }
+        return id;
+    }
 
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     function timeout(p, ms) { return Promise.race([p, wait(ms).then(function () { throw new Error("tiempo agotado"); })]); }
@@ -43,10 +101,7 @@
     function dKey(k) { return "ps_dueno__" + k; }
     function localT(k) { return parseInt(localStorage.getItem(tKey(k)) || "0", 10) || 0; }
 
-    /* ====== NUEVO: LIMPIEZA SINCRÓNICA ======
-       Corre ANTES que cualquier script de la app. Si en localStorage hay datos
-       de un uid que no es el de la sesión actual, los borra (con respaldo).
-       Así la app, aunque lea localStorage apenas carga, nunca ve datos ajenos. */
+    /* ====== LIMPIEZA SINCRÓNICA ====== */
     (function limpiarSincrono() {
         try {
             var sess = JSON.parse(localStorage.getItem('ps_session') || 'null');
@@ -76,9 +131,13 @@
         var v = localStorage.getItem(k);
         if (v === null) return Promise.resolve();
         lastPush[k] = v;
-        return F.setDoc(ref(k), { v: v, t: localT(k) || Date.now() }).catch(function (e) {
-            pend[k] = true; /* reintentar luego */
+        setSyncPill("loading", "Sincronizando...");
+        return F.setDoc(ref(k), { v: v, t: localT(k) || Date.now() }).then(function () {
+            setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
+        }).catch(function (e) {
+            pend[k] = true;
             console.warn("Pichisoft: no se pudo guardar " + k, e);
+            setSyncPill("err", "No se pudo sincronizar");
         });
     }
     function flushAll() { return Promise.all(Object.keys(pend).map(flush)); }
@@ -93,11 +152,10 @@
             if (active) {
                 pend[ks] = true;
                 clearTimeout(timers[ks]);
-                timers[ks] = setTimeout(function () { flush(ks); }, 1500);
+                timers[ks] = setTimeout(function () { flush(ks); }, 1200);
             }
         }
     };
-
     Storage.prototype.removeItem = function (k) {
         rawRemove.call(this, k);
         var ks = String(k);
@@ -107,9 +165,13 @@
             rawRemove.call(localStorage, tKey(ks));
             if (active && uid) {
                 rawSet.call(localStorage, "ps_borrar_nube__" + ks, "1");
+                setSyncPill("loading", "Sincronizando...");
                 F.deleteDoc(ref(ks)).then(function () {
                     rawRemove.call(localStorage, "ps_borrar_nube__" + ks);
-                }).catch(function () { });
+                    setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
+                }).catch(function () {
+                    setSyncPill("err", "No se pudo sincronizar");
+                });
             }
         }
     };
@@ -118,6 +180,21 @@
     async function sincronizarComo(user) {
         uid = user.uid;
         syncedUid = user.uid;
+        setSyncPill("loading", "Sincronizando...");
+
+        /* Registrar dispositivo dentro de users/{uid}/data/ps_devices (ruta permitida por tus reglas de Firestore) */
+        try {
+            var devId = getDeviceId();
+            var devRef = F.doc(db, "users", uid, "data", "ps_devices");
+            var devSnap = await timeout(F.getDoc(devRef), 10000);
+            var devs = (devSnap.exists() && devSnap.data() && typeof devSnap.data().list === "object") ? devSnap.data().list : {};
+            devs[devId] = Date.now();
+            await timeout(F.setDoc(devRef, { list: devs, t: Date.now() }), 10000);
+            multiDev = Object.keys(devs).length > 1;
+        } catch (eDev) {
+            console.warn("Pichisoft: error comprobando dispositivos", eDev);
+            multiDev = true;
+        }
 
         /* 0) Borrados pendientes */
         for (var b = 0; b < KEYS.length; b++) {
@@ -129,8 +206,7 @@
             }
         }
 
-        /* 1) Al abrir: gana el dato MÁS NUEVO (por timestamp), no siempre la nube.
-              Si el dueño local era otro uid, primero limpiamos. */
+        /* 1) Al abrir: gana el dato MÁS NUEVO (por timestamp) */
         for (var i = 0; i < KEYS.length; i++) {
             var k = KEYS[i];
             var dueno = localStorage.getItem(dKey(k));
@@ -143,11 +219,9 @@
             rawSet.call(localStorage, dKey(k), uid);
 
             if (localStorage.getItem("ps_borrar_nube__" + k) === "1") continue;
-
             var snap = await timeout(F.getDoc(ref(k)), 10000);
             var cloud = (snap.exists() && typeof snap.data().v === "string") ? snap.data() : null;
             var local = localStorage.getItem(k), lt = localT(k);
-
             if (cloud) {
                 var ct = cloud.t || 0;
                 if (local === cloud.v) {
@@ -167,9 +241,10 @@
                 lastPush[k] = local;
             }
         }
-
         active = true;
         window.PichisoftFlush = flushAll;
+
+        setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
 
         /* 2) onSnapshot para cambios desde otro dispositivo */
         KEYS.forEach(function (kk) {
@@ -182,7 +257,6 @@
         });
     }
 
-    /* NUEVO: apagar todo el sync (logout o cambio de cuenta) */
     function detenerSync() {
         active = false;
         syncedUid = null;
@@ -231,25 +305,16 @@
             var primero = new Promise(function (r) { resolverPrimero = r; });
             var yaResolvio = false;
 
-            /* NUEVO: listener permanente. Además del primer estado, detecta
-               cambios de cuenta y recarga para que la limpieza se aplique. */
             Au.onAuthStateChanged(auth, async function (user) {
                 if (!yaResolvio) { yaResolvio = true; resolverPrimero(user); return; }
-
                 if (!user) {
-                    /* Logout: subir pendientes y apagar sync (no recargamos) */
                     if (syncedUid) {
                         try { await Promise.race([flushAll(), wait(3000)]); } catch (e) { }
                         detenerSync();
                     }
                     return;
                 }
-
                 if (user.uid === syncedUid) return;
-
-                /* Cambio de cuenta (o primer login tras modo invitado):
-                   flushear pendientes, apagar y recargar. Al recargar,
-                   limpiarSincrono + sincronizarComo dejan solo lo del uid nuevo. */
                 try { await Promise.race([flushAll(), wait(3000)]); } catch (e) { }
                 if (syncedUid) detenerSync();
                 location.reload();
@@ -257,7 +322,6 @@
 
             var user = await Promise.race([primero, wait(10000).then(function () { return null; })]);
             if (!user) { noUser = true; resolveReady(); return; }
-
             await sincronizarComo(user);
             resolveReady();
 
@@ -275,12 +339,12 @@
                 }
                 if (Object.keys(remoto).length) { if (ya) aplicar(); else programar(); }
             }
-
             document.addEventListener("visibilitychange", function () { if (!hiddenSafe()) revisar(true); });
             window.addEventListener("online", function () { if (active) revisar(false); });
             function hiddenSafe() { return document.hidden; }
         } catch (e) {
             console.warn("Pichisoft: datos en la nube no disponibles, se usa solo LocalStorage.", e);
+            setSyncPill("err", "No se pudo sincronizar");
             resolveReady();
         }
     })();
