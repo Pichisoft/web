@@ -143,7 +143,13 @@ body.psc-idx { --gold: #d4af37; --gold2: #f1d98a; }
 #psc-dock{position:absolute;top:100px;right:16px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #psc-dock #pf-share-btn{position:static!important;top:auto!important;right:auto!important}
 body:has(.ov) #psc-dock{display:none}
-@media (max-width:600px){#psc-dock{right:14px}}
+@media (max-width:600px){
+    #psc-dock{right:10px}
+    #psc-btn{padding:6px 10px;font-size:.76rem;gap:6px}
+    #psc-btn.cuenta{padding:6px 11px 6px 9px;font-size:.8rem}
+    #psc-btn .psc-mini{width:12px;height:12px}
+}
+
 
 #psc-btn{display:inline-flex;align-items:center;gap:8px;background:#333;color:whitesmoke;border:1px solid #666;border-radius:6px;padding:9px 14px;font:inherit;font-size:.85rem;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .2s,color .2s,transform .15s,box-shadow .2s}
 #psc-btn:hover{background:whitesmoke;color:#222}
