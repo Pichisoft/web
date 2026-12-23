@@ -1,4 +1,4 @@
-/* Pichisoft - Sincronización en la nube (v6) */
+/* Pichisoft - Sincronización en la nube (Definitivo) */
 (function () {
     var me = document.currentScript;
     var KEYS = ((me && me.dataset.keys) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
@@ -15,7 +15,7 @@
         appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
         measurementId: "G-K7HRKR8BJ1"
     };
-    var SDK = ["https://gstatic.com", "firebasejs", "12.3.0"].join("/") + "/";
+    var SDK = "https://www." + "gstatic.com" + "/firebasejs/12.3.0/";
 
     var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
     var pend = {}, timers = {}, lastPush = {};
@@ -79,7 +79,6 @@
         }
     }
 
-    /* Huella única por dispositivo físico (evita colisión si Chrome sincroniza localStorage entre PC y móvil) */
     function getDeviceId() {
         var isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? "M" : "D";
         var scr = (screen.width || 0) + "x" + (screen.height || 0);
@@ -136,7 +135,7 @@
             setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
         }).catch(function (e) {
             pend[k] = true;
-            console.warn("Pichisoft: error al guardar " + k, e && e.code, e && e.message);
+            console.error("Pichisoft Sync Write Error (" + k + "):", e);
             setSyncPill("err", "No se pudo sincronizar");
         });
     }
@@ -170,7 +169,8 @@
                     F.deleteDoc(ref(ks)).then(function () {
                         rawRemove.call(localStorage, "ps_borrar_nube__" + ks);
                         setSyncPill(multiDev ? "ok" : "err", multiDev ? "Sincronizado" : "No tienes más de un dispositivo con esta cuenta");
-                    }).catch(function () {
+                    }).catch(function (e) {
+                        console.error("Pichisoft Sync Delete Error:", e);
                         setSyncPill("err", "No se pudo sincronizar");
                     });
                 }
@@ -196,7 +196,6 @@
         syncedUid = user.uid;
         setSyncPill("loading", "Sincronizando...");
 
-        /* Refrescar token por si el usuario verificó su email recientemente */
         if (!user.emailVerified && typeof user.reload === "function") {
             try { await user.reload(); } catch (e) { }
         }
@@ -352,7 +351,7 @@
             document.addEventListener("visibilitychange", function () { if (!document.hidden) revisar(true); });
             window.addEventListener("online", function () { if (active) revisar(false); });
         } catch (e) {
-            console.warn("Pichisoft: error de sincronización:", e && e.code, e && e.message);
+            console.error("Pichisoft Sync Fatal Error:", e);
             setSyncPill("err", "No se pudo sincronizar");
             resolveReady();
         }
