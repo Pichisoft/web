@@ -815,8 +815,6 @@ base-uri 'self'; form-action 'self'">
             align-items: center;
             gap: 15px;
             background: rgba(20, 20, 20, 0.9);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
             padding: 6px 16px;
             border: 1px solid rgba(212, 175, 55, 0.4);
             border-radius: 8px;
@@ -868,7 +866,7 @@ base-uri 'self'; form-action 'self'">
             height: auto !important;
             width: auto !important;
             box-shadow: none !important;
-            transition: all 0.2s !important;
+            transition: background-color .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
             position: static !important;
         }
 
@@ -1038,7 +1036,7 @@ base-uri 'self'; form-action 'self'">
         html,
         body {
             max-width: 100%;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         @media (max-width: 600px) {
@@ -1420,8 +1418,13 @@ base-uri 'self'; form-action 'self'">
 
         body.sin-dorado .pf-btn::after {
             background-color: var(--gold2) !important;
-            box-shadow: none !important;
+            box-shadow: 0 0 8px var(--gold2) !important;
         }
+
+        body.sin-dorado .pf-btn:hover {
+            text-shadow: 0 0 12px var(--gold2) !important;
+        }
+
 
         /* Botones de cerrar (X), switches, badges y botones de acción */
         body.sin-dorado .pf-close,
@@ -1490,7 +1493,7 @@ base-uri 'self'; form-action 'self'">
             padding: 8px 13px;
             font: bold .8rem Georgia, "Times New Roman", serif;
             cursor: pointer;
-            transition: all .2s;
+            transition: background-color .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
             white-space: nowrap;
         }
 
@@ -2188,6 +2191,49 @@ base-uri 'self'; form-action 'self'">
         html.tema-claro .ps-cb-btn-pri:hover {
             background: #593a00 !important;
             color: #ffffff !important;
+        }
+
+        /* ===== ANIMACIÓN SUAVE DE BOTONES DE PANELES + SCROLL FLUIDO DEFINITIVO ===== */
+
+        /* 1. Asegura que el subrayado inferior de los botones del footer se despliegue suave desde el centro */
+        .pf-btn::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: width 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease !important;
+        }
+
+        .pf-btn:hover::after {
+            width: 80% !important;
+        }
+
+        /* 2. Scroll 100% nativo sin capas forzadas ni recálculos por cuadro */
+        html,
+        body {
+            scroll-behavior: auto !important;
+            transition: none !important;
+            overflow-x: clip !important;
+        }
+
+
+        /* 4. Tarjetas de apps sin sombras pesadas múltiples durante el hover */
+        .app {
+            transition: transform 0.2s ease, border-color 0.2s ease !important;
+        }
+
+        .app:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        /* 5. Sin desenfoque en tiempo real en las barras fijas superiores */
+        #pichisoft-topbar,
+        body.vista-optimizada #ps-obar {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
     </style>
 </head>
@@ -4862,8 +4908,6 @@ base-uri 'self'; form-action 'self'">
             padding: 16px;
             box-sizing: border-box;
             background: rgba(0, 0, 0, .8);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
         }
 
         .ps-ay-card-panel {
@@ -5084,7 +5128,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             letter-spacing: 0.5px;
             cursor: pointer;
             position: relative;
-            transition: all 0.3s ease;
+            transition: background-color .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
             text-transform: uppercase;
             white-space: nowrap;
             /* Evita que el texto se rompa en dos líneas */
@@ -5102,7 +5146,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             bottom: 0;
             left: 50%;
             background-color: #f1d98a;
-            transition: all 0.3s ease;
+            transition: background-color .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
             transform: translateX(-50%);
             box-shadow: 0 0 8px #f1d98a;
         }
@@ -5133,8 +5177,6 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease;
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
             user-select: none;
             -webkit-user-select: none;
         }
@@ -5195,7 +5237,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.3s ease;
+            transition: background-color .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
             user-select: none;
             -webkit-user-select: none;
         }
@@ -5266,7 +5308,8 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
         .pf-body a {
             color: #d4af37;
             text-decoration: underline;
-            transition: all 0.2s;
+            transition: background-color .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
+
         }
 
         .pf-body a:hover {
@@ -5336,8 +5379,6 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             justify-content: center;
             padding: 16px;
             box-sizing: border-box;
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
         }
 
         #pf-share-ov.open {
@@ -5428,7 +5469,8 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             text-align: center;
             text-decoration: none;
             cursor: pointer;
-            transition: all .2s;
+            transition: background-color .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
+
         }
 
         #pf-share-apps a:hover,
@@ -5556,7 +5598,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             font-size: .95rem;
             font-weight: bold;
             cursor: pointer;
-            transition: all .2s;
+            transition: background-color .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
             text-transform: uppercase;
             letter-spacing: .5px;
             white-space: nowrap;
@@ -5681,8 +5723,6 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             padding: 16px;
             box-sizing: border-box;
             background: rgba(0, 0, 0, .75);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px)
         }
 
         .ps-dlg {
@@ -5821,7 +5861,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
             margin-top: 10px;
             cursor: pointer;
             font: bold .85rem "Times New Roman", Times, serif;
-            transition: all .2s
+            transition: background-color .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
         }
 
         #ps-onb-btn:hover {
@@ -6563,7 +6603,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
 
             const ov = document.createElement('div');
             ov.id = 'error-global-ov';
-            ov.style.cssText = 'position:fixed;inset:0;z-index:9999999;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);font-family:Verdana,sans-serif;';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:9999999;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Verdana,sans-serif;';
 
             ov.innerHTML = `
                 <div style="background:#141414;border:2px solid #8e3030;border-radius:16px;padding:30px 24px;max-width:400px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.8);">
