@@ -1611,6 +1611,25 @@ base-uri 'self'; form-action 'self'">
             color: #000000 !important;
             text-shadow: none !important;
         }
+
+        /* ===== FIX: BADGE "VERSIÓN PREMIUM" DORADO LUMINOSO EN MODO CLARO (TODAS LAS VISTAS) ===== */
+        html.tema-claro .badge-prem,
+        html.tema-claro body.vista-optimizada h1.titulo .badge-prem {
+            background: linear-gradient(135deg, #faeaaf, #e0b942 55%, #c59b22) !important;
+            color: #1a1405 !important;
+            text-shadow: none !important;
+            border: 1px solid #a87f10 !important;
+            box-shadow: 0 2px 10px rgba(180, 140, 30, 0.35) !important;
+        }
+
+        /* Si además está activado "Desactivar Premium" (estilo neutro) en modo claro */
+        html.tema-claro body.sin-dorado .badge-prem,
+        html.tema-claro body.vista-optimizada.sin-dorado h1.titulo .badge-prem {
+            background: linear-gradient(135deg, #e5e7eb, #cbd5e1) !important;
+            color: #111827 !important;
+            border: 1px solid #9ca3af !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+        }
     </style>
     <style>
         /* ===== Cartel Copyright premium ===== */
