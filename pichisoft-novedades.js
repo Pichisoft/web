@@ -222,7 +222,14 @@ body:has(.nv) #pichisoft-topbar{visibility:hidden}
                 const f = FB(), datos = { titulo, html, img };
                 if (p) await f.updateDoc(f.doc(f.db, 'novedades', p.id), datos);
                 else await f.addDoc(f.collection(f.db, 'novedades'), { ...datos, uid: uid(), nombre: Pichisoft.user.name, foto: Pichisoft.user.photo || '', likes: {}, ts: new Date() });
-                o.remove(); document.querySelector('.nv-ver')?.remove(); await cargar(); pintarLista();
+                o.remove(); document.querySelector('.nv-ver')?.remove(); await cargar();
+                if (!p && lista.length >= 50) {
+                    try {
+                        await Promise.all(lista.slice(30).map(n => f.deleteDoc(f.doc(f.db, 'novedades', n.id))));
+                        await cargar();
+                    } catch (e) { console.error(e); aviso('No se pudieron borrar las novedades viejas.'); }
+                }
+                pintarLista();
                 aviso(p ? 'Novedad actualizada.' : 'Novedad publicada.');
             } catch (e) { console.error(e); aviso('No se pudo guardar. Revisá las reglas de Firestore.'); guardar.disabled = false; }
         });
