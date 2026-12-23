@@ -141,12 +141,14 @@
         });
     }
     function flushAll() { return Promise.all(Object.keys(pend).map(flush)); }
-
     if (KEYS.length) {
         Storage.prototype.setItem = function (k, v) {
-            rawSet.call(this, k, v);
             var ks = String(k);
+            var valStr = String(v);
+            var previo = (this === localStorage) ? localStorage.getItem(ks) : null;
+            rawSet.call(this, k, v);
             if (this === localStorage && KEYS.indexOf(ks) > -1) {
+                if (previo === valStr) return;
                 rawRemove.call(localStorage, "ps_borrar_nube__" + ks);
                 rawSet.call(localStorage, tKey(ks), String(Date.now()));
                 if (active) {
@@ -156,6 +158,7 @@
                 }
             }
         };
+
         Storage.prototype.removeItem = function (k) {
             rawRemove.call(this, k);
             var ks = String(k);
