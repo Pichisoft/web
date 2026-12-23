@@ -2329,7 +2329,7 @@ ${fila('novFavPrimero', 'Novedades favoritas primero', 'En Novedades, muestra tu
         <small>Solo en la vista de tarjetas. "Auto" usa el tamaño original según tu pantalla.</small>
         <div class="pm-cols">${chips}</div>
       </div>
-
+<button class="pm-reset" id="cfgAcc">Accesibilidad</button>
        <button class="pm-reset" id="cfgInstall" hidden>Instalar PichonApps</button>
       <button class="pm-reset" id="cfgReset">Restablecer el orden de las apps</button>
     </div>`;
@@ -2367,7 +2367,7 @@ ${fila('novFavPrimero', 'Novedades favoritas primero', 'En Novedades, muestra tu
             };
         });
         marcarCols();
-
+        o.querySelector('#cfgAcc').onclick = () => { cerrarConfig(); window.psAccesibilidad(); };
         o.querySelector('#cfgReset').onclick = confirmarReset; const ib = o.querySelector('#cfgInstall');
         ib.hidden = !(window.PichonInstall && PichonInstall.disponible());
         ib.onclick = () => PichonInstall.instalar();
