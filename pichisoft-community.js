@@ -437,9 +437,9 @@ async function syncPerfil() {
 const activo = () => !!(window.Pichisoft && window.Pichisoft.user && auth.currentUser);
 
 function refresh() {
-    if (activo()) {
+    if (activo() || window.psPreviewPrem) {
         crearBoton(); btn.classList.add('on');
-        if (uid !== auth.currentUser.uid) {
+        if (activo() && uid !== auth.currentUser.uid) {
             parar();
             uid = auth.currentUser.uid;
             syncPerfil().catch(e => console.error(e));
@@ -449,6 +449,7 @@ function refresh() {
         parar(); uid = null; cerrarPanel(); if (btn) btn.classList.remove('on');
     }
 }
+
 function parar() {
     unsubs.forEach(f => { try { f(); } catch { } }); unsubs = [];
     if (dmUnsub) { try { dmUnsub(); } catch { } dmUnsub = null; }
@@ -778,7 +779,8 @@ function limpiarFormato(target) {
 /* ------------------------------ PANEL ------------------------------ */
 const onEsc = e => { if (e.key === 'Escape' && panel && !$('.pcm-dov') && !ctx) cerrarPanel(); };
 function abrir() {
-    if (panel || !uid) return;
+    if (panel || (!uid && !window.psPreviewPrem)) return;
+
     syncPerfil().catch(e => console.error(e));
     panel = h('div', 'pcm-ov');
     panel.innerHTML = `<div class="pcm-card" role="dialog" aria-modal="true" aria-label="Mensajería">
@@ -1738,7 +1740,7 @@ document.addEventListener('selectionchange', () => {
 });
 window.PichisoftMensajeria = {
     abrir(t) {
-        if (!activo() || !uid) return false;
+        if ((!activo() || !uid) && !window.psPreviewPrem) return false;
         abrir();
         if (panel) setTab(t === 'amigos' ? 'amigos' : 'chat');
         return true;
