@@ -2503,6 +2503,10 @@
         .trashPreview .pdoc-code-head {
             pointer-events: none;
         }
+
+        html.pdoc-checking body {
+            visibility: hidden;
+        }
     </style>
 </head>
 
@@ -6359,6 +6363,55 @@
 
     <script src="/pichisoft-idiomas.js"></script>
     <script type="module" src="/pichisoft-coins.js"></script>
+    <script>
+        (function () {
+            const CFG = {
+                apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
+                authDomain: "firebaseapp.com",
+                projectId: "pichisoft",
+                storageBucket: "pichisoft.firebasestorage.app",
+                messagingSenderId: "690032082295",
+                appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
+                measurementId: "G-K7HRKR8BJ1"
+            };
+            const V = "https://gstatic.com";
+
+            const last = Number(sessionStorage.getItem("pdoc_gate_ts") || 0);
+            if (Date.now() - last < 4000) return;
+
+            document.documentElement.classList.add("pdoc-checking");
+
+            function showPage() {
+                document.documentElement.classList.remove("pdoc-checking");
+            }
+
+            const safety = setTimeout(showPage, 2500);
+
+            (async function () {
+                try {
+                    const [appMod, authMod] = await Promise.all([
+                        import(V + "firebase-app.js"),
+                        import(V + "firebase-auth.js")
+                    ]);
+                    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(CFG);
+                    const auth = authMod.getAuth(app);
+
+                    authMod.onAuthStateChanged(auth, (user) => {
+                        clearTimeout(safety);
+                        if (!user) {
+                            sessionStorage.setItem("pdoc_gate_ts", String(Date.now()));
+                            location.replace("pichondocs-classic.html");
+                            return;
+                        }
+                        showPage();
+                    });
+                } catch (e) {
+                    clearTimeout(safety);
+                    showPage();
+                }
+            })();
+        })();
+    </script>
 </body>
 
 </html>
