@@ -1,5 +1,5 @@
 /**
- * PichonDocs Premium — doble confirmación estilo PichonList
+ * PichonDocs Premium — doble confirmación estilo PichonListt
  *
  * 1) Pegá el CSS de la sección "DOBLE CONFIRMACIÓN" en el <style> de pichondocs.html
  * 2) Reemplazá el modal #permDeleteModal2 por el HTML de abajo
