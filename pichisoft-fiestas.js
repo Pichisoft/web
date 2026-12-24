@@ -43,7 +43,7 @@
     const css = document.createElement('style');
     css.textContent = `
 @font-face { font-family: 'PsFiesta'; src: url('berkshire-swash.woff2') format('woff2'); font-display: swap; }
-#ps-fiesta { position: absolute; z-index: 40; pointer-events: none; container-type: inline-size;
+#ps-fiesta { position: absolute; z-index: 1; pointer-events: none; container-type: inline-size;
     user-select: none; -webkit-user-select: none; }
 #ps-fiesta.en-linea { position: relative; z-index: 1; width: 100%; max-width: 520px; margin: 4px auto 10px; }
 #ps-fiesta svg { display: block; width: 100%; height: auto; overflow: visible;
@@ -95,28 +95,54 @@
         return F.textoCuenta.replace('{tiempo}', (d ? d + (d === 1 ? ' día ' : ' días ') : '') + reloj);
     }
 
-    /* A la derecha del contenido; si no hay lugar (celular), debajo del título */
+    const visibles = sel => [...document.querySelectorAll(sel)]
+        .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
+
+    /* Lo que la cinta no debe tapar, en coordenadas de la página (lo fijo se toma sin scroll) */
+    function obstaculos() {
+        const lista = [];
+        new Set([...document.body.children,
+        ...document.querySelectorAll('#cuenta, #psc-btn, #pf-share-btn, #pichisoft-topbar, h1.titulo > *')]).forEach(e => {
+            if (e === caja) return;
+            const pos = getComputedStyle(e).position;
+            const conocido = e.matches('#pichisoft-topbar, h1.titulo > *');
+            if (!conocido && pos !== 'fixed' && pos !== 'absolute') return;
+            const r = e.getBoundingClientRect();
+            const y = pos === 'fixed' ? 0 : scrollY;
+            if (!r.width || !r.height || (!conocido && r.width >= 400) || r.top + y > 450) return;
+            lista.push({ left: r.left, right: r.right, top: r.top + y, bottom: r.bottom + y });
+        });
+        return lista.sort((a, b) => a.top - b.top);
+    }
+
+    /* A la derecha del contenido, en tamaño grande; si algo estorba, baja. En celular va bajo el título */
     function ubicar() {
         const titulo = document.querySelector('h1.titulo');
         if (!titulo) return;
-        const prem = document.getElementById('pPremium');
-        const r = prem && prem.getBoundingClientRect();
-        const marco = titulo.querySelector('.nav-marco');
-        const izq = Math.max(r && r.width ? r.right : 848,
-            marco ? marco.getBoundingClientRect().right : 0) + 14;
-        const libre = document.documentElement.clientWidth - izq - 8;
+        const prem = visibles('#pPremium')[0];
+        const contenido = prem ? prem.right
+            : Math.max(0, ...visibles('#dirClasico li > *').map(r => r.right));
+        const min = contenido + 14;
+        const libre = document.documentElement.clientWidth - min - 8;
         const enLinea = libre < 340;
         caja.classList.toggle('en-linea', enLinea);
         if (enLinea) {
             if (titulo.nextElementSibling !== caja) titulo.after(caja);
             caja.style.cssText = '';
-        } else {
-            if (caja.parentNode !== document.body) document.body.appendChild(caja);
-            const ancho = Math.min(libre, AJUSTE.anchoMax);
-            caja.style.width = ancho + 'px';
-            caja.style.left = (izq + (libre - ancho) / 2 + scrollX) + 'px';
-            caja.style.top = (titulo.getBoundingClientRect().top + scrollY - 10 + AJUSTE.arriba) + 'px';
+            return;
         }
+        if (caja.parentNode !== document.body) document.body.appendChild(caja);
+        const ancho = Math.min(libre, AJUSTE.anchoMax);
+        const izq = min + (libre - ancho) / 2;
+        const alto = ancho * 250 / 600;
+        let arriba = titulo.getBoundingClientRect().top + scrollY - 10;
+        obstaculos().forEach(r => {
+            const choca = r.right > izq && r.left < izq + ancho && r.bottom > arriba && r.top < arriba + alto;
+            if (choca) arriba = r.bottom + 6;
+        });
+        caja.style.width = ancho + 'px';
+        caja.style.left = (izq + scrollX) + 'px';
+        caja.style.top = (arriba + AJUSTE.arriba) + 'px';
     }
 
     let reloj;
