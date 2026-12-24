@@ -2924,6 +2924,20 @@
         </div>
     </div>
 
+    <!-- CONFIRMACIÓN 1 -->
+    <div class="modal" id="permDeleteModal1">
+        <div class="box">
+            <h3>Eliminar permanentemente</h3>
+            <p>¿Seguro que querés eliminar permanentemente <span class="noteName" id="permDeleteName1"></span>?<br><br>
+                <strong>Atención:</strong> en el siguiente paso hay una última confirmación.
+            </p>
+            <div class="modalBtns">
+                <button type="button" id="permDeleteCancel1">Cancelar</button>
+                <button type="button" class="danger" id="permDeleteNext">Sí, continuar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- CONFIRMACIÓN 2: ADVERTENCIA FINAL (estilo PichonList) -->
     <div class="modal" id="permDeleteModal2">
         <div class="box modal-danger">
@@ -6293,8 +6307,40 @@
             if (pendingPermDeleteId == null) return;
             const item = trashNotes.find(x => x.id === pendingPermDeleteId);
             if (!item) { closePermDeleteModal1(); return; }
+
             const name = plainText(item.title).trim() || "esta nota";
-            document.getElementById("permDeleteName2").textContent = name;
+            const nameEl = document.getElementById("permDeleteName2");
+            if (nameEl) nameEl.textContent = name;
+
+            const tmp = document.createElement("div");
+            tmp.innerHTML = item.content || "";
+            const fullText = (plainText(item.title) + " " + plainText(item.content || "")).trim();
+            const chars = fullText.length;
+            const words = fullText ? fullText.split(/\s+/).filter(Boolean).length : 0;
+            const images = tmp.querySelectorAll("img, .pdoc-figure").length;
+            const codeBlocks = tmp.querySelectorAll(".pdoc-codeblock, pre").length;
+            const tables = tmp.querySelectorAll(".pdoc-table, table").length;
+            const todos = tmp.querySelectorAll(".pdoc-todo-item, .pdoc-check").length;
+            const rules = tmp.querySelectorAll(".pdoc-rule, hr").length;
+            const cell = (n, label) => `<div class="danger-stat"><strong>${n}</strong>${label}</div>`;
+            const statsEl = document.getElementById("perm-danger-stats");
+            if (statsEl) {
+                statsEl.innerHTML =
+                    cell(1, "Nota") +
+                    cell(chars, chars === 1 ? "Carácter" : "Caracteres") +
+                    cell(words, words === 1 ? "Palabra" : "Palabras") +
+                    cell(images, images === 1 ? "Imagen" : "Imágenes") +
+                    cell(codeBlocks, codeBlocks === 1 ? "Bloque de código" : "Bloques de código") +
+                    cell(tables, tables === 1 ? "Tabla" : "Tablas") +
+                    cell(todos, todos === 1 ? "Ítem de lista" : "Ítems de lista") +
+                    cell(rules, rules === 1 ? "Separador" : "Separadores");
+            }
+
+            const check = document.getElementById("perm-final-check");
+            const btn = document.getElementById("btn-perm-final");
+            if (check) check.checked = false;
+            if (btn) btn.disabled = true;
+
             closePermDeleteModal1();
             document.getElementById("permDeleteModal2").classList.add("show");
         }
@@ -6303,7 +6349,15 @@
             document.getElementById("permDeleteModal2").classList.remove("show");
         }
 
+        function onPermFinalCheckChange() {
+            const check = document.getElementById("perm-final-check");
+            const btn = document.getElementById("btn-perm-final");
+            if (btn) btn.disabled = !(check && check.checked);
+        }
+
         function confirmPermDelete() {
+            const check = document.getElementById("perm-final-check");
+            if (check && !check.checked) return;
             if (pendingPermDeleteId == null) return;
             const id = pendingPermDeleteId;
             pendingPermDeleteId = null;
