@@ -184,3 +184,62 @@
     addEventListener("resize", place);
     document.addEventListener("keydown", () => { fig = null; place(); });
 })();
+/* Arreglos: selección de texto y panel de tamaños */
+(function () {
+    /* 1. Soltar el mouse en el margen ya no borra la selección */
+    docStack.addEventListener("click", e => {
+        const margen = e.target.matches(".sheet, .pageMeta, .pageNum");
+        if (margen && !getSelection().isCollapsed) e.stopPropagation();
+    }, true);
+
+    /* 2. Tocar la barra o sus menús no quita la selección */
+    document.getElementById("toolbar").addEventListener("mousedown", e => {
+        if (!e.target.closest("input, select")) e.preventDefault();
+    });
+
+    /* 3. Todos los tamaños visibles, en 3 columnas */
+    const style = document.createElement("style");
+    style.textContent = `
+        #sizeMenu.open{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+        #sizeMenu .popTitle{grid-column:1/-1}
+        #sizeMenu .fontItem{justify-content:center;height:36px}
+        #sizeMenu .sample{display:none}
+        @media (min-width:621px){#sizeMenu{width:220px}}`;
+    document.head.appendChild(style);
+})();
+/* Resaltado y color de letra en el título (solo el texto seleccionado) */
+(function () {
+    const soft = color => {
+        if (color.startsWith("#")) return color + "73"; // 45 % de opacidad
+        const [r, g, b] = color.match(/[\d.]+/g);
+        return `rgba(${r}, ${g}, ${b}, 0.45)`;
+    };
+    const paint = (command, value) => {
+        restoreSelection();
+        closeAllPopovers();
+        if (getSelection().isCollapsed) return toast("Seleccioná el texto del título");
+        document.execCommand("styleWithCSS", false, true);
+        document.execCommand(command, false, value);
+        savedRange = getSelection().getRangeAt(0).cloneRange();
+        scheduleSave();
+    };
+
+    document.addEventListener("click", e => {
+        if (activeEditable !== titleView) return;
+        const hl = e.target.closest("#hlMenu .colorSwatch, #hlMenu .miniBtn");
+        const txt = e.target.closest("#colorPopover .colorSwatch, #colorCustomApply");
+        if (!hl && !txt) return;
+        e.stopPropagation();
+        if (txt) paint("foreColor", txt.dataset.color || document.getElementById("colorCustomInput").value);
+        else paint("hiliteColor", hl.matches(".colorSwatch") ? soft(getComputedStyle(hl).backgroundColor) : "transparent");
+    }, true);
+
+    document.addEventListener("change", e => {
+        if (activeEditable !== titleView || !e.target.matches('input[type="color"]')) return;
+        if (e.target.closest("#hlMenu")) paint("hiliteColor", soft(e.target.value));
+        else if (e.target.closest("#colorPopover")) {
+            e.stopPropagation();
+            paint("foreColor", e.target.value);
+        }
+    }, true);
+})();
