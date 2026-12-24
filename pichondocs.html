@@ -2509,6 +2509,143 @@
         html.pdoc-checking body {
             visibility: hidden;
         }
+
+        /* ===== DOBLE CONFIRMACIÓN · ESTILO PICHONLIST ===== */
+        .modal .box.modal-danger,
+        .box.modal-danger {
+            border-color: rgba(239, 83, 80, 0.55);
+            box-shadow: 0 18px 55px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(239, 83, 80, 0.2);
+            text-align: left;
+            max-width: 440px;
+        }
+
+        .danger-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ff8a80;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .danger-box {
+            background: rgba(239, 83, 80, 0.12);
+            border: 1px solid rgba(239, 83, 80, 0.4);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .danger-box strong {
+            color: #ff8a80;
+        }
+
+        .danger-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .danger-stat {
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(239, 83, 80, 0.3);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        html[data-theme="light"] .danger-stat {
+            background: rgba(185, 28, 28, 0.06);
+        }
+
+        .danger-stat strong {
+            display: block;
+            font-size: 1.05rem;
+            color: #ff8a80;
+        }
+
+        label.danger-check-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin: 0 0 16px;
+            background: var(--panel-2);
+            border: 1px solid var(--border-2);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: var(--muted);
+            line-height: 1.45;
+            user-select: none;
+            transition: border-color .16s ease, background .16s ease;
+        }
+
+        label.danger-check-row:hover {
+            border-color: #ef4444;
+            background: var(--panel-3);
+        }
+
+        label.danger-check-row input {
+            display: none;
+        }
+
+        label.danger-check-row .danger-custom-check {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            flex: 0 0 20px;
+            border-radius: 6px;
+            border: 2px solid var(--border-2);
+            background: var(--panel);
+            box-sizing: border-box;
+            transition: all .16s ease;
+        }
+
+        label.danger-check-row:hover .danger-custom-check {
+            border-color: #ef4444;
+        }
+
+        label.danger-check-row input:checked+.danger-custom-check {
+            background: #ef4444;
+            border-color: #ef4444;
+            box-shadow: 0 2px 10px rgba(239, 83, 80, 0.35);
+        }
+
+        label.danger-check-row .danger-custom-check::after {
+            content: '';
+            width: 5px;
+            height: 9px;
+            border-right: 2.5px solid #fff;
+            border-bottom: 2.5px solid #fff;
+            transform: rotate(45deg) translate(-1px, -1px) scale(0);
+            opacity: 0;
+            transition: transform .16s ease, opacity .16s ease;
+        }
+
+        label.danger-check-row input:checked+.danger-custom-check::after {
+            transform: rotate(45deg) translate(-1px, -1px) scale(1);
+            opacity: 1;
+        }
+
+        #btn-perm-final:disabled,
+        .modalBtns .danger:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
     </style>
 </head>
 
@@ -2787,20 +2924,36 @@
         </div>
     </div>
 
-    <!-- CONFIRMACIÓN 1: ELIMINAR PERMANENTEMENTE -->
-    <div class="modal" id="permDeleteModal1">
-        <div class="box">
-            <h3>Eliminar permanentemente</h3>
-            <p>¿Seguro que querés eliminar permanentemente <span class="noteName" id="permDeleteName1"></span>?<br><br>
-                <strong>Atención:</strong> esta nota saldrá de la Papelera en el siguiente paso.
+    <!-- CONFIRMACIÓN 2: ADVERTENCIA FINAL (estilo PichonList) -->
+    <div class="modal" id="permDeleteModal2">
+        <div class="box modal-danger">
+            <div class="danger-header">
+                ⚠ Última advertencia
+            </div>
+
+            <div class="danger-box">
+                Estás a punto de eliminar <strong id="permDeleteName2">esta nota</strong>
+                <strong>para siempre</strong> de PichonDocs.
+                <div class="danger-stats" id="perm-danger-stats"></div>
+            </div>
+
+            <p style="margin:0 0 14px;font-size:0.9rem;color:var(--muted);line-height:1.5;">
+                <strong style="color:var(--text)">Esta acción es definitiva e irreversible.</strong>
+                No se puede deshacer ni recuperar después.
             </p>
+
+            <label class="danger-check-row" for="perm-final-check">
+                <input type="checkbox" id="perm-final-check" onchange="onPermFinalCheckChange()">
+                <span class="danger-custom-check"></span>
+                <span>Sí, entiendo que voy a perder esta nota y todo su contenido para siempre.</span>
+            </label>
+
             <div class="modalBtns">
-                <button type="button" id="permDeleteCancel1">Cancelar</button>
-                <button type="button" class="danger" id="permDeleteNext">Sí, continuar</button>
+                <button type="button" id="permDeleteCancel2">No, conservar la nota</button>
+                <button type="button" class="danger" id="btn-perm-final" disabled>Borrar definitivamente</button>
             </div>
         </div>
     </div>
-
     <!-- CONFIRMACIÓN 2: ADVERTENCIA FINAL -->
     <div class="modal" id="permDeleteModal2">
         <div class="box">
@@ -5556,7 +5709,7 @@
             });
 
             document.getElementById("permDeleteCancel2")?.addEventListener("click", closePermDeleteModal2);
-            document.getElementById("permDeleteConfirm")?.addEventListener("click", confirmPermDelete);
+            document.getElementById("btn-perm-final")?.addEventListener("click", confirmPermDelete);
             document.getElementById("permDeleteModal2")?.addEventListener("click", e => {
                 if (e.target.id === "permDeleteModal2") closePermDeleteModal2();
             });
@@ -6417,6 +6570,7 @@
     </script>
     <script src="pichondocs-extras.js"></script>
     <script src="pichondocs-mobile.js"></script>
+    <script src="pichondocs-danger-patch.js"></script>
 </body>
 
 </html>
