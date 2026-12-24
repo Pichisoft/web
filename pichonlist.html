@@ -3688,21 +3688,23 @@
         function moveItem(id, dir) {
             const item = state.items.find(i => i.id === id);
             if (!item) return;
+
             const listItems = state.items
                 .filter(i => i.listId === item.listId)
                 .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
             const idx = listItems.findIndex(i => i.id === id);
             const newIdx = idx + dir;
             if (newIdx < 0 || newIdx >= listItems.length) return;
-            // Intercambiar orden
-            const a = listItems[idx];
-            const b = listItems[newIdx];
-            const tmp = a.order ?? idx;
-            a.order = b.order ?? newIdx;
-            b.order = tmp;
-            // Normalizar
+
+            // Intercambiar posiciones dentro del array
+            [listItems[idx], listItems[newIdx]] = [listItems[newIdx], listItems[idx]];
+
+            // Reasignar el orden según las nuevas posiciones
             listItems.forEach((it, i) => { it.order = i; });
-            persistMain();
+
+            renderContent(); // actualiza la pantalla al instante
+            persistMain();   // guarda en Firestore
         }
 
         function toggleListCollapse(id) {
