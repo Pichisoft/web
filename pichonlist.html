@@ -1,0 +1,4425 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PichonList</title>
+    <script src="pichisoft-datos.js?v=4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ============================================================
+       PICHONLIST PREMIUM · TEMA VERDE OSCURO / CLARO
+       ============================================================ */
+        :root {
+            --bg: #06110c;
+            --bg-2: #0a1b13;
+            --surface: #0c1f17;
+            --surface-2: #112b20;
+            --surface-3: #17392a;
+            --surface-4: #1e4a37;
+            --border: #1f4a37;
+            --border-light: #2f6b51;
+            --accent: #34d399;
+            --accent-strong: #10b981;
+            --accent-soft: rgba(52, 211, 153, 0.14);
+            --accent-glow: rgba(52, 211, 153, 0.28);
+            --gold: #e8c468;
+            --gold-2: #c99f3c;
+            --gold-ink: #241c06;
+            --text: #eaf5ef;
+            --text-soft: #c3dbce;
+            --text-muted: #7fa391;
+            --danger: #ef5350;
+            --danger-soft: rgba(239, 83, 80, 0.14);
+            --blue: #60a5fa;
+            --warning: #fbbf24;
+            --check-border: #3e6b57;
+            --shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+            --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.25);
+            --radius: 14px;
+            --radius-sm: 9px;
+            --radius-xs: 6px;
+            --sidebar-w: 270px;
+        }
+
+        body.light {
+            --bg: #f2f8f4;
+            --bg-2: #e6f2ea;
+            --surface: #ffffff;
+            --surface-2: #f0f7f3;
+            --surface-3: #e1eee7;
+            --surface-4: #d2e6dc;
+            --border: #c3dcd0;
+            --border-light: #9dc4b1;
+            --accent: #0f9f6e;
+            --accent-strong: #0b7d56;
+            --accent-soft: rgba(15, 159, 110, 0.1);
+            --accent-glow: rgba(15, 159, 110, 0.2);
+            --gold: #b98a24;
+            --gold-2: #986f16;
+            --gold-ink: #ffffff;
+            --text: #10281d;
+            --text-soft: #2f4d3e;
+            --text-muted: #5c7d6c;
+            --danger: #d32f2f;
+            --danger-soft: rgba(211, 47, 47, 0.1);
+            --check-border: #9ab8a8;
+            --shadow: 0 14px 40px rgba(16, 40, 29, 0.12);
+            --shadow-sm: 0 6px 18px rgba(16, 40, 29, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 12% -10%, rgba(52, 211, 153, 0.12), transparent 42%),
+                radial-gradient(circle at 90% 0%, rgba(232, 196, 104, 0.06), transparent 35%);
+            color: var(--text);
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding-bottom: 80px;
+            transition: background-color .25s ease, color .25s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(52, 211, 153, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(52, 211, 153, 0.025) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ============================================================
+       ICONOS CSS (SIN EMOJIS)
+       ============================================================ */
+        .ic {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 18px;
+            height: 18px;
+            flex: none;
+            color: currentColor;
+            vertical-align: middle;
+        }
+
+        .ic::before,
+        .ic::after {
+            content: '';
+            position: absolute;
+            box-sizing: border-box;
+        }
+
+        .ic-plus::before {
+            width: 14px;
+            height: 2.5px;
+            background: currentColor;
+            border-radius: 2px;
+        }
+
+        .ic-plus::after {
+            width: 2.5px;
+            height: 14px;
+            background: currentColor;
+            border-radius: 2px;
+        }
+
+        .ic-gear::before {
+            inset: 1px;
+            border: 3px dashed currentColor;
+            border-radius: 50%;
+        }
+
+        .ic-gear::after {
+            inset: 5px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+        }
+
+        .ic-list::before {
+            left: 2px;
+            top: 3px;
+            width: 14px;
+            height: 2px;
+            background: currentColor;
+            box-shadow: 0 5px 0 currentColor, 0 10px 0 currentColor;
+            border-radius: 2px;
+        }
+
+        .ic-folder::before {
+            left: 1px;
+            top: 4px;
+            width: 16px;
+            height: 11px;
+            border: 2px solid currentColor;
+            border-radius: 2px;
+        }
+
+        .ic-folder::after {
+            left: 1px;
+            top: 1px;
+            width: 8px;
+            height: 5px;
+            background: currentColor;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .ic-edit::before {
+            left: 2px;
+            bottom: 2px;
+            width: 13px;
+            height: 4px;
+            background: currentColor;
+            transform: rotate(-45deg);
+            transform-origin: center;
+            border-radius: 1px;
+            clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%);
+        }
+
+        .ic-trash::before {
+            left: 3px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            border: 2px solid currentColor;
+            border-top: none;
+            border-radius: 0 0 2px 2px;
+        }
+
+        .ic-trash::after {
+            left: 2px;
+            top: 2px;
+            width: 12px;
+            height: 2.5px;
+            background: currentColor;
+            border-radius: 1px;
+            box-shadow: 0 -2px 0 -0.5px currentColor;
+        }
+
+        .ic-copy::before {
+            left: 2px;
+            top: 2px;
+            width: 10px;
+            height: 12px;
+            border: 2px solid currentColor;
+            border-radius: 2px;
+        }
+
+        .ic-copy::after {
+            right: 1px;
+            bottom: 1px;
+            width: 10px;
+            height: 12px;
+            border: 2px solid currentColor;
+            border-radius: 2px;
+            background: var(--surface-2);
+        }
+
+        .ic-download {
+            background: linear-gradient(currentColor, currentColor) no-repeat center bottom / 11px 2px;
+        }
+
+        .ic-download::before {
+            left: 8px;
+            top: 1px;
+            width: 2px;
+            height: 9px;
+            background: currentColor;
+        }
+
+        .ic-download::after {
+            left: 4.5px;
+            top: 4px;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: rotate(45deg);
+        }
+
+        .ic-check::before {
+            left: 2px;
+            top: 1px;
+            width: 7px;
+            height: 12px;
+            border-right: 2.5px solid currentColor;
+            border-bottom: 2.5px solid currentColor;
+            transform: rotate(45deg);
+        }
+
+        .ic-search::before {
+            left: 1px;
+            top: 1px;
+            width: 10px;
+            height: 10px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+        }
+
+        .ic-search::after {
+            right: 1px;
+            bottom: 1px;
+            width: 7px;
+            height: 2px;
+            background: currentColor;
+            transform: rotate(45deg);
+            border-radius: 1px;
+        }
+
+        .ic-image {
+            border: 2px solid currentColor;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .ic-image::before {
+            right: 3px;
+            top: 2px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .ic-image::after {
+            left: 1px;
+            bottom: 0;
+            width: 12px;
+            height: 8px;
+            background: currentColor;
+            clip-path: polygon(0 100%, 35% 35%, 60% 65%, 80% 40%, 100% 100%);
+        }
+
+        .ic-chevron::before {
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: rotate(45deg);
+            transition: transform .2s ease;
+        }
+
+        .collapsed-icon .ic-chevron::before {
+            transform: rotate(-45deg);
+        }
+
+        .ic-tag::before {
+            left: 2px;
+            top: 2px;
+            width: 14px;
+            height: 10px;
+            border: 2px solid currentColor;
+            border-radius: 2px 6px 6px 2px;
+            transform: rotate(-10deg);
+        }
+
+        .ic-tag::after {
+            left: 4px;
+            top: 6px;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .ic-star::before {
+            inset: 1px;
+            background: currentColor;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
+
+        .ic-flag::before {
+            left: 3px;
+            top: 1px;
+            width: 2.5px;
+            height: 15px;
+            background: currentColor;
+            border-radius: 2px;
+        }
+
+        .ic-flag::after {
+            left: 5px;
+            top: 2px;
+            width: 10px;
+            height: 7px;
+            background: currentColor;
+            clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
+        }
+
+        .ic-x::before,
+        .ic-x::after {
+            width: 13px;
+            height: 2.5px;
+            background: currentColor;
+            border-radius: 2px;
+        }
+
+        .ic-x::before {
+            transform: rotate(45deg);
+        }
+
+        .ic-x::after {
+            transform: rotate(-45deg);
+        }
+
+        .ic-up::before {
+            width: 8px;
+            height: 8px;
+            border-left: 2px solid currentColor;
+            border-top: 2px solid currentColor;
+            transform: rotate(45deg);
+        }
+
+        .ic-down::before {
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: rotate(45deg);
+        }
+
+        .ic-sun::before {
+            inset: 3px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .ic-moon::before {
+            left: 2px;
+            top: 2px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: currentColor;
+            -webkit-mask: radial-gradient(circle at 75% 25%, transparent 45%, #000 47%);
+            mask: radial-gradient(circle at 75% 25%, transparent 45%, #000 47%);
+        }
+
+        /* ============================================================
+       HEADER
+       ============================================================ */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 26px 14px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .logo-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            line-height: 1;
+            text-shadow: 0 2px 18px rgba(52, 211, 153, 0.18);
+        }
+
+        body.light .logo {
+            color: #10281d;
+            text-shadow: none;
+        }
+
+        .byline {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 300;
+            font-style: italic;
+            letter-spacing: 2.2px;
+            color: var(--text-muted);
+            text-transform: lowercase;
+        }
+
+        .premium-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: fit-content;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #f7dd8f 0%, var(--gold) 45%, var(--gold-2) 100%);
+            color: var(--gold-ink);
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 18px rgba(232, 196, 104, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .theme-toggle {
+            width: 46px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-3);
+            position: relative;
+            cursor: pointer;
+            transition: background .2s ease;
+            flex: none;
+        }
+
+        .theme-toggle .knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #06130d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform .25s cubic-bezier(.2, .9, .3, 1.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .theme-toggle .knob .ic {
+            width: 14px;
+            height: 14px;
+        }
+
+        body:not(.light) .theme-toggle .knob {
+            transform: translateX(20px);
+        }
+
+        body:not(.light) .theme-toggle .knob .ic-sun,
+        body.light .theme-toggle .knob .ic-moon {
+            display: none;
+        }
+
+        .pichisoft-link {
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            white-space: nowrap;
+        }
+
+        /* ============================================================
+       LAYOUT & TOOLBAR
+       ============================================================ */
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 56px 22px 40px;
+        }
+
+        .top-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            margin-bottom: 26px;
+            position: relative;
+            z-index: 20;
+        }
+
+
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        /* Add cluster */
+        .add-cluster {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .btn-round {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-2);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all .18s ease;
+            position: relative;
+            flex: none;
+        }
+
+        .btn-round:hover {
+            background: var(--surface-3);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+            transform: translateY(-1px);
+        }
+
+        .btn-plus-main {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #04120c;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 22px var(--accent-glow);
+        }
+
+        .btn-plus-main:hover {
+            background: linear-gradient(135deg, #5eead4, var(--accent));
+            box-shadow: 0 10px 28px var(--accent-glow);
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .add-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            min-width: 190px;
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow);
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: all .18s ease;
+            z-index: 250;
+        }
+
+        .add-cluster:hover .add-menu,
+        .add-cluster:focus-within .add-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .add-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            padding: 9px 11px;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border-radius: 7px;
+            cursor: pointer;
+            text-align: left;
+            transition: background .15s ease;
+        }
+
+        .add-menu-item:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .add-separate {
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-separate.visible {
+            display: flex;
+        }
+
+        /* ============================================================
+       BUTTONS
+       ============================================================ */
+        .btn {
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 9px 16px;
+            border-radius: var(--radius-xs);
+            border: none;
+            cursor: pointer;
+            transition: all .18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #04120c;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f7dd8f, var(--gold-2));
+            color: var(--gold-ink);
+            box-shadow: 0 4px 14px rgba(232, 196, 104, 0.25);
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-3);
+            border-color: var(--accent);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .btn-ghost:hover {
+            background: var(--surface-3);
+            color: var(--text);
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.76rem;
+        }
+
+        .btn-icon {
+            padding: 7px;
+            width: 34px;
+            height: 34px;
+        }
+
+        .btn-icon-sm {
+            padding: 5px;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .15s ease;
+        }
+
+        .btn-icon-sm:hover {
+            background: var(--surface-3);
+            color: var(--text);
+            border-color: var(--border-light);
+        }
+
+        .btn-icon-sm.danger:hover {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .btn-icon-sm .ic {
+            width: 15px;
+            height: 15px;
+        }
+
+        /* Tooltips globales (el texto visible lo maneja #ps-tooltip por JS) */
+        [data-tip]::after {
+            content: none !important;
+            display: none !important;
+        }
+
+        #ps-tooltip {
+            position: fixed;
+            z-index: 20000;
+            pointer-events: none;
+            background: #071911;
+            color: #eaf5ef;
+            border: 1px solid rgba(52, 211, 153, 0.38);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(52, 211, 153, 0.08);
+            opacity: 0;
+            transform: translateY(4px) scale(0.96);
+            transition: opacity .14s ease, transform .14s ease;
+            --arrow-left: 50%;
+        }
+
+        body.light #ps-tooltip {
+            background: #0f271c;
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        #ps-tooltip.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        #ps-tooltip::before {
+            content: '';
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            background: inherit;
+            left: var(--arrow-left);
+            margin-left: -3.5px;
+            transform: rotate(45deg);
+        }
+
+        #ps-tooltip.place-top::before {
+            bottom: -4px;
+            border-right: 1px solid rgba(52, 211, 153, 0.38);
+            border-bottom: 1px solid rgba(52, 211, 153, 0.38);
+        }
+
+        #ps-tooltip.place-bottom::before {
+            top: -4px;
+            border-left: 1px solid rgba(52, 211, 153, 0.38);
+            border-top: 1px solid rgba(52, 211, 153, 0.38);
+        }
+
+        /* ============================================================
+       MAIN LAYOUT: SIDEBAR + CONTENT
+       ============================================================ */
+        .workspace {
+            display: grid;
+            grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .sidebar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            position: sticky;
+            top: 108px;
+            max-height: calc(100vh - 130px);
+            overflow-y: auto;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-section {
+            margin-bottom: 18px;
+        }
+
+        .sidebar-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .sidebar-title {
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            padding: 0 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .side-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-soft);
+            font-family: inherit;
+            font-size: 0.83rem;
+            font-weight: 600;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: all .15s ease;
+            text-align: left;
+        }
+
+        .side-btn:hover {
+            background: var(--surface-2);
+            color: var(--text);
+        }
+
+        .side-btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: inset 0 0 0 1px var(--accent-glow);
+        }
+
+        .side-btn .count {
+            margin-left: auto;
+            font-size: 0.68rem;
+            background: var(--surface-3);
+            color: var(--text-muted);
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        .side-btn.active .count {
+            background: var(--accent);
+            color: #04120c;
+        }
+
+        .side-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex: none;
+        }
+
+        .sidebar-stats {
+            margin-top: 14px;
+            padding: 11px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            display: grid;
+            gap: 5px;
+        }
+
+        .sidebar-stats strong {
+            color: var(--text);
+        }
+
+        /* Main content */
+        .content-area {
+            min-width: 0;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .content-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .content-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xs);
+            padding: 0 11px;
+            height: 38px;
+            min-width: 230px;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.84rem;
+            width: 100%;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-box .ic {
+            color: var(--text-muted);
+            width: 15px;
+            height: 15px;
+        }
+
+        .filter-select {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xs);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.8rem;
+            padding: 8px 10px;
+            height: 38px;
+            outline: none;
+            cursor: pointer;
+            transition: border-color .15s;
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent);
+        }
+
+        /* ============================================================
+       LIST CARDS
+       ============================================================ */
+        .lists-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+
+        .list-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: visible;
+            box-shadow: var(--shadow-sm);
+            transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+            animation: fadeIn .22s ease;
+            position: relative;
+        }
+
+        .list-card:hover {
+            border-color: var(--border-light);
+            box-shadow: var(--shadow);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .list-color-bar {
+            height: 4px;
+            width: 100%;
+            background: var(--accent);
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .list-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 14px 10px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .list-header-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .list-title-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .list-title-row .ic-chevron {
+            width: 14px;
+            height: 14px;
+            color: var(--text-muted);
+        }
+
+        .list-card.collapsed .list-title-row .ic-chevron::before {
+            transform: rotate(-45deg);
+        }
+
+        .list-card-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--surface-3);
+            color: var(--text-soft);
+            border: 1px solid var(--border);
+            max-width: 100%;
+        }
+
+        .badge .side-dot {
+            width: 6px;
+            height: 6px;
+        }
+
+        .badge.importance {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: transparent;
+        }
+
+        .list-card-actions {
+            display: flex;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .list-progress {
+            height: 3px;
+            background: var(--surface-3);
+            width: 100%;
+        }
+
+        .list-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+            transition: width .25s ease;
+        }
+
+        .list-body {
+            padding: 10px 12px 12px;
+        }
+
+        .list-card.collapsed .list-body,
+        .list-card.collapsed .list-images,
+        .list-card.collapsed .list-footer {
+            display: none;
+        }
+
+        .list-items {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 6px;
+            border-radius: 7px;
+            transition: background .14s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .list-item:hover {
+            background: var(--surface-2);
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .premium-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--check-border);
+            cursor: pointer;
+            flex-shrink: 0;
+            position: relative;
+            transition: all .16s ease;
+            background: transparent;
+        }
+
+        .premium-check:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .premium-check.checked {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+
+        .premium-check.checked::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 1px;
+            width: 6px;
+            height: 11px;
+            border: solid #04120c;
+            border-width: 0 2.5px 2.5px 0;
+            transform: rotate(45deg);
+        }
+
+        .item-text {
+            flex: 1;
+            font-size: 0.86rem;
+            color: var(--text);
+            word-break: break-word;
+            line-height: 1.35;
+            transition: all .15s ease;
+        }
+
+        .item-text.done {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            opacity: 0.78;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 2px;
+            opacity: 0;
+            transition: opacity .15s ease;
+            flex-shrink: 0;
+        }
+
+        .list-item:hover .item-actions {
+            opacity: 1;
+        }
+
+        .list-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+            gap: 9px;
+            padding: 4px 12px 10px;
+        }
+
+        .list-image-thumb {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            cursor: pointer;
+            background: var(--surface-2);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        .list-image-thumb:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            border-color: var(--accent);
+        }
+
+        .list-image-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .del-img-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: none;
+            background: rgba(4, 16, 11, 0.75);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity .15s, background .15s;
+        }
+
+        .list-image-thumb:hover .del-img-btn {
+            opacity: 1;
+        }
+
+        .del-img-btn:hover {
+            background: var(--danger);
+        }
+
+        .del-img-btn .ic {
+            width: 11px;
+            height: 11px;
+        }
+
+        .list-footer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px 11px;
+            border-top: 1px dashed var(--border);
+            border-radius: 0 0 var(--radius) var(--radius);
+            flex-wrap: wrap;
+        }
+
+        .add-item-btn {
+            flex: 1;
+            min-width: 130px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 7px;
+            padding: 8px 11px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .16s ease;
+        }
+
+        .add-item-btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent-glow);
+            transform: translateX(2px);
+        }
+
+        .add-photo-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-2);
+            color: var(--text-soft);
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .16s ease;
+        }
+
+        .add-photo-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--surface-3);
+        }
+
+        .empty-list-msg {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 12px 0;
+            font-style: italic;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            background: var(--surface);
+            border: 1px dashed var(--border-light);
+            border-radius: var(--radius);
+        }
+
+        .empty-state .empty-icon {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 14px;
+            border-radius: 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+        }
+
+        .empty-state .empty-icon .ic {
+            width: 26px;
+            height: 26px;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* ============================================================
+       MODALES
+       ============================================================ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 8, 5, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 400;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius);
+            padding: 24px;
+            width: 100%;
+            max-width: 460px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            animation: modalIn .2s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-premium-sheet {
+            background-color: var(--surface);
+            background-image:
+                linear-gradient(rgba(52, 211, 153, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(52, 211, 153, 0.07) 1px, transparent 1px);
+            background-size: 22px 22px;
+            border-color: var(--accent-glow);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--accent-soft);
+        }
+
+        .modal h2 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-field {
+            margin-bottom: 14px;
+        }
+
+        .modal label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .modal input[type="text"],
+        .modal textarea,
+        .modal select {
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xs);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            padding: 10px 13px;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .modal input[type="text"]:focus,
+        .modal select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .modal input.wide-input {
+            font-size: 1.05rem;
+            padding: 14px 16px;
+            background: var(--surface);
+            border-width: 1.5px;
+        }
+
+        .modal select option {
+            background: var(--surface-2);
+        }
+
+        .modal-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        .modal-confirm-msg {
+            font-size: 0.92rem;
+            color: var(--text-soft);
+            margin-bottom: 18px;
+            line-height: 1.55;
+        }
+
+        .modal-confirm-msg strong {
+            color: var(--text);
+        }
+
+        .color-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .color-swatch {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform .14s, border-color .14s;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.12);
+        }
+
+        .color-swatch.selected {
+            border-color: #fff;
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
+        /* Settings */
+        .settings-section {
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+            margin-top: 14px;
+        }
+
+        .settings-section:first-of-type {
+            border-top: none;
+            padding-top: 0;
+            margin-top: 0;
+        }
+
+        .settings-section-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 0;
+            font-size: 0.86rem;
+            color: var(--text-soft);
+        }
+
+        .switch {
+            width: 42px;
+            height: 24px;
+            border-radius: 999px;
+            background: var(--surface-3);
+            border: 1px solid var(--border-light);
+            position: relative;
+            cursor: pointer;
+            flex: none;
+            transition: background .2s;
+        }
+
+        .switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: transform .2s, background .2s;
+        }
+
+        .switch.on {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        .switch.on::after {
+            transform: translateX(18px);
+            background: var(--accent);
+        }
+
+        .tag-manager-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .tag-manager-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 9px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 0.8rem;
+        }
+
+        .tag-manager-item .side-dot {
+            width: 10px;
+            height: 10px;
+        }
+
+        .tag-manager-item .name {
+            flex: 1;
+        }
+
+        .tag-manager-item .kind {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .inline-add-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .inline-add-row input[type="text"] {
+            flex: 1;
+            min-width: 110px;
+            padding: 7px 10px;
+            font-size: 0.8rem;
+        }
+
+        .inline-add-row input[type="color"] {
+            width: 34px;
+            height: 34px;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            background: var(--surface-2);
+            padding: 2px;
+            cursor: pointer;
+        }
+
+        .inline-add-row select {
+            width: auto;
+            padding: 7px 8px;
+            font-size: 0.78rem;
+        }
+
+        /* Lightbox */
+        .lightbox-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 500;
+            align-items: center;
+            justify-content: center;
+            padding: 26px;
+        }
+
+        .lightbox-overlay.open {
+            display: flex;
+        }
+
+        .lightbox-content {
+            max-width: 92vw;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .lightbox-content img {
+            max-width: 90vw;
+            max-height: 76vh;
+            border-radius: 12px;
+            box-shadow: 0 14px 50px rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-light);
+        }
+
+        .lightbox-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ============================================================
+       TOASTS & SYNC PILL
+       ============================================================ */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            z-index: 10000;
+            pointer-events: none;
+            width: min(430px, calc(100vw - 28px));
+        }
+
+        .toast {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity .28s ease, transform .28s ease;
+            pointer-events: auto;
+            cursor: pointer;
+            border: 1px solid var(--border-light);
+            line-height: 1.35;
+            background: var(--surface-2);
+            color: var(--text);
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            background: #3b1212;
+            color: #ffd7d7;
+            border-color: var(--danger);
+        }
+
+        .toast.success {
+            background: #0c2f20;
+            color: #d1fae5;
+            border-color: var(--accent);
+        }
+
+        .toast.info {
+            background: var(--surface-2);
+            color: var(--text);
+        }
+
+        #ps-sync-pill {
+            position: fixed;
+            top: 132px;
+            right: 20px;
+            z-index: 10001;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: #04100b;
+            color: #d1fae5;
+            border: 1px solid var(--border-light);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 12.5px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+            max-width: calc(100vw - 24px);
+            cursor: pointer;
+            transition: opacity .35s ease, transform .35s ease;
+        }
+
+        #ps-sync-pill.on {
+            display: flex;
+        }
+
+        #ps-sync-pill.out {
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+        }
+
+        #ps-sync-pill.ok {
+            border-color: rgba(52, 211, 153, .55);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        #ps-sync-pill.err {
+            border-color: rgba(239, 83, 80, .6);
+            color: #ff8a80;
+            font-weight: 700;
+        }
+
+        .ps-sp {
+            width: 12px;
+            height: 12px;
+            flex: none;
+            border: 2px solid #2f5a46;
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: psSpin .75s linear infinite;
+        }
+
+        @keyframes psSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .ps-tick {
+            width: 13px;
+            height: 7px;
+            flex: none;
+            border-left: 2.5px solid var(--accent);
+            border-bottom: 2.5px solid var(--accent);
+            transform: rotate(-45deg) translate(1px, -1px);
+            animation: psTickIn .35s cubic-bezier(.2, 1.4, .4, 1);
+        }
+
+        @keyframes psTickIn {
+            from {
+                opacity: 0;
+                transform: rotate(-45deg) scale(.3);
+            }
+
+            to {
+                opacity: 1;
+                transform: rotate(-45deg) translate(1px, -1px) scale(1);
+            }
+        }
+
+        /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+        @media (max-width: 920px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+                max-height: none;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .sidebar-stats {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            header {
+                padding: 12px 16px;
+            }
+
+            .logo {
+                font-size: 1.75rem;
+            }
+
+            .app-shell {
+                padding: 14px 12px 30px;
+            }
+
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+
+            .lists-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .item-actions {
+                opacity: 1;
+            }
+
+            .del-img-btn {
+                opacity: 1;
+            }
+
+            .modal-row {
+                grid-template-columns: 1fr;
+            }
+
+            #ps-sync-pill {
+                top: 60px;
+                right: 12px;
+                font-size: 11.5px;
+                padding: 6px 11px;
+            }
+
+            .toolbar-right {
+                justify-content: flex-start;
+            }
+
+            .search-box {
+                min-width: 0;
+                flex: 1;
+            }
+        }
+
+        /* ============================================================
+   CUSTOM SELECT PREMIUM
+   ============================================================ */
+        .ps-select {
+            position: relative;
+            width: 100%;
+            user-select: none;
+            font-family: inherit;
+        }
+
+        .ps-select.filter-select-ui {
+            width: auto;
+            min-width: 155px;
+        }
+
+        .inline-add-row .ps-select {
+            width: auto;
+            min-width: 105px;
+        }
+
+        .ps-select-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            transition: all .18s ease;
+            outline: none;
+            font-family: inherit;
+            text-align: left;
+        }
+
+        .ps-select.filter-select-ui .ps-select-trigger {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xs);
+            color: var(--text);
+            font-size: 0.8rem;
+            padding: 0 11px;
+            height: 38px;
+        }
+
+        .modal .ps-select .ps-select-trigger {
+            background: var(--surface-2);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xs);
+            color: var(--text);
+            font-size: 0.9rem;
+            padding: 10px 13px;
+            min-height: 42px;
+        }
+
+        .inline-add-row .ps-select .ps-select-trigger {
+            background: var(--surface-2);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xs);
+            color: var(--text);
+            font-size: 0.78rem;
+            padding: 7px 9px;
+            min-height: 34px;
+        }
+
+        .ps-select-trigger:hover,
+        .ps-select.open .ps-select-trigger {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .ps-select-arrow {
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid var(--text-muted);
+            border-bottom: 2px solid var(--text-muted);
+            transform: rotate(45deg) translateY(-2px);
+            transition: transform .2s ease, border-color .2s ease;
+            flex: none;
+        }
+
+        .ps-select.open .ps-select-arrow {
+            transform: rotate(-135deg) translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .ps-select-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .ps-select-menu {
+            position: absolute;
+            top: calc(100% + 7px);
+            left: 0;
+            min-width: 100%;
+            max-width: min(340px, calc(100vw - 24px));
+            max-height: 270px;
+            overflow-y: auto;
+            background: #081a12;
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(52, 211, 153, 0.12);
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            animation: psDropIn .16s ease;
+        }
+
+        body.light .ps-select-menu {
+            background: #fff;
+        }
+
+        .ps-select.open .ps-select-menu {
+            display: flex;
+        }
+
+        .ps-select-menu.align-right {
+            left: auto;
+            right: 0;
+        }
+
+        .ps-select-menu.open-up {
+            top: auto;
+            bottom: calc(100% + 7px);
+        }
+
+        @keyframes psDropIn {
+            from {
+                opacity: 0;
+                transform: translateY(-5px) scale(.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .ps-select-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 11px;
+            border-radius: 7px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-soft);
+            cursor: pointer;
+            transition: background .14s ease, color .14s ease, padding-left .14s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ps-select-option:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding-left: 14px;
+        }
+
+        .ps-select-option.selected {
+            background: linear-gradient(90deg, rgba(52, 211, 153, 0.22), rgba(52, 211, 153, 0.05));
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .ps-select-option.selected::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+            flex: none;
+        }
+
+        /* ============================================================
+   DOBLE CONFIRMACIÓN · VACIAR TODO
+   ============================================================ */
+        .modal-danger {
+            border-color: rgba(239, 83, 80, 0.55);
+            box-shadow: 0 18px 55px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(239, 83, 80, 0.2);
+        }
+
+        .danger-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ff8a80;
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .danger-box {
+            background: var(--danger-soft);
+            border: 1px solid rgba(239, 83, 80, 0.4);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+            color: var(--text-soft);
+            line-height: 1.5;
+        }
+
+        .danger-box strong {
+            color: #ff8a80;
+        }
+
+        .danger-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .danger-stat {
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(239, 83, 80, 0.3);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.78rem;
+            color: var(--text-soft);
+        }
+
+        .danger-stat strong {
+            display: block;
+            font-size: 1.05rem;
+            color: #ff8a80;
+        }
+
+        /* Fila de confirmación (vence a .modal label) */
+        .modal label.danger-check-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 0;
+            background: var(--surface-2);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.84rem;
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: normal;
+            color: var(--text-soft);
+            line-height: 1.45;
+            user-select: none;
+            transition: border-color .16s ease, background .16s ease;
+        }
+
+        .modal label.danger-check-row:hover {
+            border-color: var(--danger);
+            background: var(--surface-3);
+        }
+
+        .modal label.danger-check-row input {
+            display: none;
+        }
+
+        .modal label.danger-check-row .danger-custom-check {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            min-height: 20px;
+            flex: 0 0 20px;
+            border-radius: 6px;
+            border: 2px solid var(--check-border);
+            background: var(--surface);
+            position: relative;
+            box-sizing: border-box;
+            transition: all .16s ease;
+        }
+
+        .modal label.danger-check-row:hover .danger-custom-check {
+            border-color: var(--danger);
+        }
+
+        .modal label.danger-check-row input:checked+.danger-custom-check {
+            background: var(--danger);
+            border-color: var(--danger);
+            box-shadow: 0 2px 10px rgba(239, 83, 80, 0.35);
+        }
+
+        .modal label.danger-check-row .danger-custom-check::after {
+            content: '';
+            width: 5px;
+            height: 9px;
+            border-right: 2.5px solid #fff;
+            border-bottom: 2.5px solid #fff;
+            transform: rotate(45deg) translate(-1px, -1px) scale(0);
+            opacity: 0;
+            transition: transform .16s ease, opacity .16s ease;
+        }
+
+        .modal label.danger-check-row input:checked+.danger-custom-check::after {
+            transform: rotate(45deg) translate(-1px, -1px) scale(1);
+            opacity: 1;
+        }
+
+        .btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            transform: none !important;
+            filter: grayscale(0.4);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+    <header>
+        <div class="brand-wrap">
+            <div class="logo-row">
+                <div class="logo">PichonList</div>
+                <div class="byline">- By Pichisoft -</div>
+            </div>
+            <div class="premium-pill">Versión Premium</div>
+        </div>
+
+        <div class="header-actions">
+            <button class="theme-toggle" id="theme-toggle" data-tip="Cambiar tema" aria-label="Cambiar tema">
+                <span class="knob">
+                    <span class="ic ic-sun"></span>
+                    <span class="ic ic-moon"></span>
+                </span>
+            </button>
+            <a class="pichisoft-link" href="https://pichisoft.cc" target="_blank" rel="noopener">Pichisoft</a>
+        </div>
+    </header>
+
+    <!-- ================= APP ================= -->
+    <div class="app-shell">
+        <div class="top-toolbar">
+            <div class="toolbar-left">
+                <!-- Config gear -->
+                <button class="btn-round" data-tip="Configuración" onclick="openSettings()" aria-label="Configuración">
+                    <span class="ic ic-gear"></span>
+                </button>
+
+                <!-- Add cluster -->
+                <div class="add-cluster" id="add-cluster">
+                    <button class="btn-round btn-plus-main" data-tip="Añadir" aria-label="Añadir">
+                        <span class="ic ic-plus"></span>
+                    </button>
+                    <div class="add-menu">
+                        <button class="add-menu-item" onclick="openNewListModal()">
+                            <span class="ic ic-list"></span> Añadir lista
+                        </button>
+                        <button class="add-menu-item" onclick="openNewTopicModal()">
+                            <span class="ic ic-folder"></span> Añadir tema
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Separate add buttons (if grouping disabled) -->
+                <div class="add-separate" id="add-separate">
+                    <button class="btn-round" data-tip="Añadir lista" onclick="openNewListModal()"
+                        aria-label="Añadir lista">
+                        <span class="ic ic-list"></span>
+                        <span class="ic ic-plus"
+                            style="width:9px;height:9px;position:absolute;right:4px;bottom:4px;"></span>
+                    </button>
+                    <button class="btn-round" data-tip="Añadir tema" onclick="openNewTopicModal()"
+                        aria-label="Añadir tema">
+                        <span class="ic ic-folder"></span>
+                        <span class="ic ic-plus"
+                            style="width:9px;height:9px;position:absolute;right:4px;bottom:4px;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar-right">
+                <div class="search-box">
+                    <span class="ic ic-search"></span>
+                    <input type="text" id="search-input" placeholder="Buscar listas o elementos..."
+                        oninput="onSearchInput(this.value)">
+                </div>
+
+                <select class="filter-select" id="filter-importance" onchange="onFilterChange()">
+                    <option value="">Importancia: todas</option>
+                </select>
+
+                <select class="filter-select" id="filter-type" onchange="onFilterChange()">
+                    <option value="">Tipo: todos</option>
+                </select>
+
+                <select class="filter-select" id="filter-folder" onchange="onFilterChange()">
+                    <option value="">Carpeta: todas</option>
+                </select>
+
+                <select class="filter-select" id="filter-status" onchange="onFilterChange()">
+                    <option value="">Estado: todos</option>
+                    <option value="pending">Pendientes</option>
+                    <option value="done">Completados</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="workspace">
+            <!-- SIDEBAR -->
+            <aside class="sidebar" id="sidebar"></aside>
+
+            <!-- MAIN CONTENT -->
+            <main class="content-area" id="content-area"></main>
+        </div>
+    </div>
+
+    <!-- hidden file input -->
+    <input type="file" id="file-input-image" accept="image/*" multiple style="display:none"
+        onchange="handleImageFilesSelected(event)">
+
+    <!-- ================= MODALES ================= -->
+
+    <!-- New List (Premium sheet) -->
+    <div class="modal-overlay" id="modal-new-list">
+        <div class="modal modal-premium-sheet">
+            <h2><span class="ic ic-list"></span> Nueva lista</h2>
+            <div class="modal-field">
+                <label>Nombre de la lista</label>
+                <input type="text" id="input-list-name" class="wide-input"
+                    placeholder="Ej: Lista de hoy, Compras del súper..." maxlength="80"
+                    onkeydown="if(event.key==='Enter') confirmNewList()">
+            </div>
+            <div class="modal-row">
+                <div class="modal-field">
+                    <label>Tema</label>
+                    <select id="select-list-topic"></select>
+                </div>
+                <div class="modal-field">
+                    <label>Tipo de lista</label>
+                    <select id="select-list-type"></select>
+                </div>
+            </div>
+            <div class="modal-row">
+                <div class="modal-field">
+                    <label>Nivel de importancia</label>
+                    <select id="select-list-importance"></select>
+                </div>
+                <div class="modal-field">
+                    <label>Carpeta</label>
+                    <select id="select-list-folder"></select>
+                </div>
+            </div>
+            <div class="modal-field">
+                <label>Color de la lista</label>
+                <div class="color-options" id="list-color-options"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('modal-new-list')">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmNewList()">Crear lista</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Topic -->
+    <div class="modal-overlay" id="modal-new-topic">
+        <div class="modal">
+            <h2><span class="ic ic-folder"></span> Nuevo tema</h2>
+            <div class="modal-field">
+                <label>Nombre del tema</label>
+                <input type="text" id="input-topic-name" placeholder="Ej: Compras, Trabajo, Estudio..." maxlength="60"
+                    onkeydown="if(event.key==='Enter') confirmNewTopic()">
+            </div>
+            <div class="modal-row">
+                <div class="modal-field">
+                    <label>Tipo de tema</label>
+                    <select id="select-topic-type"></select>
+                </div>
+                <div class="modal-field">
+                    <label>Carpeta</label>
+                    <select id="select-topic-folder"></select>
+                </div>
+            </div>
+            <div class="modal-field">
+                <label>Color</label>
+                <div class="color-options" id="topic-color-options"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('modal-new-topic')">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmNewTopic()">Crear tema</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Item -->
+    <div class="modal-overlay" id="modal-new-item">
+        <div class="modal">
+            <h2><span class="ic ic-plus"></span> Añadir elemento</h2>
+            <div class="modal-field">
+                <label>Elemento</label>
+                <input type="text" id="input-item-name" placeholder="Ej: Huevos, 3 litros de leche, Llamar al médico..."
+                    maxlength="140" onkeydown="if(event.key==='Enter') confirmNewItem()">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('modal-new-item')">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmNewItem()">Añadir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Item -->
+    <div class="modal-overlay" id="modal-edit-item">
+        <div class="modal">
+            <h2><span class="ic ic-edit"></span> Editar elemento</h2>
+            <div class="modal-field">
+                <label>Texto</label>
+                <input type="text" id="input-edit-item-name" maxlength="140"
+                    onkeydown="if(event.key==='Enter') confirmEditItem()">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('modal-edit-item')">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmEditItem()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit List -->
+    <div class="modal-overlay" id="modal-edit-list">
+        <div class="modal">
+            <h2><span class="ic ic-edit"></span> Editar lista</h2>
+            <div class="modal-field">
+                <label>Nombre</label>
+                <input type="text" id="input-edit-list-name" maxlength="80"
+                    onkeydown="if(event.key==='Enter') confirmEditList()">
+            </div>
+            <div class="modal-row">
+                <div class="modal-field">
+                    <label>Tema</label>
+                    <select id="select-edit-list-topic"></select>
+                </div>
+                <div class="modal-field">
+                    <label>Tipo de lista</label>
+                    <select id="select-edit-list-type"></select>
+                </div>
+            </div>
+            <div class="modal-row">
+                <div class="modal-field">
+                    <label>Nivel de importancia</label>
+                    <select id="select-edit-list-importance"></select>
+                </div>
+                <div class="modal-field">
+                    <label>Carpeta</label>
+                    <select id="select-edit-list-folder"></select>
+                </div>
+            </div>
+            <div class="modal-field">
+                <label>Color</label>
+                <div class="color-options" id="edit-list-color-options"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('modal-edit-list')">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmEditList()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Topic -->
+    <div class="modal-overlay" id="modal-edit-topic">
+        <div class="modal">
+            <h2><span class="ic ic-edit"></span> Editar tema</h2>
+            <div class="modal-field">
+                <label>Nombre</label>
+                <input type="text" id="input-edit-topic-name" maxlength="60"
+                    onkeydown="if(event.key==='Enter') confirmEditTopic()">
+            </div>
+            <div class="modal-row">
+                <div class="modal-field">
+                    <label>Tipo de tema</label>
+                    <select id="select-edit-topic-type"></select>
+                </div>
+                <div class="modal-field">
+                    <label>Carpeta</label>
+                    <select id="select-edit-topic-folder"></select>
+                </div>
+            </div>
+            <div class="modal-field">
+                <label>Color</label>
+                <div class="color-options" id="edit-topic-color-options"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('modal-edit-topic')">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmEditTopic()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="modal-overlay" id="modal-settings">
+        <div class="modal" style="max-width: 540px;">
+            <h2><span class="ic ic-gear"></span> Configuración</h2>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Botones de añadir</div>
+                <div class="setting-row">
+                    <span>Agrupar botones «Añadir lista» y «Añadir tema»</span>
+                    <div class="switch" id="switch-group-add" onclick="toggleGroupAddSetting()"></div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Niveles de importancia</div>
+                <div class="tag-manager-list" id="importance-manager-list"></div>
+                <div class="inline-add-row">
+                    <input type="text" id="new-importance-name" placeholder="Nuevo nivel..." maxlength="40">
+                    <input type="color" id="new-importance-color" value="#34d399">
+                    <button class="btn btn-secondary btn-sm" onclick="addCustomImportance()">Añadir</button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Tipos de lista / tema y carpetas</div>
+                <div class="tag-manager-list" id="types-manager-list"></div>
+                <div class="inline-add-row">
+                    <input type="text" id="new-type-name" placeholder="Nombre de tipo..." maxlength="40">
+                    <select id="new-type-kind">
+                        <option value="list">Lista</option>
+                        <option value="topic">Tema</option>
+                    </select>
+                    <input type="color" id="new-type-color" value="#34d399">
+                    <button class="btn btn-secondary btn-sm" onclick="addCustomType()">Añadir tipo</button>
+                </div>
+                <div class="inline-add-row">
+                    <input type="text" id="new-folder-name" placeholder="Nombre de carpeta..." maxlength="40">
+                    <select id="new-folder-kind">
+                        <option value="list">Lista</option>
+                        <option value="topic">Tema</option>
+                    </select>
+                    <input type="color" id="new-folder-color" value="#60a5fa">
+                    <button class="btn btn-secondary btn-sm" onclick="addCustomFolder()">Añadir carpeta</button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Datos y respaldo</div>
+                <div class="setting-row" style="gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-secondary btn-sm" onclick="exportBackup()">Exportar copia JSON</button>
+                    <button class="btn btn-secondary btn-sm"
+                        onclick="document.getElementById('backup-input').click()">Restaurar copia</button>
+                    <button class="btn btn-danger btn-sm" onclick="openResetAllConfirm()">Vaciar todo</button>
+                </div>
+                <input type="file" id="backup-input" accept="application/json,.json" style="display:none"
+                    onchange="importBackup(event)">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="closeModal('modal-settings')">Listo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete -->
+    <div class="modal-overlay" id="modal-confirm-delete">
+        <div class="modal">
+            <h2><span class="ic ic-trash"></span> Confirmar eliminación</h2>
+            <p class="modal-confirm-msg" id="confirm-delete-msg"></p>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('modal-confirm-delete')">Cancelar</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+    <!-- Segunda advertencia: Vaciar TODO -->
+    <div class="modal-overlay" id="modal-reset-final">
+        <div class="modal modal-danger">
+            <div class="danger-header">
+                <span class="ic ic-flag" style="color:#ff8a80"></span>
+                Última advertencia
+            </div>
+
+            <div class="danger-box">
+                Estás a punto de vaciar <strong>absolutamente todo</strong> en PichonList Premium.
+                <div class="danger-stats" id="reset-danger-stats"></div>
+            </div>
+
+            <p class="modal-confirm-msg" style="margin-bottom:14px;">
+                <strong>Esta acción es definitiva e irreversible.</strong> No se puede deshacer ni recuperar después.
+            </p>
+
+            <label class="danger-check-row" for="reset-final-check">
+                <input type="checkbox" id="reset-final-check" onchange="onResetFinalCheckChange()">
+                <span class="danger-custom-check"></span>
+                <span>Sí, entiendo que voy a perder todos mis temas, listas, elementos, imágenes y configuraciones para
+                    siempre.</span>
+            </label>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('modal-reset-final')">No, conservar mis
+                    datos</button>
+                <button class="btn btn-danger" id="btn-reset-final" disabled onclick="confirmResetFinal()">Borrar TODO
+                    definitivamente</button>
+            </div>
+        </div>
+    </div>
+    <!-- Lightbox -->
+    <div class="lightbox-overlay" id="modal-lightbox" onclick="closeLightboxIfBg(event)">
+        <div class="lightbox-content">
+            <img id="lightbox-img" src="" alt="Imagen adjunta">
+            <div class="lightbox-actions">
+                <button class="btn btn-secondary" onclick="closeModal('modal-lightbox')">Cerrar</button>
+                <button class="btn btn-danger" onclick="deleteLightboxImage()">Eliminar imagen</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <div id="ps-sync-pill" role="status" aria-live="polite"></div>
+    <div id="ps-tooltip" role="tooltip"></div>
+    <!-- ================= SCRIPTS ================= -->
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth, onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore, doc, collection, setDoc, deleteDoc, onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
+            authDomain: "pichisoft.firebaseapp.com",
+            projectId: "pichisoft",
+            storageBucket: "pichisoft.firebasestorage.app",
+            messagingSenderId: "690032082295",
+            appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
+            measurementId: "G-K7HRKR8BJ1"
+        };
+
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // ============================================================
+        // CONSTANTES Y ESTADO
+        // ============================================================
+        const COLOR_PALETTE = [
+            { id: 'emerald', name: 'Esmeralda', color: '#34d399' },
+            { id: 'gold', name: 'Dorado', color: '#e8c468' },
+            { id: 'blue', name: 'Azul', color: '#60a5fa' },
+            { id: 'purple', name: 'Púrpura', color: '#a78bfa' },
+            { id: 'pink', name: 'Rosa', color: '#f472b6' },
+            { id: 'orange', name: 'Naranja', color: '#fb923c' },
+            { id: 'red', name: 'Rojo', color: '#f87171' },
+            { id: 'cyan', name: 'Cian', color: '#22d3ee' }
+        ];
+
+        const DEFAULT_IMPORTANCE = [
+            { id: 'imp_none', name: 'Sin definir', color: '#7fa391', isDefault: true },
+            { id: 'imp_1', name: 'Sin apuro', color: '#60a5fa', isDefault: true },
+            { id: 'imp_2', name: 'Importante pero no tanto', color: '#34d399', isDefault: true },
+            { id: 'imp_3', name: 'Normal', color: '#a3e635', isDefault: true },
+            { id: 'imp_4', name: 'Importante', color: '#fbbf24', isDefault: true },
+            { id: 'imp_5', name: 'Muy importante', color: '#fb923c', isDefault: true },
+            { id: 'imp_6', name: 'Para hacer en estos días', color: '#f472b6', isDefault: true },
+            { id: 'imp_7', name: 'Para hacer hoy', color: '#f87171', isDefault: true }
+        ];
+
+        const DEFAULT_TYPES = [
+            { id: 'type_shop', name: 'Lista de compras', kind: 'list', color: '#34d399', isDefault: true },
+            { id: 'type_todo', name: 'Lista de tareas', kind: 'list', color: '#60a5fa', isDefault: true },
+            { id: 'type_today', name: 'Lista de hoy', kind: 'list', color: '#fbbf24', isDefault: true },
+            { id: 'type_topic_shop', name: 'Tema de compras', kind: 'topic', color: '#34d399', isDefault: true },
+            { id: 'type_topic_work', name: 'Trabajo', kind: 'topic', color: '#60a5fa', isDefault: true },
+            { id: 'type_topic_study', name: 'Estudio', kind: 'topic', color: '#a78bfa', isDefault: true },
+            { id: 'type_topic_personal', name: 'Personal', kind: 'topic', color: '#f472b6', isDefault: true }
+        ];
+
+        const DEFAULT_FOLDERS = [
+            { id: 'fold_list_daily', name: 'Diarias', kind: 'list', color: '#34d399', isDefault: true },
+            { id: 'fold_list_weekly', name: 'Semanales', kind: 'list', color: '#60a5fa', isDefault: true },
+            { id: 'fold_topic_home', name: 'Casa', kind: 'topic', color: '#fbbf24', isDefault: true },
+            { id: 'fold_topic_work', name: 'Trabajo', kind: 'topic', color: '#a78bfa', isDefault: true }
+        ];
+
+        let state = {
+            topics: [],
+            lists: [],
+            items: [],
+            customImportance: [],
+            customTypes: [],
+            folders: [],
+            settings: {
+                groupAddButtons: true,
+                theme: 'dark'
+            },
+            images: {}, // id -> { id, listId, dataUrl, createdAt }
+            ui: {
+                scope: { type: 'all' }, // all | free | topic | importance | type | folder
+                search: '',
+                filterImportance: '',
+                filterType: '',
+                filterFolder: '',
+                filterStatus: '',
+                selectedColors: { list: '#34d399', topic: '#34d399', editList: '#34d399', editTopic: '#34d399' }
+            },
+            loaded: { main: false, images: false },
+            currentUser: null,
+            mainRef: null,
+            dataCol: null,
+            unsubMain: null,
+            unsubImages: null,
+            saving: false,
+            saveTimer: null
+        };
+
+        // ============================================================
+        // UTILIDADES
+        // ============================================================
+        function uid() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        }
+
+        function esc(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function normalizeText(s) {
+            return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function allImportance() {
+            return [...DEFAULT_IMPORTANCE, ...state.customImportance];
+        }
+
+        function allTypes(kind) {
+            return [...DEFAULT_TYPES, ...state.customTypes].filter(t => t.kind === kind);
+        }
+
+        function allFolders(kind) {
+            return [...DEFAULT_FOLDERS, ...state.folders].filter(f => f.kind === kind);
+        }
+
+        function getImportance(id) {
+            return allImportance().find(i => i.id === id) || allImportance()[0];
+        }
+
+        function getType(id) {
+            return [...DEFAULT_TYPES, ...state.customTypes].find(t => t.id === id) || null;
+        }
+
+        function getFolder(id) {
+            return [...DEFAULT_FOLDERS, ...state.folders].find(f => f.id === id) || null;
+        }
+
+        function getTopic(id) {
+            return state.topics.find(t => t.id === id) || null;
+        }
+
+        function getList(id) {
+            return state.lists.find(l => l.id === id) || null;
+        }
+
+        function getImage(id) {
+            return state.images[id] || null;
+        }
+
+        function showToast(message, type = 'info', duration = 3200) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('visible'));
+            const close = () => {
+                toast.classList.remove('visible');
+                setTimeout(() => toast.remove(), 300);
+            };
+            setTimeout(close, duration);
+            toast.addEventListener('click', close);
+        }
+
+        // ============================================================
+        // TEMA CLARO / OSCURO
+        // ============================================================
+        function applyTheme(theme) {
+            if (theme === 'light') document.body.classList.add('light');
+            else document.body.classList.remove('light');
+        }
+
+        function toggleTheme() {
+            const newTheme = state.settings.theme === 'dark' ? 'light' : 'dark';
+            state.settings.theme = newTheme;
+            applyTheme(newTheme);
+            persistMain();
+        }
+
+        // ============================================================
+        // SYNC PILL
+        // ============================================================
+        function setSyncPill(estado, texto) {
+            const el = document.getElementById('ps-sync-pill');
+            if (!el) return;
+            clearTimeout(el._t);
+            el.className = 'on' + (estado === 'ok' ? ' ok' : estado === 'err' ? ' err' : '');
+            if (estado === 'loading') {
+                el.innerHTML = '<span class="ps-sp"></span><span>' + esc(texto || 'Sincronizando...') + '</span>';
+            } else if (estado === 'ok') {
+                el.innerHTML = '<span class="ps-tick"></span><span>Sincronizado</span>';
+                el._t = setTimeout(() => el.classList.add('out'), 3000);
+            } else {
+                el.textContent = texto || 'Error';
+                el._t = setTimeout(() => el.classList.add('out'), 4500);
+            }
+            el.onclick = () => el.classList.add('out');
+        }
+
+        // ============================================================
+        // GUARDAR / CARGAR FIRESTORE
+        // ============================================================
+        function maybeRender() {
+            if (state.loaded.main && state.loaded.images) {
+                renderAll();
+            }
+        }
+
+        function persistMain() {
+            if (!state.currentUser || !state.mainRef) return;
+            clearTimeout(state.saveTimer);
+            state.saving = true;
+            setSyncPill('loading', 'Guardando...');
+            state.saveTimer = setTimeout(async () => {
+                try {
+                    await setDoc(state.mainRef, {
+                        topics: state.topics,
+                        lists: state.lists,
+                        items: state.items,
+                        customImportance: state.customImportance,
+                        customTypes: state.customTypes,
+                        folders: state.folders,
+                        settings: state.settings,
+                        updatedAt: Date.now()
+                    }, { merge: false });
+                    state.saving = false;
+                    setSyncPill('ok', 'Sincronizado');
+                } catch (err) {
+                    console.error('Error guardando PichonList:', err);
+                    state.saving = false;
+                    setSyncPill('err', 'No se pudo guardar');
+                }
+            }, 220);
+        }
+
+        async function addImageToList(listId, dataUrl) {
+            if (!state.currentUser || !state.dataCol) return;
+            const imgId = 'pichonlist_img_' + uid();
+            try {
+                await setDoc(doc(state.dataCol, imgId), {
+                    listId,
+                    dataUrl,
+                    createdAt: Date.now()
+                });
+                showToast('Imagen adjuntada con éxito.', 'success');
+            } catch (err) {
+                console.error('Error guardando imagen:', err);
+                showToast('No se pudo guardar la imagen.', 'error');
+            }
+        }
+
+        async function deleteImage(imageId) {
+            if (!state.currentUser || !state.dataCol) return;
+            try {
+                await deleteDoc(doc(state.dataCol, imageId));
+                showToast('Imagen eliminada.', 'info');
+            } catch (err) {
+                console.error('Error eliminando imagen:', err);
+                showToast('No se pudo eliminar la imagen.', 'error');
+            }
+        }
+
+        // ============================================================
+        // AUTENTICACIÓN Y REDIRECCIÓN
+        // ============================================================
+        onAuthStateChanged(auth, async (user) => {
+            // Si no hay cuenta o el email no está verificado -> versión Classic
+            if (!user || !user.emailVerified) {
+                window.location.replace('pichonlist-classic.html');
+                return;
+            }
+
+            state.currentUser = user;
+            state.mainRef = doc(db, 'users', user.uid, 'data', 'pichonlist_main');
+            state.dataCol = collection(db, 'users', user.uid, 'data');
+
+            setSyncPill('loading', 'Cargando...');
+
+            // Snapshot documento principal
+            if (state.unsubMain) state.unsubMain();
+            state.unsubMain = onSnapshot(state.mainRef, (snap) => {
+                if (snap.exists()) {
+                    const d = snap.data();
+                    state.topics = Array.isArray(d.topics) ? d.topics : [];
+                    state.lists = Array.isArray(d.lists) ? d.lists : [];
+                    state.items = Array.isArray(d.items) ? d.items : [];
+                    state.customImportance = Array.isArray(d.customImportance) ? d.customImportance : [];
+                    state.customTypes = Array.isArray(d.customTypes) ? d.customTypes : [];
+                    state.folders = Array.isArray(d.folders) ? d.folders : [];
+                    state.settings = {
+                        groupAddButtons: true,
+                        theme: 'dark',
+                        ...(d.settings || {})
+                    };
+                    applyTheme(state.settings.theme);
+                } else {
+                    // Inicializar documento por primera vez
+                    setDoc(state.mainRef, {
+                        topics: [],
+                        lists: [],
+                        items: [],
+                        customImportance: [],
+                        customTypes: [],
+                        folders: [],
+                        settings: { groupAddButtons: true, theme: 'dark' },
+                        updatedAt: Date.now()
+                    }, { merge: false }).catch(err => {
+                        console.error('Error inicializando PichonList:', err);
+                        setSyncPill('err', 'Error al inicializar');
+                    });
+                }
+                state.loaded.main = true;
+                maybeRender();
+                if (!state.saving) setSyncPill('ok', 'Sincronizado');
+            }, (err) => {
+                console.error('onSnapshot main error:', err);
+                setSyncPill('err', 'No se pudo sincronizar');
+            });
+
+            // Snapshot imágenes (dentro de data)
+            if (state.unsubImages) state.unsubImages();
+            state.unsubImages = onSnapshot(state.dataCol, (snap) => {
+                const imgs = {};
+                snap.forEach((d) => {
+                    if (d.id.startsWith('pichonlist_img_')) {
+                        imgs[d.id] = { id: d.id, ...d.data() };
+                    }
+                });
+                state.images = imgs;
+                state.loaded.images = true;
+                maybeRender();
+            }, (err) => {
+                console.error('onSnapshot images error:', err);
+            });
+
+            // Dispositivos (para mantener el chequeo de sesión original)
+            try {
+                let devId = sessionStorage.getItem('ps_device_id');
+                if (!devId) {
+                    devId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+                    sessionStorage.setItem('ps_device_id', devId);
+                }
+                await setDoc(doc(db, 'users', user.uid, 'devices', devId), {
+                    ua: navigator.userAgent.slice(0, 120),
+                    lastSeen: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                // No bloquear la app por esto
+            }
+        });
+
+        // ============================================================
+        // RENDER PRINCIPAL
+        // ============================================================
+        function renderAll() {
+            syncAllCustomSelects();
+            applyTheme(state.settings.theme);
+            updateAddButtonsMode();
+            renderSidebar();
+            renderFilters();
+            renderContent();
+        }
+
+        function updateAddButtonsMode() {
+            const cluster = document.getElementById('add-cluster');
+            const separate = document.getElementById('add-separate');
+            if (state.settings.groupAddButtons) {
+                cluster.style.display = 'flex';
+                separate.classList.remove('visible');
+            } else {
+                cluster.style.display = 'none';
+                separate.classList.add('visible');
+            }
+        }
+
+        function renderSidebar() {
+            const el = document.getElementById('sidebar');
+            if (!el) return;
+
+            const totalLists = state.lists.length;
+            const totalItems = state.items.length;
+            const doneItems = state.items.filter(i => i.done).length;
+            const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+
+            const freeCount = state.lists.filter(l => !l.topicId).length;
+
+            let html = '';
+
+            html += `<div class="sidebar-section">
+        <div class="sidebar-title">Vistas</div>
+        <button class="side-btn ${isScope('all') ? 'active' : ''}" onclick="setScope({type:'all'})">
+          <span class="ic ic-list"></span> Todas las listas
+          <span class="count">${totalLists}</span>
+        </button>
+        <button class="side-btn ${isScope('free') ? 'active' : ''}" onclick="setScope({type:'free'})">
+          <span class="ic ic-folder"></span> Listas sin tema
+          <span class="count">${freeCount}</span>
+        </button>
+      </div>`;
+
+            html += `<div class="sidebar-section">
+        <div class="sidebar-title">Temas</div>`;
+            if (state.topics.length === 0) {
+                html += `<div style="font-size:0.78rem;color:var(--text-muted);padding:6px 8px;">Sin temas todavía</div>`;
+            } else {
+                for (const t of state.topics) {
+                    const cnt = state.lists.filter(l => l.topicId === t.id).length;
+                    const tType = t.typeId ? getType(t.typeId) : null;
+                    const active = isScope('topic', t.id) ? 'active' : '';
+                    html += `<button class="side-btn ${active}" onclick="setScope({type:'topic', id:'${t.id}'})">
+            <span class="side-dot" style="background:${t.color || (tType ? tType.color : 'var(--accent)')}"></span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.name)}</span>
+            <span class="count">${cnt}</span>
+          </button>`;
+                }
+            }
+            html += `</div>`;
+
+            // Filtros rápidos por importancia
+            html += `<div class="sidebar-section">
+        <div class="sidebar-title">Por importancia</div>`;
+            for (const imp of allImportance().slice(1)) {
+                const cnt = state.lists.filter(l => l.importanceId === imp.id).length;
+                if (cnt === 0) continue;
+                html += `<button class="side-btn ${isScope('importance', imp.id) ? 'active' : ''}" onclick="setScope({type:'importance', id:'${imp.id}'})">
+          <span class="side-dot" style="background:${imp.color}"></span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(imp.name)}</span>
+          <span class="count">${cnt}</span>
+        </button>`;
+            }
+            html += `</div>`;
+
+            html += `<div class="sidebar-stats">
+        <div>Listas: <strong>${totalLists}</strong></div>
+        <div>Elementos: <strong>${doneItems}/${totalItems}</strong> completados</div>
+        <div>Progreso global: <strong>${pct}%</strong></div>
+      </div>`;
+
+            el.innerHTML = html;
+        }
+
+        function isScope(type, id = null) {
+            const s = state.ui.scope;
+            if (s.type !== type) return false;
+            if (id !== null && s.id !== id) return false;
+            return true;
+        }
+
+        function setScope(scope) {
+            state.ui.scope = scope;
+            state.ui.search = '';
+            state.ui.filterImportance = '';
+            state.ui.filterType = '';
+            state.ui.filterFolder = '';
+            state.ui.filterStatus = '';
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) searchInput.value = '';
+            renderAll();
+        }
+
+        function renderFilters() {
+            const impSel = document.getElementById('filter-importance');
+            const typeSel = document.getElementById('filter-type');
+            const folderSel = document.getElementById('filter-folder');
+            if (!impSel || !typeSel || !folderSel) return;
+
+            impSel.innerHTML = '<option value="">Importancia: todas</option>' +
+                allImportance().map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('');
+            impSel.value = state.ui.filterImportance;
+
+            typeSel.innerHTML = '<option value="">Tipo: todos</option>' +
+                [...allTypes('list'), ...allTypes('topic')].map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+            typeSel.value = state.ui.filterType;
+
+            folderSel.innerHTML = '<option value="">Carpeta: todas</option>' +
+                [...allFolders('list'), ...allFolders('topic')].map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+            folderSel.value = state.ui.filterFolder;
+            syncAllCustomSelects();
+        }
+
+        function onSearchInput(val) {
+            state.ui.search = val;
+            renderContent();
+        }
+
+        function onFilterChange() {
+            state.ui.filterImportance = document.getElementById('filter-importance').value;
+            state.ui.filterType = document.getElementById('filter-type').value;
+            state.ui.filterFolder = document.getElementById('filter-folder').value;
+            state.ui.filterStatus = document.getElementById('filter-status').value;
+            renderContent();
+        }
+
+        function getFilteredLists() {
+            let lists = [...state.lists];
+
+            // Scope
+            const scope = state.ui.scope;
+            if (scope.type === 'free') {
+                lists = lists.filter(l => !l.topicId);
+            } else if (scope.type === 'topic') {
+                lists = lists.filter(l => l.topicId === scope.id);
+            } else if (scope.type === 'importance') {
+                lists = lists.filter(l => (l.importanceId || getTopic(l.topicId)?.importanceId) === scope.id);
+            } else if (scope.type === 'type') {
+                lists = lists.filter(l => l.typeId === scope.id || getTopic(l.topicId)?.typeId === scope.id);
+            } else if (scope.type === 'folder') {
+                lists = lists.filter(l => l.folderId === scope.id || getTopic(l.topicId)?.folderId === scope.id);
+            }
+
+            // Filters
+            if (state.ui.filterImportance) {
+                lists = lists.filter(l => (l.importanceId || getTopic(l.topicId)?.importanceId) === state.ui.filterImportance);
+            }
+            if (state.ui.filterType) {
+                lists = lists.filter(l => l.typeId === state.ui.filterType || getTopic(l.topicId)?.typeId === state.ui.filterType);
+            }
+            if (state.ui.filterFolder) {
+                lists = lists.filter(l => l.folderId === state.ui.filterFolder || getTopic(l.topicId)?.folderId === state.ui.filterFolder);
+            }
+
+            // Search
+            const q = normalizeText(state.ui.search);
+            if (q) {
+                lists = lists.filter(l => {
+                    if (normalizeText(l.name).includes(q)) return true;
+                    const topic = getTopic(l.topicId);
+                    if (topic && normalizeText(topic.name).includes(q)) return true;
+                    return state.items.some(it => it.listId === l.id && normalizeText(it.text).includes(q));
+                });
+            }
+
+            // Status filter
+            if (state.ui.filterStatus === 'pending') {
+                lists = lists.filter(l => state.items.some(it => it.listId === l.id && !it.done));
+            } else if (state.ui.filterStatus === 'done') {
+                lists = lists.filter(l => {
+                    const its = state.items.filter(it => it.listId === l.id);
+                    return its.length > 0 && its.every(it => it.done);
+                });
+            }
+
+            return lists;
+        }
+
+        function renderContent() {
+            const el = document.getElementById('content-area');
+            if (!el) return;
+
+            const scope = state.ui.scope;
+            let title = 'Todas las listas';
+            let subtitle = '';
+
+            if (scope.type === 'free') title = 'Listas sin tema';
+            else if (scope.type === 'topic') {
+                const t = getTopic(scope.id);
+                title = t ? t.name : 'Tema';
+                subtitle = t ? `${state.lists.filter(l => l.topicId === t.id).length} listas` : '';
+            } else if (scope.type === 'importance') {
+                const imp = getImportance(scope.id);
+                title = 'Importancia: ' + (imp ? imp.name : '');
+            } else if (scope.type === 'type') {
+                const t = getType(scope.id);
+                title = 'Tipo: ' + (t ? t.name : '');
+            } else if (scope.type === 'folder') {
+                const f = getFolder(scope.id);
+                title = 'Carpeta: ' + (f ? f.name : '');
+            }
+
+            const lists = getFilteredLists();
+
+            let html = `<div class="content-header">
+        <div>
+          <div class="content-title">${esc(title)}</div>
+          ${subtitle ? `<div class="content-subtitle">${esc(subtitle)}</div>` : ''}
+        </div>
+        <div class="content-subtitle">${lists.length} lista${lists.length !== 1 ? 's' : ''}</div>
+      </div>`;
+
+            if (lists.length === 0) {
+                html += `<div class="empty-state">
+          <div class="empty-icon"><span class="ic ic-list"></span></div>
+          <p>No hay listas para mostrar.<br>Creá una nueva lista con el botón «+».</p>
+        </div>`;
+            } else {
+                html += `<div class="lists-grid">`;
+                for (const list of lists) {
+                    html += renderListCard(list);
+                }
+                html += `</div>`;
+            }
+
+            el.innerHTML = html;
+        }
+
+        function renderListCard(list) {
+            const topic = getTopic(list.topicId);
+            const items = state.items
+                .filter(i => i.listId === list.id)
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            const done = items.filter(i => i.done).length;
+            const total = items.length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            const listImgs = Object.values(state.images).filter(img => img.listId === list.id);
+            const listColor = list.color || (list.typeId ? getType(list.typeId)?.color : null) || (topic?.color) || 'var(--accent)';
+            const imp = getImportance(list.importanceId || topic?.importanceId);
+            const listType = list.typeId ? getType(list.typeId) : null;
+            const topicType = topic && topic.typeId ? getType(topic.typeId) : null;
+            const folder = list.folderId ? getFolder(list.folderId) : null;
+            const topicFolder = topic && topic.folderId ? getFolder(topic.folderId) : null;
+
+            let html = `<div class="list-card ${list.collapsed ? 'collapsed' : ''}" id="list-${list.id}">
+        <div class="list-color-bar" style="background:${listColor}"></div>
+        <div class="list-card-header">
+          <div class="list-header-main">
+            <div class="list-title-row" onclick="toggleListCollapse('${list.id}')">
+              <span class="ic ic-chevron"></span>
+              <span class="list-card-title">${esc(list.name)}</span>
+            </div>
+            <div class="list-badges">
+              ${topic ? `<span class="badge"><span class="side-dot" style="background:${topic.color || 'var(--accent)'}"></span>${esc(topic.name)}</span>` : `<span class="badge">Sin tema</span>`}
+              ${imp ? `<span class="badge importance"><span class="side-dot" style="background:${imp.color}"></span>${esc(imp.name)}</span>` : ''}
+              ${listType ? `<span class="badge"><span class="side-dot" style="background:${listType.color}"></span>${esc(listType.name)}</span>` : ''}
+              ${topicType ? `<span class="badge"><span class="side-dot" style="background:${topicType.color}"></span>${esc(topicType.name)}</span>` : ''}
+              ${folder || topicFolder ? `<span class="badge"><span class="ic ic-folder" style="width:11px;height:11px;"></span>${esc((folder || topicFolder).name)}</span>` : ''}
+            </div>
+          </div>
+          <div class="list-card-actions">
+            <button class="btn-icon-sm" data-tip="Copiar" onclick="copyList('${list.id}', this)" aria-label="Copiar lista">
+              <span class="ic ic-copy"></span>
+            </button>
+            <button class="btn-icon-sm" data-tip="Descargar TXT" onclick="downloadListTxt('${list.id}')" aria-label="Descargar TXT">
+              <span class="ic ic-download"></span>
+            </button>
+            <button class="btn-icon-sm" data-tip="Editar lista" onclick="openEditListModal('${list.id}')" aria-label="Editar lista">
+              <span class="ic ic-edit"></span>
+            </button>
+            <button class="btn-icon-sm danger" data-tip="Eliminar lista" onclick="openDeleteList('${list.id}')" aria-label="Eliminar lista">
+              <span class="ic ic-trash"></span>
+            </button>
+          </div>
+        </div>
+        <div class="list-progress"><div class="list-progress-bar" style="width:${pct}%"></div></div>
+        <div class="list-body">
+          <div class="list-items">`;
+
+            if (items.length === 0) {
+                html += `<div class="empty-list-msg">Lista vacía</div>`;
+            } else {
+                items.forEach((item, idx) => {
+                    html += `<div class="list-item" id="item-${item.id}">
+            <div class="premium-check ${item.done ? 'checked' : ''}" onclick="toggleItem('${item.id}')" role="checkbox" aria-checked="${item.done}"></div>
+            <span class="item-text ${item.done ? 'done' : ''}">${esc(item.text)}</span>
+            <div class="item-actions">
+              <button class="btn-icon-sm" data-tip="Subir" onclick="moveItem('${item.id}', -1)" aria-label="Subir">
+                <span class="ic ic-up"></span>
+              </button>
+              <button class="btn-icon-sm" data-tip="Bajar" onclick="moveItem('${item.id}', 1)" aria-label="Bajar">
+                <span class="ic ic-down"></span>
+              </button>
+              <button class="btn-icon-sm" data-tip="Editar elemento" onclick="openEditItemModal('${item.id}')" aria-label="Editar">
+                <span class="ic ic-edit"></span>
+              </button>
+              <button class="btn-icon-sm danger" data-tip="Eliminar elemento" onclick="openDeleteItem('${item.id}')" aria-label="Eliminar">
+                <span class="ic ic-trash"></span>
+              </button>
+            </div>
+          </div>`;
+                });
+            }
+
+            html += `</div></div>`;
+
+            if (listImgs.length > 0) {
+                html += `<div class="list-images">`;
+                for (const img of listImgs) {
+                    html += `<div class="list-image-thumb" onclick="openLightbox('${img.id}')">
+            <img src="${img.dataUrl}" alt="Imagen adjunta">
+            <button class="del-img-btn" title="Eliminar imagen" onclick="deleteImageDirect('${img.id}', event)">
+              <span class="ic ic-x"></span>
+            </button>
+          </div>`;
+                }
+                html += `</div>`;
+            }
+
+            html += `<div class="list-footer">
+        <button class="add-item-btn" onclick="openNewItemModal('${list.id}')">
+          <span class="ic ic-plus" style="width:14px;height:14px;"></span> Añadir elemento
+        </button>
+        <button class="add-photo-btn" onclick="openImagePicker('${list.id}')">
+          <span class="ic ic-image" style="width:15px;height:14px;"></span> Añadir foto
+        </button>
+      </div>`;
+
+            html += `</div>`;
+            return html;
+        }
+
+        // ============================================================
+        // MODALES: ABRIR / CERRAR
+        // ============================================================
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.add('open');
+        }
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.remove('open');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(el => {
+            el.addEventListener('click', e => {
+                if (e.target === el) el.classList.remove('open');
+            });
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+            }
+        });
+
+        function fillTopicSelect(sel, selectedId = '') {
+            sel.innerHTML = '<option value="">— Sin tema —</option>' +
+                state.topics.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+            sel.value = selectedId || '';
+            syncAllCustomSelects();
+        }
+
+        function fillImportanceSelect(sel, selectedId = '') {
+            sel.innerHTML = allImportance().map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('');
+            sel.value = selectedId || 'imp_none';
+            syncAllCustomSelects();
+        }
+
+        function fillTypeSelect(sel, kind, selectedId = '') {
+            sel.innerHTML = '<option value="">— Sin tipo —</option>' +
+                allTypes(kind).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+            sel.value = selectedId || '';
+        }
+
+        function fillFolderSelect(sel, kind, selectedId = '') {
+            sel.innerHTML = '<option value="">— Sin carpeta —</option>' +
+                allFolders(kind).map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+            sel.value = selectedId || '';
+        }
+
+        function renderColorOptions(containerId, selectedColor, onSelectFnName) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.innerHTML = COLOR_PALETTE.map(c => `
+        <div class="color-swatch ${c.color === selectedColor ? 'selected' : ''}"
+          style="background:${c.color}"
+          title="${esc(c.name)}"
+          onclick="selectColor('${containerId}','${c.color}','${onSelectFnName}')"></div>
+      `).join('');
+        }
+
+        function selectColor(containerId, color, fnName) {
+            if (fnName === 'newList') state.ui.selectedColors.list = color;
+            if (fnName === 'newTopic') state.ui.selectedColors.topic = color;
+            if (fnName === 'editList') state.ui.selectedColors.editList = color;
+            if (fnName === 'editTopic') state.ui.selectedColors.editTopic = color;
+            renderColorOptions(containerId, color, fnName);
+        }
+
+        // ============================================================
+        // CREAR TEMA
+        // ============================================================
+        function openNewTopicModal() {
+            document.getElementById('input-topic-name').value = '';
+            fillTypeSelect(document.getElementById('select-topic-type'), 'topic', '');
+            fillFolderSelect(document.getElementById('select-topic-folder'), 'topic', '');
+            state.ui.selectedColors.topic = '#34d399';
+            renderColorOptions('topic-color-options', '#34d399', 'newTopic');
+            openModal('modal-new-topic');
+            setTimeout(() => document.getElementById('input-topic-name').focus(), 80);
+        }
+
+        function confirmNewTopic() {
+            const name = document.getElementById('input-topic-name').value.trim();
+            if (!name) return;
+            const typeId = document.getElementById('select-topic-type').value || '';
+            const folderId = document.getElementById('select-topic-folder').value || '';
+            const color = state.ui.selectedColors.topic || '#34d399';
+            state.topics.push({
+                id: uid(),
+                name,
+                typeId,
+                folderId,
+                color,
+                collapsed: false
+            });
+            persistMain();
+            closeModal('modal-new-topic');
+            showToast('Tema creado.', 'success');
+        }
+
+        // ============================================================
+        // CREAR LISTA
+        // ============================================================
+        function openNewListModal(topicId = null) {
+            document.getElementById('input-list-name').value = '';
+            fillTopicSelect(document.getElementById('select-list-topic'), topicId || (state.ui.scope.type === 'topic' ? state.ui.scope.id : ''));
+            fillTypeSelect(document.getElementById('select-list-type'), 'list', '');
+            fillImportanceSelect(document.getElementById('select-list-importance'), 'imp_none');
+            fillFolderSelect(document.getElementById('select-list-folder'), 'list', '');
+            state.ui.selectedColors.list = '#34d399';
+            renderColorOptions('list-color-options', '#34d399', 'newList');
+            openModal('modal-new-list');
+            setTimeout(() => document.getElementById('input-list-name').focus(), 80);
+        }
+
+        function confirmNewList() {
+            const name = document.getElementById('input-list-name').value.trim();
+            if (!name) return;
+            const topicId = document.getElementById('select-list-topic').value || null;
+            const typeId = document.getElementById('select-list-type').value || '';
+            const importanceId = document.getElementById('select-list-importance').value || 'imp_none';
+            const folderId = document.getElementById('select-list-folder').value || '';
+            const color = state.ui.selectedColors.list || '#34d399';
+
+            const list = {
+                id: uid(),
+                name,
+                topicId,
+                typeId,
+                importanceId,
+                folderId,
+                color,
+                collapsed: false
+            };
+            state.lists.push(list);
+            persistMain();
+            closeModal('modal-new-list');
+            showToast('Lista creada.', 'success');
+            if (state.ui.scope.type === 'topic' && state.ui.scope.id !== topicId) {
+                setScope({ type: 'topic', id: topicId || 'free' });
+            }
+        }
+
+        // ============================================================
+        // EDITAR TEMA
+        // ============================================================
+        let _editTopicId = null;
+        function openEditTopicModal(id) {
+            const t = getTopic(id);
+            if (!t) return;
+            _editTopicId = id;
+            document.getElementById('input-edit-topic-name').value = t.name || '';
+            fillTypeSelect(document.getElementById('select-edit-topic-type'), 'topic', t.typeId || '');
+            fillFolderSelect(document.getElementById('select-edit-topic-folder'), 'topic', t.folderId || '');
+            state.ui.selectedColors.editTopic = t.color || '#34d399';
+            renderColorOptions('edit-topic-color-options', state.ui.selectedColors.editTopic, 'editTopic');
+            openModal('modal-edit-topic');
+            setTimeout(() => document.getElementById('input-edit-topic-name').focus(), 80);
+        }
+
+        function confirmEditTopic() {
+            const t = getTopic(_editTopicId);
+            if (!t) return;
+            const name = document.getElementById('input-edit-topic-name').value.trim();
+            if (!name) return;
+            t.name = name;
+            t.typeId = document.getElementById('select-edit-topic-type').value || '';
+            t.folderId = document.getElementById('select-edit-topic-folder').value || '';
+            t.color = state.ui.selectedColors.editTopic || t.color;
+            persistMain();
+            closeModal('modal-edit-topic');
+        }
+
+        // ============================================================
+        // EDITAR LISTA
+        // ============================================================
+        let _editListId = null;
+        function openEditListModal(id) {
+            const l = getList(id);
+            if (!l) return;
+            _editListId = id;
+            document.getElementById('input-edit-list-name').value = l.name || '';
+            fillTopicSelect(document.getElementById('select-edit-list-topic'), l.topicId || '');
+            fillTypeSelect(document.getElementById('select-edit-list-type'), 'list', l.typeId || '');
+            fillImportanceSelect(document.getElementById('select-edit-list-importance'), l.importanceId || 'imp_none');
+            fillFolderSelect(document.getElementById('select-edit-list-folder'), 'list', l.folderId || '');
+            state.ui.selectedColors.editList = l.color || '#34d399';
+            renderColorOptions('edit-list-color-options', state.ui.selectedColors.editList, 'editList');
+            openModal('modal-edit-list');
+            setTimeout(() => document.getElementById('input-edit-list-name').focus(), 80);
+        }
+
+        function confirmEditList() {
+            const l = getList(_editListId);
+            if (!l) return;
+            const name = document.getElementById('input-edit-list-name').value.trim();
+            if (!name) return;
+            l.name = name;
+            l.topicId = document.getElementById('select-edit-list-topic').value || null;
+            l.typeId = document.getElementById('select-edit-list-type').value || '';
+            l.importanceId = document.getElementById('select-edit-list-importance').value || 'imp_none';
+            l.folderId = document.getElementById('select-edit-list-folder').value || '';
+            l.color = state.ui.selectedColors.editList || l.color;
+            persistMain();
+            closeModal('modal-edit-list');
+        }
+
+        // ============================================================
+        // CREAR / EDITAR / TOGGLE / MOVER ITEMS
+        // ============================================================
+        let _newItemListId = null;
+        function openNewItemModal(listId) {
+            _newItemListId = listId;
+            document.getElementById('input-item-name').value = '';
+            openModal('modal-new-item');
+            setTimeout(() => document.getElementById('input-item-name').focus(), 80);
+        }
+
+        function confirmNewItem() {
+            const text = document.getElementById('input-item-name').value.trim();
+            if (!text || !_newItemListId) return;
+            const listItems = state.items.filter(i => i.listId === _newItemListId);
+            const maxOrder = listItems.reduce((m, i) => Math.max(m, i.order ?? 0), -1);
+            state.items.push({
+                id: uid(),
+                listId: _newItemListId,
+                text,
+                done: false,
+                order: maxOrder + 1
+            });
+            persistMain();
+            closeModal('modal-new-item');
+        }
+
+        function toggleItem(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            item.done = !item.done;
+            persistMain();
+        }
+
+        let _editItemId = null;
+        function openEditItemModal(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            _editItemId = id;
+            document.getElementById('input-edit-item-name').value = item.text;
+            openModal('modal-edit-item');
+            setTimeout(() => document.getElementById('input-edit-item-name').focus(), 80);
+        }
+
+        function confirmEditItem() {
+            const item = state.items.find(i => i.id === _editItemId);
+            if (!item) return;
+            const text = document.getElementById('input-edit-item-name').value.trim();
+            if (!text) return;
+            item.text = text;
+            persistMain();
+            closeModal('modal-edit-item');
+        }
+
+        function moveItem(id, dir) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            const listItems = state.items
+                .filter(i => i.listId === item.listId)
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            const idx = listItems.findIndex(i => i.id === id);
+            const newIdx = idx + dir;
+            if (newIdx < 0 || newIdx >= listItems.length) return;
+            // Intercambiar orden
+            const a = listItems[idx];
+            const b = listItems[newIdx];
+            const tmp = a.order ?? idx;
+            a.order = b.order ?? newIdx;
+            b.order = tmp;
+            // Normalizar
+            listItems.forEach((it, i) => { it.order = i; });
+            persistMain();
+        }
+
+        function toggleListCollapse(id) {
+            const l = getList(id);
+            if (!l) return;
+            l.collapsed = !l.collapsed;
+            persistMain();
+        }
+
+        // ============================================================
+        // ELIMINAR (todo junto: confirmación, temas, listas, ítems y reset)
+        // ============================================================
+        let _deleteCallback = null;
+
+        function openConfirmDelete(msg, cb, btnText = 'Eliminar') {
+            document.getElementById('confirm-delete-msg').innerHTML = msg;
+            const btn = document.querySelector('#modal-confirm-delete .btn-danger');
+            if (btn) btn.textContent = btnText;
+            _deleteCallback = cb;
+            openModal('modal-confirm-delete');
+        }
+
+        function confirmDelete() {
+            if (_deleteCallback) _deleteCallback();
+            _deleteCallback = null;
+            closeModal('modal-confirm-delete');
+        }
+
+        function openDeleteTopic(id) {
+            const t = getTopic(id);
+            if (!t) return;
+            const listIds = state.lists.filter(l => l.topicId === id).map(l => l.id);
+            const itemCount = state.items.filter(i => listIds.includes(i.listId)).length;
+            const imgs = Object.values(state.images).filter(img => listIds.includes(img.listId));
+            openConfirmDelete(
+                `¿Eliminar el tema <strong>"${esc(t.name)}"</strong>?<br>
+        Se eliminarán también sus <strong>${listIds.length} lista${listIds.length !== 1 ? 's' : ''}</strong>,
+        <strong>${itemCount} elemento${itemCount !== 1 ? 's' : ''}</strong> y <strong>${imgs.length} imagen${imgs.length !== 1 ? 'es' : ''}</strong>.`,
+                async () => {
+                    for (const img of imgs) await deleteImage(img.id);
+                    state.items = state.items.filter(i => !listIds.includes(i.listId));
+                    state.lists = state.lists.filter(l => l.topicId !== id);
+                    state.topics = state.topics.filter(t => t.id !== id);
+                    persistMain();
+                    if (isScope('topic', id)) setScope({ type: 'all' });
+                }
+            );
+        }
+
+        function openDeleteList(id) {
+            const l = getList(id);
+            if (!l) return;
+            const itemCount = state.items.filter(i => i.listId === id).length;
+            const imgs = Object.values(state.images).filter(img => img.listId === id);
+            openConfirmDelete(
+                `¿Eliminar la lista <strong>"${esc(l.name)}"</strong>?<br>
+        Se eliminarán sus <strong>${itemCount} elemento${itemCount !== 1 ? 's' : ''}</strong> y <strong>${imgs.length} imagen${imgs.length !== 1 ? 'es' : ''}</strong>.`,
+                async () => {
+                    for (const img of imgs) await deleteImage(img.id);
+                    state.items = state.items.filter(i => i.listId !== id);
+                    state.lists = state.lists.filter(l => l.id !== id);
+                    persistMain();
+                }
+            );
+        }
+
+        function openDeleteItem(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            openConfirmDelete(
+                `¿Eliminar el elemento <strong>"${esc(item.text)}"</strong>?`,
+                () => {
+                    state.items = state.items.filter(i => i.id !== id);
+                    persistMain();
+                }
+            );
+        }
+
+        // ── VACIAR TODO · DOBLE ADVERTENCIA ──
+        function openResetAllConfirm() {
+            const topicsCount = state.topics.length;
+            const listsCount = state.lists.length;
+            const itemsCount = state.items.length;
+            const imagesCount = Object.keys(state.images).length;
+
+            openConfirmDelete(
+                `¿Querés vaciar <strong>todas las listas, temas y elementos</strong>?<br>
+        Se eliminarán <strong>${topicsCount} tema${topicsCount !== 1 ? 's' : ''}</strong>,
+        <strong>${listsCount} lista${listsCount !== 1 ? 's' : ''}</strong>,
+        <strong>${itemsCount} elemento${itemsCount !== 1 ? 's' : ''}</strong>
+        y <strong>${imagesCount} imagen${imagesCount !== 1 ? 'es' : ''}</strong>.<br><br>
+        En el siguiente paso te pediremos una <strong>última confirmación</strong>.`,
+                () => {
+                    openResetFinalWarning();
+                },
+                'Sí, continuar'
+            );
+        }
+
+        function openResetFinalWarning() {
+            const topicsCount = state.topics.length;
+            const listsCount = state.lists.length;
+            const itemsCount = state.items.length;
+            const imagesCount = Object.keys(state.images).length;
+
+            const stats = document.getElementById('reset-danger-stats');
+            if (stats) {
+                stats.innerHTML = `
+          <div class="danger-stat"><strong>${topicsCount}</strong>Tema${topicsCount !== 1 ? 's' : ''}</div>
+          <div class="danger-stat"><strong>${listsCount}</strong>Lista${listsCount !== 1 ? 's' : ''}</div>
+          <div class="danger-stat"><strong>${itemsCount}</strong>Elemento${itemsCount !== 1 ? 's' : ''}</div>
+          <div class="danger-stat"><strong>${imagesCount}</strong>Imagen${imagesCount !== 1 ? 'es' : ''}</div>
+        `;
+            }
+
+            const check = document.getElementById('reset-final-check');
+            const btn = document.getElementById('btn-reset-final');
+            if (check) check.checked = false;
+            if (btn) btn.disabled = true;
+
+            openModal('modal-reset-final');
+        }
+
+        function onResetFinalCheckChange() {
+            const check = document.getElementById('reset-final-check');
+            const btn = document.getElementById('btn-reset-final');
+            if (btn) btn.disabled = !(check && check.checked);
+        }
+
+        async function confirmResetFinal() {
+            const check = document.getElementById('reset-final-check');
+            if (!check || !check.checked) return;
+
+            const imgIds = Object.keys(state.images);
+            for (const id of imgIds) await deleteImage(id);
+
+            state.topics = [];
+            state.lists = [];
+            state.items = [];
+            state.customImportance = [];
+            state.customTypes = [];
+            state.folders = [];
+            state.settings = { groupAddButtons: true, theme: state.settings.theme };
+
+            persistMain();
+            closeModal('modal-reset-final');
+            closeModal('modal-settings');
+            setScope({ type: 'all' });
+            showToast('Todo fue vaciado definitivamente.', 'info');
+        }
+
+        // ============================================================
+        // IMÁGENES
+        // ============================================================
+        let _imageTargetListId = null;
+        let _lightboxImageId = null;
+        const MAX_IMAGE_DIM = 1400;
+
+        function openImagePicker(listId) {
+            _imageTargetListId = listId;
+            const input = document.getElementById('file-input-image');
+            input.value = '';
+            input.click();
+        }
+
+        function compressImageFile(file) {
+            return new Promise((resolve, reject) => {
+                if (!file.type.startsWith('image/')) return reject(new Error('No es imagen'));
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width, h = img.height;
+                        if (w > MAX_IMAGE_DIM || h > MAX_IMAGE_DIM) {
+                            if (w > h) { h = Math.round(h * MAX_IMAGE_DIM / w); w = MAX_IMAGE_DIM; }
+                            else { w = Math.round(w * MAX_IMAGE_DIM / h); h = MAX_IMAGE_DIM; }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.82));
+                    };
+                    img.onerror = () => reject(new Error('Error al cargar imagen'));
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => reject(new Error('Error al leer archivo'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleImageFilesSelected(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length || !_imageTargetListId) return;
+            let ok = 0;
+            for (const file of files) {
+                try {
+                    const dataUrl = await compressImageFile(file);
+                    await addImageToList(_imageTargetListId, dataUrl);
+                    ok++;
+                } catch (err) {
+                    console.error(err);
+                    showToast('No se pudo procesar una imagen.', 'error');
+                }
+            }
+            if (ok > 0) renderAll();
+        }
+
+        function openLightbox(imageId) {
+            const img = getImage(imageId);
+            if (!img) return;
+            _lightboxImageId = imageId;
+            document.getElementById('lightbox-img').src = img.dataUrl;
+            openModal('modal-lightbox');
+        }
+
+        function closeLightboxIfBg(e) {
+            if (e.target.id === 'modal-lightbox') closeModal('modal-lightbox');
+        }
+
+        function deleteLightboxImage() {
+            if (!_lightboxImageId) return;
+            const imageId = _lightboxImageId;
+            openConfirmDelete('¿Eliminar esta imagen?', async () => {
+                await deleteImage(imageId);
+                closeModal('modal-lightbox');
+                _lightboxImageId = null;
+            });
+        }
+
+        function deleteImageDirect(imageId, event) {
+            if (event) event.stopPropagation();
+            openConfirmDelete('¿Eliminar esta imagen?', async () => {
+                await deleteImage(imageId);
+            });
+        }
+
+        // ============================================================
+        // COPIAR / DESCARGAR LISTA
+        // ============================================================
+        function buildListText(list) {
+            const topic = getTopic(list.topicId);
+            const listType = list.typeId ? getType(list.typeId) : null;
+            const topicType = topic && topic.typeId ? getType(topic.typeId) : null;
+            const imp = getImportance(list.importanceId || topic?.importanceId);
+
+            const lines = [];
+            lines.push(`Tema: ${topic ? topic.name : 'No tiene tema'}`);
+            lines.push(`Nombre de lista: ${list.name}`);
+            lines.push(`Nombre de tema: ${topic ? topic.name : 'No tiene tema'}`);
+            if (topic && topicType) {
+                lines.push(`Tipo de tema: ${topicType.name}`);
+            }
+            const listTypeParts = [];
+            if (listType) listTypeParts.push(listType.name);
+            if (imp && imp.id !== 'imp_none') listTypeParts.push(imp.name);
+            if (listTypeParts.length) {
+                lines.push(`Tipo de lista: ${listTypeParts.join(', ')}`);
+            }
+            lines.push('');
+            const items = state.items
+                .filter(i => i.listId === list.id)
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            if (items.length === 0) {
+                lines.push('Elementos: (ninguno)');
+            } else {
+                lines.push('Elementos:');
+                items.forEach(it => {
+                    lines.push(`${it.done ? '[x]' : '[ ]'} ${it.text}`);
+                });
+            }
+            return lines.join('\n');
+        }
+
+        async function copyList(listId, btnEl) {
+            const list = getList(listId);
+            if (!list) return;
+            const text = buildListText(list);
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                showToast('Lista copiada al portapapeles.', 'success');
+                if (btnEl) {
+                    const original = btnEl.innerHTML;
+                    btnEl.innerHTML = '<span class="ic ic-check" style="color:var(--accent)"></span>';
+                    setTimeout(() => { btnEl.innerHTML = original; }, 1500);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo copiar la lista.', 'error');
+            }
+        }
+
+        function downloadListTxt(listId) {
+            const list = getList(listId);
+            if (!list) return;
+            const text = buildListText(list);
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeName = (list.name || 'lista').replace(/[\\/:*?"<>|]/g, '_');
+            a.href = url;
+            a.download = `${safeName}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('Lista descargada como TXT.', 'info');
+        }
+
+        // ============================================================
+        // CONFIGURACIÓN
+        // ============================================================
+        function openSettings() {
+            renderSettingsContent();
+            openModal('modal-settings');
+        }
+
+        function toggleGroupAddSetting() {
+            state.settings.groupAddButtons = !state.settings.groupAddButtons;
+            persistMain();
+            updateAddButtonsMode();
+            renderSettingsContent();
+        }
+
+        function renderSettingsContent() {
+            const sw = document.getElementById('switch-group-add');
+            if (sw) sw.classList.toggle('on', !!state.settings.groupAddButtons);
+
+            // Importancia
+            const impEl = document.getElementById('importance-manager-list');
+            if (impEl) {
+                const allImp = allImportance();
+                impEl.innerHTML = allImp.map(i => `
+          <div class="tag-manager-item">
+            <span class="side-dot" style="background:${i.color}"></span>
+            <span class="name">${esc(i.name)}</span>
+            <span class="kind">${i.isDefault ? 'predeterminado' : 'personalizado'}</span>
+            ${!i.isDefault ? `<button class="btn-icon-sm danger" onclick="deleteCustomImportance('${i.id}')"><span class="ic ic-trash"></span></button>` : ''}
+          </div>
+        `).join('');
+            }
+
+            // Tipos y carpetas
+            const typesEl = document.getElementById('types-manager-list');
+            if (typesEl) {
+                const types = [...DEFAULT_TYPES, ...state.customTypes];
+                const folders = [...DEFAULT_FOLDERS, ...state.folders];
+                typesEl.innerHTML = [
+                    ...types.map(t => `
+            <div class="tag-manager-item">
+              <span class="side-dot" style="background:${t.color}"></span>
+              <span class="name">${esc(t.name)}</span>
+              <span class="kind">${t.kind === 'list' ? 'tipo lista' : 'tipo tema'}${t.isDefault ? ' · predet.' : ''}</span>
+              ${!t.isDefault ? `<button class="btn-icon-sm danger" onclick="deleteCustomType('${t.id}')"><span class="ic ic-trash"></span></button>` : ''}
+            </div>
+          `),
+                    ...folders.map(f => `
+            <div class="tag-manager-item">
+              <span class="side-dot" style="background:${f.color}"></span>
+              <span class="name">${esc(f.name)}</span>
+              <span class="kind">${f.kind === 'list' ? 'carpeta lista' : 'carpeta tema'}${f.isDefault ? ' · predet.' : ''}</span>
+              ${!f.isDefault ? `<button class="btn-icon-sm danger" onclick="deleteCustomFolder('${f.id}')"><span class="ic ic-trash"></span></button>` : ''}
+            </div>
+          `)
+                ].join('');
+            }
+        }
+
+        function addCustomImportance() {
+            const name = document.getElementById('new-importance-name').value.trim();
+            if (!name) return;
+            const color = document.getElementById('new-importance-color').value || '#34d399';
+            state.customImportance.push({ id: 'imp_c_' + uid(), name, color });
+            document.getElementById('new-importance-name').value = '';
+            persistMain();
+            renderSettingsContent();
+        }
+
+        function deleteCustomImportance(id) {
+            state.customImportance = state.customImportance.filter(i => i.id !== id);
+            // Limpiar listas/temas que usaban ese nivel
+            state.lists.forEach(l => { if (l.importanceId === id) l.importanceId = 'imp_none'; });
+            state.topics.forEach(t => { if (t.importanceId === id) t.importanceId = 'imp_none'; });
+            persistMain();
+            renderSettingsContent();
+        }
+
+        function addCustomType() {
+            const name = document.getElementById('new-type-name').value.trim();
+            if (!name) return;
+            const kind = document.getElementById('new-type-kind').value;
+            const color = document.getElementById('new-type-color').value || '#34d399';
+            state.customTypes.push({ id: 'type_c_' + uid(), name, kind, color });
+            document.getElementById('new-type-name').value = '';
+            persistMain();
+            renderSettingsContent();
+        }
+
+        function deleteCustomType(id) {
+            state.customTypes = state.customTypes.filter(t => t.id !== id);
+            state.lists.forEach(l => { if (l.typeId === id) l.typeId = ''; });
+            state.topics.forEach(t => { if (t.typeId === id) t.typeId = ''; });
+            persistMain();
+            renderSettingsContent();
+        }
+
+        function addCustomFolder() {
+            const name = document.getElementById('new-folder-name').value.trim();
+            if (!name) return;
+            const kind = document.getElementById('new-folder-kind').value;
+            const color = document.getElementById('new-folder-color').value || '#60a5fa';
+            state.folders.push({ id: 'fold_c_' + uid(), name, kind, color });
+            document.getElementById('new-folder-name').value = '';
+            persistMain();
+            renderSettingsContent();
+        }
+
+        function deleteCustomFolder(id) {
+            state.folders = state.folders.filter(f => f.id !== id);
+            state.lists.forEach(l => { if (l.folderId === id) l.folderId = ''; });
+            state.topics.forEach(t => { if (t.folderId === id) t.folderId = ''; });
+            persistMain();
+            renderSettingsContent();
+        }
+
+        function exportBackup() {
+            const backup = {
+                app: 'pichonlist-premium',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                topics: state.topics,
+                lists: state.lists,
+                items: state.items,
+                customImportance: state.customImportance,
+                customTypes: state.customTypes,
+                folders: state.folders,
+                settings: state.settings,
+                images: state.images
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pichonlist-backup-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('Copia exportada.', 'success');
+        }
+
+        function importBackup(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data || data.app !== 'pichonlist-premium') {
+                        showToast('El archivo no es una copia válida de PichonList Premium.', 'error');
+                        return;
+                    }
+                    state.topics = Array.isArray(data.topics) ? data.topics : [];
+                    state.lists = Array.isArray(data.lists) ? data.lists : [];
+                    state.items = Array.isArray(data.items) ? data.items : [];
+                    state.customImportance = Array.isArray(data.customImportance) ? data.customImportance : [];
+                    state.customTypes = Array.isArray(data.customTypes) ? data.customTypes : [];
+                    state.folders = Array.isArray(data.folders) ? data.folders : [];
+                    state.settings = { groupAddButtons: true, theme: 'dark', ...(data.settings || {}) };
+                    applyTheme(state.settings.theme);
+                    persistMain();
+
+                    // Restaurar imágenes (opcional)
+                    if (data.images && typeof data.images === 'object') {
+                        for (const [imgId, img] of Object.entries(data.images)) {
+                            if (img && img.dataUrl && img.listId) {
+                                await setDoc(doc(state.dataCol, imgId), {
+                                    listId: img.listId,
+                                    dataUrl: img.dataUrl,
+                                    createdAt: img.createdAt || Date.now()
+                                });
+                            }
+                        }
+                    }
+                    showToast('Copia restaurada con éxito.', 'success');
+                    renderAll();
+                } catch (err) {
+                    console.error(err);
+                    showToast('No se pudo leer la copia.', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ============================================================
+        // TOOLTIP GLOBAL
+        // ============================================================
+        const tooltipEl = document.getElementById('ps-tooltip');
+        let activeTipTarget = null;
+
+        function positionTooltip(target) {
+            if (!tooltipEl || !target) return;
+            const text = target.getAttribute('data-tip');
+            if (!text) return;
+            tooltipEl.textContent = text;
+            tooltipEl.classList.add('visible');
+            tooltipEl.style.left = '-9999px';
+            tooltipEl.style.top = '-9999px';
+
+            const rect = target.getBoundingClientRect();
+            const tipRect = tooltipEl.getBoundingClientRect();
+            const gap = 9;
+            let place = 'top';
+            let top = rect.top - tipRect.height - gap;
+            let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+
+            if (top < 8) {
+                place = 'bottom';
+                top = rect.bottom + gap;
+            }
+            if (left < 8) left = 8;
+            if (left + tipRect.width > window.innerWidth - 8) {
+                left = window.innerWidth - tipRect.width - 8;
+            }
+
+            const arrowLeft = Math.max(12, Math.min(tipRect.width - 12, (rect.left + rect.width / 2) - left));
+
+            tooltipEl.classList.remove('place-top', 'place-bottom');
+            tooltipEl.classList.add(place === 'top' ? 'place-top' : 'place-bottom');
+            tooltipEl.style.setProperty('--arrow-left', arrowLeft + 'px');
+            tooltipEl.style.left = Math.round(left) + 'px';
+            tooltipEl.style.top = Math.round(top) + 'px';
+        }
+
+        function showTooltip(target) {
+            if (!target || !tooltipEl) return;
+            if (activeTipTarget === target) return;
+            activeTipTarget = target;
+            positionTooltip(target);
+        }
+
+        function hideTooltip() {
+            if (!tooltipEl) return;
+            activeTipTarget = null;
+            tooltipEl.classList.remove('visible');
+        }
+
+        document.addEventListener('mouseover', (e) => {
+            const target = e.target.closest('[data-tip]');
+            if (target) showTooltip(target);
+        });
+        document.addEventListener('mouseout', (e) => {
+            const target = e.target.closest('[data-tip]');
+            if (target && (!e.relatedTarget || !target.contains(e.relatedTarget))) {
+                hideTooltip();
+            }
+        });
+        document.addEventListener('focusin', (e) => {
+            const target = e.target.closest('[data-tip]');
+            if (target) showTooltip(target);
+        });
+        document.addEventListener('focusout', () => hideTooltip());
+        window.addEventListener('scroll', () => { if (activeTipTarget) positionTooltip(activeTipTarget); }, true);
+        window.addEventListener('resize', hideTooltip);
+
+        // ============================================================
+        // CUSTOM SELECT PREMIUM
+        // ============================================================
+        function enhanceSelect(selectEl) {
+            if (!selectEl || selectEl.dataset.psEnhanced === '1') return;
+            selectEl.dataset.psEnhanced = '1';
+            selectEl.style.display = 'none';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'ps-select';
+            if (selectEl.classList.contains('filter-select')) {
+                wrapper.classList.add('filter-select-ui');
+            }
+
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'ps-select-trigger';
+            trigger.innerHTML = '<span class="ps-select-label"></span><span class="ps-select-arrow"></span>';
+
+            const menu = document.createElement('div');
+            menu.className = 'ps-select-menu';
+
+            wrapper.appendChild(trigger);
+            wrapper.appendChild(menu);
+            selectEl.parentNode.insertBefore(wrapper, selectEl.nextSibling);
+
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const wasOpen = wrapper.classList.contains('open');
+                closeAllCustomSelects();
+                if (!wasOpen) openCustomSelect(wrapper, menu);
+            });
+
+            wrapper._sync = function () {
+                const opts = Array.from(selectEl.options);
+                const currentVal = selectEl.value;
+                const selectedOpt = opts.find(o => o.value === currentVal) || opts[0];
+                trigger.querySelector('.ps-select-label').textContent = selectedOpt ? selectedOpt.textContent : '';
+
+                menu.innerHTML = '';
+                opts.forEach(opt => {
+                    const item = document.createElement('div');
+                    item.className = 'ps-select-option' + (opt.value === currentVal ? ' selected' : '');
+                    item.textContent = opt.textContent;
+                    item.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        selectEl.value = opt.value;
+                        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                        wrapper._sync();
+                        wrapper.classList.remove('open');
+                    });
+                    menu.appendChild(item);
+                });
+            };
+
+            wrapper._sync();
+        }
+
+        function openCustomSelect(wrapper, menu) {
+            wrapper.classList.add('open');
+            menu.classList.remove('align-right', 'open-up');
+            const rect = wrapper.getBoundingClientRect();
+            const menuRect = menu.getBoundingClientRect();
+            if (rect.left + Math.max(menuRect.width, 190) > window.innerWidth - 12) {
+                menu.classList.add('align-right');
+            }
+            if (rect.bottom + menuRect.height + 14 > window.innerHeight && rect.top > menuRect.height + 14) {
+                menu.classList.add('open-up');
+            }
+        }
+
+        function closeAllCustomSelects(exceptWrapper = null) {
+            document.querySelectorAll('.ps-select.open').forEach(w => {
+                if (w !== exceptWrapper) w.classList.remove('open');
+            });
+        }
+
+        function syncAllCustomSelects(root = document) {
+            root.querySelectorAll('select').forEach(sel => {
+                if (sel.dataset.psEnhanced !== '1') enhanceSelect(sel);
+                else if (sel.nextElementSibling && sel.nextElementSibling._sync) {
+                    sel.nextElementSibling._sync();
+                }
+            });
+        }
+
+        document.addEventListener('click', () => closeAllCustomSelects());
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeAllCustomSelects();
+        });
+        // ============================================================
+        // EVENTOS GLOBALES
+        // ============================================================
+        document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+        // Hacer funciones accesibles desde onclick inline
+        window.openNewListModal = openNewListModal;
+        window.openNewTopicModal = openNewTopicModal;
+        window.confirmNewList = confirmNewList;
+        window.confirmNewTopic = confirmNewTopic;
+        window.openSettings = openSettings;
+        window.toggleGroupAddSetting = toggleGroupAddSetting;
+        window.closeModal = closeModal;
+        window.openEditListModal = openEditListModal;
+        window.confirmEditList = confirmEditList;
+        window.openEditTopicModal = openEditTopicModal;
+        window.confirmEditTopic = confirmEditTopic;
+        window.openNewItemModal = openNewItemModal;
+        window.confirmNewItem = confirmNewItem;
+        window.toggleItem = toggleItem;
+        window.openEditItemModal = openEditItemModal;
+        window.confirmEditItem = confirmEditItem;
+        window.moveItem = moveItem;
+        window.toggleListCollapse = toggleListCollapse;
+        window.openDeleteTopic = openDeleteTopic;
+        window.openDeleteList = openDeleteList;
+        window.openDeleteItem = openDeleteItem;
+        window.confirmDelete = confirmDelete;
+        window.copyList = copyList;
+        window.downloadListTxt = downloadListTxt;
+        window.openImagePicker = openImagePicker;
+        window.handleImageFilesSelected = handleImageFilesSelected;
+        window.openLightbox = openLightbox;
+        window.closeLightboxIfBg = closeLightboxIfBg;
+        window.deleteLightboxImage = deleteLightboxImage;
+        window.deleteImageDirect = deleteImageDirect;
+        window.setScope = setScope;
+        window.onSearchInput = onSearchInput;
+        window.onFilterChange = onFilterChange;
+        window.selectColor = selectColor;
+        window.addCustomImportance = addCustomImportance;
+        window.deleteCustomImportance = deleteCustomImportance;
+        window.addCustomType = addCustomType;
+        window.deleteCustomType = deleteCustomType;
+        window.addCustomFolder = addCustomFolder;
+        window.deleteCustomFolder = deleteCustomFolder;
+        window.exportBackup = exportBackup;
+        window.importBackup = importBackup;
+        window.openResetAllConfirm = openResetAllConfirm;
+        window.onResetFinalCheckChange = onResetFinalCheckChange;
+        window.confirmResetFinal = confirmResetFinal
+
+        // Inicializar iconos de color por defecto en modales
+        state.ui.selectedColors.list = '#34d399';
+        state.ui.selectedColors.topic = '#34d399';
+    </script>
+
+    <script src="pichisoft-idiomas.js"></script>
+    <script type="module" src="/pichisoft-coins.js"></script>
+    <script src="pichonlist-danger-extra.js"></script>
+</body>
+
+</html>
