@@ -4,8 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PichonList</title>
-  <script src="pichisoft-datos.js?v=4" data-keys="pichonlist-v1"></script>
+  <title>PichonList Classic</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
@@ -1052,6 +1051,11 @@
   <!-- MAIN -->
   <main id="app">
     <!-- rendered by JS -->
+    <p
+      style="font-family: Arial, sans-serif; color: #ffffff; font-size: 15px; text-align: center; margin: 24px auto; max-width: 720px;">
+      Ya está disponible la Versión Premium para PichonList. ¿Quiere obtenerla?
+      <a href="pichonlist.html" style="color: #4db8ff; text-decoration: underline;">Hágase una cuenta</a>.
+    </p>
   </main>
 
   <!-- hidden file input for image uploads -->
@@ -1695,92 +1699,31 @@
     <a href="https://pichisoft.cc" target="_blank">Pichisoft</a>
   </div>
 
-  <div id="ps-sync-pill" role="status" aria-live="polite"></div>
-  <script>
-    (function () {
-      const CFG = {
-        apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
-        authDomain: "firebaseapp.com",
-        projectId: "pichisoft",
-        storageBucket: "pichisoft.firebasestorage.app",
-        messagingSenderId: "690032082295",
-        appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
-        measurementId: "G-K7HRKR8BJ1"
-      };
-      const V = "https://gstatic.com";
-
-      function setSyncPill(estado, texto) {
-        const el = document.getElementById('ps-sync-pill');
-        if (!el) return;
-        clearTimeout(el._t);
-        el.className = 'on' + (estado === 'ok' ? ' ok' : estado === 'err' ? ' err' : '');
-        if (estado === 'loading') {
-          el.innerHTML = '<span class="ps-sp"></span><span>' + texto + '</span>';
-        } else if (estado === 'ok') {
-          el.innerHTML = '<span class="ps-tick"></span><span>Sincronizado</span>';
-          el._t = setTimeout(() => el.classList.add('out'), 3500);
-        } else {
-          el.textContent = texto;
-          el._t = setTimeout(() => el.classList.add('out'), 5000);
-        }
-        el.onclick = () => el.classList.add('out');
-      }
-
-      function getDeviceId() {
-        let id = localStorage.getItem('ps_device_id');
-        if (!id) {
-          id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-          localStorage.setItem('ps_device_id', id);
-        }
-        return id;
-      }
-
-      (async function () {
-        try {
-          const [appMod, authMod, fs] = await Promise.all([
-            import(V + "firebase-app.js"),
-            import(V + "firebase-auth.js"),
-            import(V + "firebase-firestore.js")
-          ]);
-          const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(CFG);
-          const auth = authMod.getAuth(app);
-          const db = fs.getFirestore(app);
-
-          authMod.onAuthStateChanged(auth, async (user) => {
-            window.PichisoftFirebase = { auth, db, currentUser: user };
-            if (!user) return;
-
-            setSyncPill('loading', 'Sincronizando...');
-            try {
-              const devId = getDeviceId();
-              await fs.setDoc(fs.doc(db, 'users', user.uid, 'devices', devId), {
-                ua: navigator.userAgent.slice(0, 120),
-                lastSeen: Date.now()
-              }, { merge: true });
-
-              const devsSnap = await fs.getDocs(fs.collection(db, 'users', user.uid, 'devices'));
-              if (devsSnap.size <= 1) {
-                setSyncPill('err', 'No tienes más de un dispositivo con esta cuenta');
-                return;
-              }
-
-              await (window.PichisoftDatosReady || Promise.resolve());
-              setSyncPill('ok', 'Sincronizado');
-            } catch (err) {
-              console.error('Sync error:', err);
-              setSyncPill('err', 'No se pudo sincronizar');
-            }
-          });
-        } catch (e) {
-          console.error("Firebase error:", e);
-          setSyncPill('err', 'No se pudo sincronizar');
-        }
-      })();
-    })();
-  </script>
-
   <script src="/pichisoft-idiomas.js"></script>
   <script type="module" src="/pichisoft-coins.js"></script>
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8",
+      authDomain: "pichisoft.firebaseapp.com",
+      projectId: "pichisoft",
+      storageBucket: "pichisoft.firebasestorage.app",
+      messagingSenderId: "690032082295",
+      appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b572",
+      measurementId: "G-K7HRKR8BJ1"
+    };
+
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.emailVerified) {
+        window.location.replace('pichonlist.html');
+      }
+    });
+  </script>
 </body>
 
 </html>
