@@ -1,13 +1,3 @@
-/**
- * PichonDocs Premium — doble confirmación estilo PichonListt
- *
- * 1) Pegá el CSS de la sección "DOBLE CONFIRMACIÓN" en el <style> de pichondocs.html
- * 2) Reemplazá el modal #permDeleteModal2 por el HTML de abajo
- * 3) Incluí este archivo al final (después de los scripts principales):
- *      <script src="pichondocs-danger-patch.js"></script>
- *
- * Adaptado a notas: muestra conteos de caracteres, palabras, imágenes, etc.
- */
 (function () {
     'use strict';
 
@@ -22,23 +12,23 @@
     }
 
     function analyzeNote(item) {
-        const title = plainText(item.title);
-        const bodyHtml = item.content || '';
+        const title = plainText(item && item.title);
+        const bodyHtml = (item && item.content) || '';
         const bodyText = plainText(bodyHtml);
-
         const fullText = (title + ' ' + bodyText).trim();
         const chars = fullText.length;
         const words = fullText ? fullText.split(/\s+/).filter(Boolean).length : 0;
-
         const tmp = document.createElement('div');
         tmp.innerHTML = bodyHtml;
-        const images = tmp.querySelectorAll('img, .pdoc-figure').length;
-        const codeBlocks = tmp.querySelectorAll('.pdoc-codeblock, pre').length;
-        const tables = tmp.querySelectorAll('.pdoc-table, table').length;
-        const todos = tmp.querySelectorAll('.pdoc-todo-item, .pdoc-check').length;
-        const rules = tmp.querySelectorAll('.pdoc-rule, hr').length;
-
-        return { title, chars, words, images, codeBlocks, tables, todos, rules };
+        return {
+            chars: chars,
+            words: words,
+            images: tmp.querySelectorAll('img, .pdoc-figure').length,
+            codeBlocks: tmp.querySelectorAll('.pdoc-codeblock, pre').length,
+            tables: tmp.querySelectorAll('.pdoc-table, table').length,
+            todos: tmp.querySelectorAll('.pdoc-todo-item, .pdoc-check').length,
+            rules: tmp.querySelectorAll('.pdoc-rule, hr').length
+        };
     }
 
     function buildNoteStatsHTML(stats) {
@@ -52,71 +42,81 @@
             [stats.todos, plural(stats.todos, 'Ítem de lista', 'Ítems de lista')],
             [stats.rules, plural(stats.rules, 'Separador', 'Separadores')]
         ];
-        return cells
-            .map(([n, label]) => `<div class="danger-stat"><strong>${n}</strong>${label}</div>`)
-            .join('');
+        return cells.map(function (pair) {
+            return '<div class="danger-stat"><strong>' + pair[0] + '</strong>' + pair[1] + '</div>';
+        }).join('');
     }
 
-    // ── Sobrescribir flujo de confirmación final ──
-    window.openPermDeleteModal2 = function openPermDeleteModal2() {
+    function openFinal() {
         if (typeof pendingPermDeleteId === 'undefined' || pendingPermDeleteId == null) return;
-        const item = (typeof trashNotes !== 'undefined' ? trashNotes : []).find(x => x.id === pendingPermDeleteId);
+        if (typeof trashNotes === 'undefined' || !Array.isArray(trashNotes)) return;
+        var item = trashNotes.find(function (x) { return x.id === pendingPermDeleteId; });
         if (!item) {
             if (typeof closePermDeleteModal1 === 'function') closePermDeleteModal1();
             return;
         }
 
-        const name = plainText(item.title).trim() || 'esta nota';
-        const stats = analyzeNote(item);
+        var name = plainText(item.title).trim() || 'esta nota';
+        var stats = analyzeNote(item);
 
-        const nameEl = document.getElementById('permDeleteName2');
+        var nameEl = document.getElementById('permDeleteName2');
         if (nameEl) nameEl.textContent = name;
 
-        const statsEl = document.getElementById('perm-danger-stats');
+        var statsEl = document.getElementById('perm-danger-stats');
         if (statsEl) statsEl.innerHTML = buildNoteStatsHTML(stats);
 
-        const check = document.getElementById('perm-final-check');
-        const btn = document.getElementById('btn-perm-final');
+        var check = document.getElementById('perm-final-check');
+        var btn = document.getElementById('btn-perm-final');
         if (check) check.checked = false;
         if (btn) btn.disabled = true;
 
         if (typeof closePermDeleteModal1 === 'function') closePermDeleteModal1();
-        const modal = document.getElementById('permDeleteModal2');
+        var modal = document.getElementById('permDeleteModal2');
         if (modal) modal.classList.add('show');
-    };
+    }
 
-    window.onPermFinalCheckChange = function onPermFinalCheckChange() {
-        const check = document.getElementById('perm-final-check');
-        const btn = document.getElementById('btn-perm-final');
+    window.openPermDeleteModal2 = openFinal;
+    window.onPermFinalCheckChange = function () {
+        var check = document.getElementById('perm-final-check');
+        var btn = document.getElementById('btn-perm-final');
         if (btn) btn.disabled = !(check && check.checked);
     };
 
-    // Hook al botón de confirmar (por si el id cambió)
-    document.addEventListener('DOMContentLoaded', () => {
-        const btn = document.getElementById('btn-perm-final') || document.getElementById('permDeleteConfirm');
-        if (btn && !btn.dataset.dangerHooked) {
+    function boot() {
+        var nextBtn = document.getElementById('permDeleteNext');
+        if (nextBtn && nextBtn.dataset.dangerNext !== '1') {
+            nextBtn.dataset.dangerNext = '1';
+            nextBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                openFinal();
+            }, true);
+        }
+
+        var btn = document.getElementById('btn-perm-final');
+        if (btn && btn.dataset.dangerHooked !== '1') {
             btn.dataset.dangerHooked = '1';
-            btn.addEventListener('click', (e) => {
-                const check = document.getElementById('perm-final-check');
-                if (check && !check.checked) {
+            btn.addEventListener('click', function (e) {
+                var check = document.getElementById('perm-final-check');
+                if (!check || !check.checked) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
                     return;
                 }
-            }, true);
+                if (typeof confirmPermDelete === 'function') confirmPermDelete();
+            });
         }
-    });
 
-    // También si el DOM ya cargó
-    const btn = document.getElementById('btn-perm-final') || document.getElementById('permDeleteConfirm');
-    if (btn && !btn.dataset.dangerHooked) {
-        btn.dataset.dangerHooked = '1';
-        btn.addEventListener('click', (e) => {
-            const check = document.getElementById('perm-final-check');
-            if (check && !check.checked) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-            }
-        }, true);
+        var cancel = document.getElementById('permDeleteCancel2');
+        if (cancel && cancel.dataset.dangerHooked !== '1') {
+            cancel.dataset.dangerHooked = '1';
+            cancel.addEventListener('click', function () {
+                if (typeof closePermDeleteModal2 === 'function') closePermDeleteModal2();
+            });
+        }
     }
+
+    boot();
+    setTimeout(boot, 0);
+    setTimeout(boot, 400);
 })();
