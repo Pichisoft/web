@@ -119,7 +119,25 @@
             colorInput.parentElement && colorInput.parentElement.insertBefore(row, colorInput.nextSibling);
         }
     }
+    let titleActive = false;
+    document.addEventListener("focusin", e => {
+        if (e.target === titleView) titleActive = true;
+        else if (e.target.isContentEditable) titleActive = false;
+    });
 
+    window.paintTitle = function () {
+        const n = getCurrentNote();
+        titleView.style.backgroundColor = (n && n.titleBg) || "";
+        titleView.style.color = (n && n.titleColor) || "";
+    };
+
+    function styleTitle(prop, value) {
+        const n = getCurrentNote();
+        if (!n) return;
+        n[prop] = value;
+        saveStorage();
+        paintTitle();
+    }
     /* ---------- 3) Color de letra y resaltado más estables ---------- */
     // Guardar selección ANTES de abrir cualquier popover de color/resaltado
     function captureSelectionForFormat() {
@@ -241,31 +259,41 @@
         if (!menu._hlPatched) {
             menu.addEventListener("mousedown", e => {
                 captureSelectionForFormat();
-                if (e.target.closest("button")) e.preventDefault();
+                if (e.target.closest("button, .colorSwatch, [data-color]")) e.preventDefault();
             }, true);
 
+            // Convierte #hex o rgb() en un color de resaltado semitransparente
+            const toHighlight = raw => {
+                if (!raw) return null;
+                let p;
+                const hex = raw.trim().match(/^#([0-9a-f]{6})$/i);
+                if (hex) p = hex[1].match(/../g).map(x => parseInt(x, 16));
+                else p = (raw.match(/[\d.]+/g) || []).map(Number);
+                if (p.length < 3 || p[3] === 0) return null;
+                return `rgba(${p[0]}, ${p[1]}, ${p[2]}, ${p[3] ?? 0.45})`;
+            };
+
             menu.addEventListener("click", e => {
-                const sw = e.target.closest(".colorSwatch");
-                const clear = e.target.closest(".miniBtn");
-                if (sw) {
-                    const bg = sw.style.background || sw.style.backgroundColor;
-                    // Convertir hex sólido a rgba suave si hace falta
-                    let value = bg;
-                    if (/^#[0-9a-f]{6}$/i.test(bg)) {
-                        const h = bg;
-                        value = `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},0.45)`;
-                    }
-                    e.stopPropagation();
-                    applyHighlight(value);
-                    if (typeof closeAllPopovers === "function") closeAllPopovers();
-                } else if (clear && /sin resaltado|quitar/i.test(clear.textContent || "")) {
-                    e.stopPropagation();
-                    applyHighlight("transparent");
-                    if (typeof closeAllPopovers === "function") closeAllPopovers();
+                const btn = e.target.closest("button, .colorSwatch, [data-color]");
+                if (!btn) return;
+
+                let value = null;
+                if (/sin resaltado|quitar/i.test(`${btn.textContent} ${btn.title}`)) {
+                    value = "transparent";
+                } else if (btn.matches(".colorSwatch, [data-color]")) {
+                    value = toHighlight(btn.dataset.color || getComputedStyle(btn).backgroundColor);
                 }
+                console.log("Resaltado:", value, btn);
+                if (!value) return; // otros botones siguen funcionando normal
+
+                e.stopPropagation();
+                applyHighlight(value);
+                if (typeof closeAllPopovers === "function") closeAllPopovers();
             }, true);
+
             menu._hlPatched = true;
         }
+
     }
 
     // Color de texto: capturar selección al abrir el popover
