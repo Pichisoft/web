@@ -2,6 +2,12 @@
 <html lang="es">
 
 <head>
+    <script>document.documentElement.classList.add('plist-checking');</script>
+    <style>
+        html.plist-checking body {
+            visibility: hidden !important
+        }
+    </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PichonList</title>
@@ -2978,12 +2984,18 @@
         // ============================================================
         // AUTENTICACIÓN Y REDIRECCIÓN
         // ============================================================
+        setTimeout(function () {
+            if (document.documentElement.classList.contains('plist-checking')) {
+                window.location.replace('pichonlist-classic.html');
+            }
+        }, 2500);
+
         onAuthStateChanged(auth, async (user) => {
-            // Si no hay cuenta o el email no está verificado -> versión Classic
             if (!user || !user.emailVerified) {
                 window.location.replace('pichonlist-classic.html');
                 return;
             }
+            document.documentElement.classList.remove('plist-checking');
 
             state.currentUser = user;
             state.mainRef = doc(db, 'users', user.uid, 'data', 'pichonlist_main');
