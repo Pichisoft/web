@@ -3020,8 +3020,8 @@
                         ...(d.settings || {})
                     };
                     applyTheme(state.settings.theme);
-                } else {
-                    // Inicializar documento por primera vez
+         } else if (!snap.metadata.fromCache) {
+    // Inicializar documento por primera vez
                     setDoc(state.mainRef, {
                         topics: [],
                         lists: [],
