@@ -6532,7 +6532,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
                 'privacidad': {
                     title: 'Política de Privacidad',
                     html: `
-                        <p><strong>Última actualización:</strong> 10 de noviembre de 2026</p>
+                        <p><strong>Última actualización:</strong> 27 de diciembre de 2026</p>
                         <h3>1. Responsable del tratamiento</h3>
                         <p>Pichisoft ("nosotros", "nuestro") opera el sitio <a href="https://pichisoft.cc" target="_blank" rel="noopener">pichisoft.cc</a> y sus aplicaciones (PichonApps). Para cualquier consulta de privacidad podés escribirnos a <a href="https://mail.google.com/mail/?view=cm&fs=1&to=contacto@pichisoft.cc" target="_blank" rel="noopener">contacto@pichisoft.cc</a>.</p>
                         <h3>2. Qué datos recolectamos</h3>
@@ -6543,13 +6543,16 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
                         · <strong>Foto de perfil (opcional)</strong>: pública, junto con tu nombre de usuario.<br>
                         · <strong>UID de Firebase</strong>: identificador aleatorio generado automáticamente.<br>
                         · <strong>Datos de tus apps</strong> (notas, contraseñas, partidas): solo si tenés sesión iniciada.</p>
-                        <p><strong>Si NO te creás una cuenta:</strong> no recolectamos nada en nuestros servidores. Tus datos quedan únicamente en tu navegador (localStorage).</p>
+                      <p><strong>Si NO te creás una cuenta:</strong> si elegís "Aceptar todo", registramos en nuestros servidores (Firebase) visitas y tiempo de uso por app y por día, sin asociarlos a tu nombre ni a tu email. El resto de tus datos queda en tu navegador.</p>
+<p><strong>Estadísticas (solo si elegís "Aceptar todo"):</strong> si tenés una cuenta verificada, guardamos tus visitas y tiempo de uso por app, tu última actividad y, cuando está disponible, tu país. La última actividad y el país se guardan con un código aleatorio, sin tu UID, nombre ni email. Ese código queda vinculado a tu cuenta en un registro privado.</p>
+<p>Además, usamos la fecha de registro de las cuentas para calcular el crecimiento total por mes, y contamos tus mensajes enviados para mostrártelos.</p>
                         <h3>3. Para qué usamos tus datos</h3>
                         <p>· Autenticar tu cuenta y mantener tu sesión.<br>
                         · Sincronizar los datos de tus apps entre dispositivos (solo con sesión).<br>
                         · Enviarte códigos de verificación y avisos de cuenta.<br>
                         · Moderar infracciones de nuestras reglas.</p>
                         <p>No usamos tus datos para publicidad, no los vendemos y no hacemos perfilado comercial.</p>
+                       <p>· Mostrar estadísticas personales y totales de uso de Pichisoft.</p>
                         <h3>4. Con quién los compartimos</h3>
                         <p>· <strong>Firebase (Google)</strong>: autenticación, base de datos (Firestore) y almacenamiento. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Política de Firebase</a>.<br>
                         · <strong>EmailJS</strong>: envío de emails transaccionales (códigos de verificación). <a href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noopener">Política de EmailJS</a>.</p>
@@ -6584,6 +6587,9 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
                         · <code>firebase:*</code> + <code>firebaseLocalStorageDb</code> (IndexedDB) — token de sesión y cache de Firestore.<br>
                         · <code>Pichon*</code> — datos de tus apps si no tenés cuenta.</p>
                         <p><strong>Funcionales:</strong> preferencias de idioma/tema (si las hubiera).</p>
+                       <p><strong>Estadísticas (opcionales):</strong><br>
+· <code>pse_local</code>: guarda en este navegador tus visitas y tiempo de uso por app.<br>
+Solo se registran si elegís "Aceptar todo". También se envían a Firebase para calcular los totales de Pichisoft.</p>
                         <p><strong>De terceros:</strong> no usamos cookies de publicidad. Firebase (Google) puede establecer cookies técnicas de autenticación.</p>
                         <h3>Base legal</h3>
                         <p>· Esenciales: interés legítimo (necesarias para el servicio).<br>
@@ -6830,6 +6836,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
     <script src="pichisoft-atajos.js?v=02112026"></script>
     <script src="pichisoft-paneles.js?v=28112026"></script>
     <script src="pichisoft-ai.js?v=03122026"></script>
+    <script src="pichisoft-estadisticas.js?v=27122026"></script>
     <script>
         (function () {
             const MAIL = 'contacto@pichisoft.cc';
