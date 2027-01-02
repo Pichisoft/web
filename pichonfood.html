@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>PichonFood</title>
+    <script src="/pichisoft-admins.js?v=01012027"></script>
 
     <style>
         :root {
@@ -1149,7 +1150,7 @@
         const conflict = (a, b) => (CONF[a] || []).includes(b) || (CONF[b] || []).includes(a);
 
         let db = null, fs = null, user = null, uname = "Usuario", recipes = [], photo = "", curTypes = [], view = "home", profUid = null, favs = [], US = {}, curChallenge = null;
-        const ADMINS = ["XIY1FfjUDodaSBSGema6NgixKRs1"], PTS = { 1: 6, 2: 4, 3: 2 }, D5 = 5 * 864e5;
+        const ADMINS = window.PsAdmins.uids("director"), PTS = { 1: 6, 2: 4, 3: 2 }, D5 = 5 * 864e5;
         const isAdmin = () => !!user && ADMINS.includes(user.uid);
         const sel = [], filt = [], open = new Set(), drafts = {};
         const toast = m => { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 5500) };
@@ -1242,7 +1243,7 @@
         let replying = null;
         function cm(c, uid, rp) {
             const k = esc(ckey(c)), lk = c.likes || {}, lv = Object.values(lk), ml = uid ? lk[uid] : 0;
-            return `<div class="cm${rp ? " rp" : ""}"><b>${esc(c.name)}</b><span>${fecha(c.at)}</span>${c.toName ? `<div class="small">En respuesta a ${esc(c.toName)}</div>` : ""}<p>${esc(c.text)}</p>
+            return `<div class="cm${rp ? " rp" : ""}"><b data-psuid="${esc(c.uid)}">${esc(c.name)}</b><span>${fecha(c.at)}</span>${c.toName ? `<div class="small">En respuesta a ${esc(c.toName)}</div>` : ""}<p>${esc(c.text)}</p>
   <div class="cacts">
    <button class="mini${ml === 1 ? " on" : ""}" data-act="clike" data-k="${k}" type="button" aria-label="Me gusta"><i class="tri"></i>${lv.filter(v => v === 1).length}</button>
    <button class="mini${ml === -1 ? " on" : ""}" data-act="cdislike" data-k="${k}" type="button" aria-label="No me gusta"><i class="tri down"></i>${lv.filter(v => v === -1).length}</button>
@@ -1259,7 +1260,7 @@
             return `<article class="card" id="r-${r.id}" data-id="${r.id}">${img}<div class="cbody">
   <h3>${esc(r.name)}</h3>
   <p class="tipos">Tipo de comida: ${esc((r.types || []).map(k => LBL[k] || k).join(", "))}</p>
-  <p class="meta mrow"><span>Por <button class="lnk" data-pact="view" data-u="${esc(r.authorId)}" type="button">${esc(r.authorName || "Usuario")}</button> - ${fecha(r.createdAt)}</span><span>Puntos acumulados: ${(US[r.authorId] || { pts: 0 }).pts}</span></p>
+  <p class="meta mrow"><span>Por <button class="lnk" data-pact="view" data-u="${esc(r.authorId)}" data-psuid="${esc(r.authorId)}" type="button">${esc(r.authorName || "Usuario")}</button> - ${fecha(r.createdAt)}</span><span>Puntos acumulados: ${(US[r.authorId] || { pts: 0 }).pts}</span></p>
   ${r.prize ? `<p class="tipos">Ganó el ${r.prize}.º lugar del desafío diario</p>` : ""}${r.challenge ? '<p class="small">Participó en el desafío diario</p>' : ""}
   <div class="sum">${stars(my, true)}<span>${s.n ? "Promedio " + s.avg.toFixed(1) + " / 5 (" + s.n + ")" : "Sin calificar"}</span><span>Me gusta: ${s.up}</span><span>No me gusta: ${s.down}</span></div>
   <p class="small" style="margin:-6px 0 10px">${my ? "Tu calificación: " + my + " de 5 (tocá otra estrella para cambiarla)" : "Tocá una estrella para calificar"}</p>
@@ -1352,12 +1353,12 @@
         const blank = (uid, name) => ({ uid, name, pts: 0, n: 0, likes: 0, avg: 0 });
         const avgTxt = u => u.avg ? u.avg.toFixed(1) : "-";
         const statsHTML = u => `<div class="stats"><div><b>${u.pts}</b><span>Puntos acumulados</span></div><div><b>${u.n}</b><span>Recetas</span></div><div><b>${u.likes}</b><span>Me gusta recibidos</span></div><div><b>${avgTxt(u)}</b><span>Promedio de estrellas</span></div></div>`;
-        const urow = u => `<div class="urow"><div><b>${ADMINS.includes(u.uid) ? '<span class="adm">Admin</span> ' : ""}${esc(u.name)}</b><div class="small">Puntos: ${u.pts} - Recetas: ${u.n} - Me gusta: ${u.likes} - Estrellas: ${avgTxt(u)}</div></div><button class="btn ghost sm" data-pact="view" data-u="${esc(u.uid)}" type="button">Ver perfil</button></div>`;
+        const urow = u => `<div class="urow"><div><b><span data-psuid="${esc(u.uid)}">${esc(u.name)}</span></b><div class="small">Puntos: ${u.pts} - Recetas: ${u.n} - Me gusta: ${u.likes} - Estrellas: ${avgTxt(u)}</div></div><button class="btn ghost sm" data-pact="view" data-u="${esc(u.uid)}" type="button">Ver perfil</button></div>`;
         function renderProf() {
             const own = profUid === null, uid = own ? (user && user.uid) : profUid;
             if (!uid) { $("#pstats").innerHTML = '<div class="panel"><p class="muted">Iniciá sesión en Pichisoft para ver tu perfil.</p></div>'; $("#pown").hidden = true; $("#prt").textContent = ""; $("#precipes").innerHTML = ""; return }
             const u = US[uid] || blank(uid, own ? uname : "Usuario"), isFav = favs.includes(uid);
-            $("#pstats").innerHTML = `<div class="panel"><h2>${own ? "Mi perfil" : esc(u.name)}</h2>${own ? `<p class="small">${esc(uname)}</p>` : ""}${statsHTML(u)}${!own && user ? `<button class="btn sm" data-pact="fav" data-u="${esc(uid)}" type="button">${isFav ? "Quitar de favoritos" : "Agregar a favoritos"}</button>` : ""}${own ? `<p class="small">Tu ID de usuario: ${esc(uid)}</p>` : ""}</div>`;
+            $("#pstats").innerHTML = `<div class="panel"><h2>${own ? "Mi perfil" : `<span data-psuid="${esc(uid)}">${esc(u.name)}</span>`}</h2>${own ? `<p class="small"><span data-psuid="${esc(uid)}">${esc(uname)}</span></p>` : ""}${statsHTML(u)}${!own && user ? `<button class="btn sm" data-pact="fav" data-u="${esc(uid)}" type="button">${isFav ? "Quitar de favoritos" : "Agregar a favoritos"}</button>` : ""}${own ? `<p class="small">Tu ID de usuario: ${esc(uid)}</p>` : ""}</div>`;
             $("#pown").hidden = !own;
             if (own) { renderUres(); $("#favs").innerHTML = favs.map(f => urow(US[f] || blank(f, "Usuario sin recetas"))).join("") || '<p class="small">Todavía no agregaste favoritos.</p>' }
             $("#prt").textContent = own ? "Mis recetas" : "Recetas de " + u.name;
