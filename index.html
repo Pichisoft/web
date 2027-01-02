@@ -3335,8 +3335,8 @@ base-uri 'self'; form-action 'self'">
             </div>
         </div>
     </noscript>
-    <div id="pichisoft-topbar"></div>
     <div id="cuenta"></div>
+    <div id="pichisoft-topbar"></div>
 
 
     <h1 class="titulo" id="ps-titulo-tema" role="button" tabindex="0">
@@ -7290,6 +7290,97 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
         })();
     </script>
     <script src="pichisoft-fiestas.js?v=24122026" defer></script>
+    <style>
+        @media (max-width: 600px) {
+            body {
+                padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+            }
+
+            #cuenta {
+                position: static !important;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 8px;
+                margin: 0 0 8px;
+            }
+
+            #cuenta .nom {
+                max-width: 60vw;
+            }
+
+            #cuenta .cuenta-acciones {
+                flex-direction: row;
+                justify-content: flex-end;
+                gap: 14px;
+            }
+
+            #cuenta .cuenta-acciones .cuenta-accion {
+                font-size: .8rem;
+                padding: 8px 0;
+                margin: 0;
+            }
+
+            /* Sin cuenta: "Vista previa" e "Ingresar" se reparten el ancho */
+            #cuenta>button {
+                flex: 1 1 130px;
+                margin: 0 !important;
+                min-height: 44px;
+                white-space: normal;
+            }
+
+            #ps-barra-movil {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 8px;
+                margin: 0 0 10px;
+            }
+
+            #ps-barra-movil>#pf-share-btn,
+            #ps-barra-movil>#psc-btn {
+                position: static !important;
+                transform: none !important;
+                margin: 0 !important;
+                min-height: 40px;
+            }
+
+            body.prem .titulo,
+            body.prem .bienvenida {
+                padding-right: 0;
+            }
+
+            #ps-prev-prem-banner {
+                width: calc(100% - 24px);
+                flex-wrap: wrap;
+                justify-content: center;
+                text-align: center;
+            }
+        }
+
+        @media (min-width: 601px) {
+            #ps-barra-movil {
+                display: contents;
+            }
+        }
+    </style>
+
+    <script>
+        (function () {
+            const barra = document.createElement('div');
+            barra.id = 'ps-barra-movil';
+            document.getElementById('cuenta').after(barra);
+
+            // PichiCoins se crea más tarde, por eso se observa el body
+            function mover() {
+                ['pf-share-btn', 'psc-btn'].forEach(id => {
+                    const b = document.getElementById(id);
+                    if (b && b.parentNode !== barra) barra.appendChild(b);
+                });
+            }
+            mover();
+            new MutationObserver(mover).observe(document.body, { childList: true, subtree: true });
+        })();
+    </script>
 </body>
 
 </html>
