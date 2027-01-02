@@ -1,7 +1,6 @@
 /* PichonApps · Novedades · by Pichisoft */
 (function () {
     'use strict';
-    const ADMINS = ['XIY1FfjUDodaSBSGema6NgixKRs1', 'n0XOUeFku1SxKWbrPWsA0V86kfc2'];
     const DESC = 'Acá encontrarás las novedades de todo el ecosistema de Pichisoft. Las dividimos según más nuevas y también puedes poner los filtros “Hace 3 días”, “Hace una semana”, “Hace un mes”, “Hace 3 meses”, “Hace 6 meses”, “Hace 1 año” y “Hace más de un año”.';
     /* [texto, hasta cuántos días]. Cada filtro excluye a los anteriores */
     const TIEMPOS = [['Hace 3 días', 3], ['Hace una semana', 7], ['Hace un mes', 30], ['Hace 3 meses', 90], ['Hace 6 meses', 182], ['Hace 1 año', 365], ['Hace más de un año', Infinity]];
@@ -49,7 +48,7 @@ body:has(.nv) #pichisoft-topbar{visibility:hidden}
     const aviso = m => window.psToast ? psToast(m) : alert(m);
     const FB = () => window.PichisoftFirebase;
     const uid = () => { const u = FB() && FB().auth.currentUser; return u && u.emailVerified && window.Pichisoft && Pichisoft.user ? u.uid : null; };
-    const admin = () => ADMINS.includes(uid());
+    const admin = () => window.PsAdmins.puede(uid(), 'novedades');
     const favs = () => Pichisoft.getData('PichonApps', 'novFavs', []) || [];
     const fecha = d => d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const tramo = p => { const d = (Date.now() - p.fecha) / 864e5; return TIEMPOS.findIndex(t => d <= t[1]); };
@@ -82,7 +81,8 @@ body:has(.nv) #pichisoft-topbar{visibility:hidden}
     function autor(p) {
         const d = el('div', 'nv-by'), i = el('img', 'nv-av');
         i.alt = ''; if (p.foto) i.src = p.foto;
-        d.append('Por:', i, el('b', '', p.nombre));
+        const b = el('b', '', p.nombre); b.dataset.psuid = p.uid;
+        d.append('Por:', i, b);
         return d;
     }
     function acciones(p) {
