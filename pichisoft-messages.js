@@ -46,7 +46,13 @@ if (F) {
         const o = document.createElement('div'); o.className = 'pmO';
         const c = document.createElement('div'); c.className = 'pmC';
         c.innerHTML = '<h3>Mensaje de Pichisoft</h3><div class="pmT" id="a"></div><select id="l"></select><button id="g">Traducir</button><div class="pmT" id="b" hidden></div><button class="pmV" id="v">Volver a PichonApps</button>';
-        c.querySelector('#a').textContent = m.text;
+      c.querySelector('#a').textContent = m.text;
+        if (m.from) {
+            const de = document.createElement('div'); de.style.cssText = 'font-size:.8rem;margin-bottom:6px';
+            const nm = document.createElement('span'); nm.textContent = 'Pichisoft'; nm.dataset.psuid = m.from;
+            de.append('De: ', nm); c.querySelector('#a').before(de);
+            getDoc(doc(F.db, 'public_profiles', m.from)).then(s => { if (s.exists()) nm.textContent = s.data().username; }).catch(console.error);
+        }
         const sel = c.querySelector('#l');
         Object.entries(LANGS).forEach(([k, n]) => sel.add(new Option(n, k)));
         /* FIX 3: probar idioma completo, después prefijo */
