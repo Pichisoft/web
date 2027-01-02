@@ -15,7 +15,7 @@ const app = getApps()[0] || initializeApp({
 });
 const auth = getAuth(app), db = getFirestore(app);
 
-const ADMINS = ['XIY1FfjUDodaSBSGema6NgixKRs1', 'n0XOUeFku1SxKWbrPWsA0V86kfc2'];
+const ADMINS = window.PsAdmins.equipo();
 const CH = 700000;
 const MAX_VIDEO = 6 * 1024 * 1024;
 const KS = 'pichonapps-community-seen-';
@@ -396,7 +396,7 @@ const seleccionados = new Set();
 const els = new Map(), perfiles = {};
 function resetVista() { els.clear(); pendientes = 0; ultTs = 0; }
 let firma = '';
-const esAdm = () => ADMINS.includes(uid);
+const esAdm = () => window.PsAdmins.puede(uid, 'mensajeria');
 
 const perfil = id => perfiles[id] || (perfiles[id] = getDoc(doc(db, 'public_profiles', id)).then(s => s.exists() ? s.data() : {}).catch(() => ({})));
 function avatar(id, nombre, cls) {
@@ -1189,7 +1189,8 @@ function abrirDestacados() {
             if (!arr.length) { box.append(h('div', 'pcm-mut', 'Todavía no hay mensajes destacados.')); return; }
             arr.forEach(m => {
                 const it = h('div', 'pcm-sti'), tp = h('div', 'pcm-sttop');
-                tp.append(h('b', 'pcm-nm', m.n || '?'), h('span', 'pcm-tm', fecha(m)));
+                const nm = h('b', 'pcm-nm', m.n || '?'); nm.dataset.psuid = m.uid;
+                tp.append(nm, h('span', 'pcm-tm', fecha(m)));
                 const tx = h('div', 'pcm-tx');
                 tx.innerHTML = sanitizarHTML(m.t || '', ADMINS.includes(m.uid)) || 'Multimedia';
                 it.append(tp, tx);
@@ -1256,8 +1257,8 @@ function burbuja(m) {
     d.append(avatar(m.uid, m.n));
 
     const c = h('div', 'pcm-mc' + (m.starred ? ' has-star' : '')), top = h('div', 'pcm-top');
-    if (adm) top.append(h('span', 'pcm-adm', 'ADMIN'));
-    top.append(h('b', 'pcm-nm', m.n || '?'), h('time', 'pcm-tm', fecha(m)));
+    const nm = h('b', 'pcm-nm', m.n || '?'); nm.dataset.psuid = m.uid;
+    top.append(nm, h('time', 'pcm-tm', fecha(m)));
     if (!mine && !modoDM && rel(m.uid) === 'amigo') top.append(h('span', 'pcm-tm am', '· amigo'));
     if (m.edited) top.append(h('span', 'pcm-tm ed', m.editedBy && m.editedBy !== m.uid ? '· editado por admin' : '· editado'));
     c.append(top);
@@ -1699,7 +1700,8 @@ function fila(id, nombre, botones, isFriend) {
     const f = h('div', 'pcm-per'), bs = h('div', 'bs');
     if (isFriend) bs.append(bt('Mensaje', () => { abrirDM(id, nombre); }, 'no'));
     bs.append(...botones);
-    f.append(avatar(id, nombre, 'sm'), h('div', 'n', nombre || '?'), bs); return f;
+    const caja = h('div', 'n'), nm = h('span', '', nombre || '?'); nm.dataset.psuid = id; caja.append(nm);
+    f.append(avatar(id, nombre, 'sm'), caja, bs); return f;
 }
 function seccion(titulo, arr, mk, vacioTxt) {
     listaAm.append(h('div', 'pcm-h3', titulo));
