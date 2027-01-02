@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PichonUsers</title>
+    <script src="/pichisoft-admins.js?v=01012027"></script>
 
     <style>
         html {
@@ -314,7 +315,8 @@
         /* ADMINS con acceso a PichonUsers.
            Para agregar más: sumá su UID de Firebase acá, ej: ['XIY1...', 'OTRO_UID'],
            y también en la función isAdmin() de las reglas de Firestore (si no, no podrán leer los datos). */
-        const ADMINS = ['XIY1FfjUDodaSBSGema6NgixKRs1', 'n0XOUeFku1SxKWbrPWsA0V86kfc2'];
+        const P = window.PsAdmins, ADMINS = P.equipo();
+        let full = false;
         const app = initializeApp({
             apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8", authDomain: "pichisoft.firebaseapp.com",
             projectId: "pichisoft", storageBucket: "pichisoft.firebasestorage.app",
@@ -326,11 +328,12 @@
         let users = [], flags = {}, yo = null;
 
         onAuthStateChanged(auth, async u => {
-            if (!u || !ADMINS.includes(u.uid)) { $('#app').hidden = true; $('#den').hidden = false; return; }
+            if (!u || !P.puede(u.uid, 'usuarios')) { $('#app').hidden = true; $('#den').hidden = false; return; }
             yo = u; $('#den').hidden = true; $('#app').hidden = false;
+            full = P.puede(u.uid, 'cuentas');
+            $('#rep').hidden = !full; $('#op').hidden = !full;
             cargar();
-            escucharReportes();
-            contarOpiniones();
+            if (full) { escucharReportes(); contarOpiniones(); }
         });
 
         async function cargar() {
@@ -341,7 +344,7 @@
                 users.sort((a, b) => String(a.username).toLowerCase().localeCompare(String(b.username).toLowerCase()));
                 flags = {}; fl.docs.forEach(d => flags[d.id] = !!d.data().disabled);
                 pintar();
-                sincronizarContador();
+                if (full) sincronizarContador();
             } catch (e) { $('#cnt').textContent = 'Error: ' + e.message + ' (¿actualizaste las reglas de Firestore?)'; }
         }
         /* Mantiene user_count igual a la colección users (es lo que ve el contador público de PichonApps) */
@@ -368,7 +371,7 @@
                 if (okFoto(u.photo)) { const i = document.createElement('img'); i.src = u.photo; i.alt = ''; av.append(i); }
                 else av.textContent = String(u.username || '?')[0].toUpperCase();
                 const inf = document.createElement('div'); inf.className = 'info';
-                const n = document.createElement('div'); n.className = 'nom'; n.textContent = u.username || '(sin nombre)';
+                const n = document.createElement('div'); n.className = 'nom'; const ns = document.createElement('span'); ns.textContent = u.username || '(sin nombre)'; ns.dataset.psuid = u.uid; n.append(ns);
                 if (off) { const g = document.createElement('span'); g.className = 'tag'; g.textContent = 'INHABILITADA'; n.append(g); }
                 const m = document.createElement('div'); m.className = 'mail'; m.textContent = u.email || '';
                 const id = document.createElement('div'); id.className = 'uid'; id.textContent = u.uid; id.title = 'Click para copiar';
@@ -377,7 +380,7 @@
                 const ac = document.createElement('div'); ac.className = 'acts';
                 const b1 = document.createElement('button'); b1.className = 'btn'; b1.textContent = 'Enviar mensaje'; b1.onclick = () => msg(u);
                 ac.append(b1);
-                if (!ADMINS.includes(u.uid)) {
+                if (full && !ADMINS.includes(u.uid)) {
                     const b2 = document.createElement('button'); b2.className = 'btn red'; b2.textContent = off ? 'Habilitar cuenta' : 'Inhabilitar cuenta';
                     b2.onclick = async () => {
                         if (!confirm((off ? 'Habilitar' : 'Inhabilitar') + ' la cuenta de ' + u.username + '?')) return;
@@ -579,7 +582,7 @@
                 info.style.cssText = 'flex:1;min-width:0;';
                 const nm = document.createElement('div');
                 nm.style.fontWeight = 'bold';
-                nm.textContent = username;
+                nm.textContent = username; nm.dataset.psuid = op.uid;
                 const meta = document.createElement('div');
                 meta.style.cssText = 'font-size:.75rem;color:#999;';
                 const fecha = op.ts && op.ts.toDate ? op.ts.toDate().toLocaleString('es-AR') : '';
