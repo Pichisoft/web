@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PichonOpinion</title>
+    <script src="/pichisoft-admins.js?v=01012027"></script>
     <style>
         :root {
             --bg: #f4f8ff;
@@ -530,7 +531,7 @@
         const CFG = { apiKey: "AIzaSyCf_P8qp9nBUnsVe3qsTAtZJjZHOktKf-8", authDomain: "pichisoft.firebaseapp.com", projectId: "pichisoft", appId: "1:690032082295:web:b7f0e8cb8fcceb26e9b5721" };
         firebase.initializeApp(CFG);
         const auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
-        const ADMINS = ['XIY1FfjUDodaSBSGema6NgixKRs1', 'n0XOUeFku1SxKWbrPWsA0V86kfc2'];
+        const ADMINS = window.PsAdmins.uids('director');
         const CATS = ['Películas y series', 'Libros', 'Juegos', 'Videojuegos', 'Otros'];
         const $ = s => document.querySelector(s);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -561,7 +562,7 @@
 
         // Cuenta
         function drawTop() {
-            $('#acc').innerHTML = me ? `<span style="font-size:13px">${esc(me.displayName || me.email)}</span> <button class="btn ghost" data-a="out">Salir</button>` : `<button class="btn" data-a="login">Ingresar</button>`;
+            $('#acc').innerHTML = me ? `<span style="font-size:13px" data-psuid="${esc(me.uid)}">${esc(me.displayName || me.email)}</span> <button class="btn ghost" data-a="out">Salir</button>` : `<button class="btn" data-a="login">Ingresar</button>`;
             $('#add').classList.toggle('hide', !isAd(me?.uid));
         }
         auth.onAuthStateChanged(u => {
@@ -608,8 +609,8 @@
         const tms = r => r.ts?.toMillis?.() || Date.now();
         function item(r, rep) {
             const a = av[r.uid] || {}, lk = Object.keys(r.likes || {}), liked = me && lk.includes(me.uid), can = me && (me.uid === r.uid || isAd(me.uid));
-            const pre = isAd(r.uid) ? '·Admin' : (cnt[r.uid] >= 120 ? '·Experto' : '');
-            return `<div class="rv ${rep ? 'rp' : ''}"><div class="av">${a.photo ? `<img src="${esc(a.photo)}" alt="">` : esc((a.n || '?')[0])}</div><div class="rb"><div class="rn"><b>${pre ? `<span class="pre">${pre}</span>` : ''}${esc(a.n || '...')}</b>${rep ? '' : stars(r.stars)}</div><p>${esc(r.text)}${r.edited ? ' <i class="ed">(editado)</i>' : ''}</p><div class="row sm"><button class="lk ${liked ? 'on' : ''}" data-a="like" data-id="${r.id}"><i class="heart"></i>${lk.length}</button><button class="lnk" data-a="reply" data-id="${r.id}">Responder</button>${can ? `<button class="lnk" data-a="edit" data-id="${r.id}">Editar</button><button class="lnk" data-a="del" data-id="${r.id}">Eliminar</button>` : ''}</div></div></div>`;
+            const pre = cnt[r.uid] >= 120 && !window.PsAdmins.esEquipo(r.uid) ? '·Experto' : '';
+            return `<div class="rv ${rep ? 'rp' : ''}"><div class="av">${a.photo ? `<img src="${esc(a.photo)}" alt="">` : esc((a.n || '?')[0])}</div><div class="rb"><div class="rn"><b>${pre ? `<span class="pre">${pre}</span>` : ''}<span data-psuid="${esc(r.uid)}">${esc(a.n || '...')}</span></b>${rep ? '' : stars(r.stars)}</div><p>${esc(r.text)}${r.edited ? ' <i class="ed">(editado)</i>' : ''}</p><div class="row sm"><button class="lk ${liked ? 'on' : ''}" data-a="like" data-id="${r.id}"><i class="heart"></i>${lk.length}</button><button class="lnk" data-a="reply" data-id="${r.id}">Responder</button>${can ? `<button class="lnk" data-a="edit" data-id="${r.id}">Editar</button><button class="lnk" data-a="del" data-id="${r.id}">Eliminar</button>` : ''}</div></div></div>`;
         }
         function drawRevs() {
             if (!cur || !$('#list')) return;
