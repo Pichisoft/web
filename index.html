@@ -3334,8 +3334,8 @@ base-uri 'self'; form-action 'self'">
             </div>
         </div>
     </noscript>
-    <div id="cuenta"></div>
     <div id="pichisoft-topbar"></div>
+    <div id="cuenta"></div>
 
 
     <h1 class="titulo" id="ps-titulo-tema" role="button" tabindex="0">
@@ -7290,7 +7290,7 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
     </script>
     <script src="pichisoft-fiestas.js?v=24122026" defer></script>
     <style>
-        @media (max-width: 600px) {
+        @media (max-width: 600px) and (pointer: coarse) {
             body {
                 padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important;
             }
@@ -7369,39 +7369,58 @@ La contraseña maestra no se puede recuperar: si la olvidás, se pierden los dat
                 min-height: 40px;
             }
         }
-
-        @media (min-width: 601px) {
-            #ps-barra-movil {
-                display: contents;
-            }
-        }
     </style>
 
     <script>
         (function () {
+            const celular = matchMedia('(max-width: 600px) and (pointer: coarse)');
+            const marcas = new Map(); // recuerda el lugar original de cada elemento
             const barra = document.createElement('div');
             barra.id = 'ps-barra-movil';
-            document.getElementById('cuenta').after(barra);
+
+            function marcar(el) {
+                if (marcas.has(el)) return;
+                const marca = document.createComment('lugar original');
+                el.before(marca);
+                marcas.set(el, marca);
+            }
 
             function buscarRacha() {
                 return document.querySelector('.ps-racha') ||
                     [...document.querySelectorAll('body div, body button')].find(el =>
-                        el !== barra &&
-                        el.textContent.trim().length < 30 &&
+                        el !== barra && el.textContent.trim().length < 30 &&
                         /d[ií]as? de racha/i.test(el.textContent));
             }
 
-            function mover() {
+            function acomodar() {
+                if (!celular.matches) return;
+                const cuenta = document.getElementById('cuenta');
+                if (!marcas.has(cuenta)) {
+                    marcar(cuenta);
+                    document.getElementById('pichisoft-topbar').before(cuenta);
+                }
+                if (!barra.isConnected) cuenta.after(barra);
+
                 const racha = buscarRacha();
                 if (racha) racha.classList.add('ps-racha');
 
                 [document.getElementById('pf-share-btn'), document.getElementById('psc-btn'), racha]
-                    .forEach(b => {
-                        if (b && b.parentNode !== barra) barra.appendChild(b);
+                    .forEach(el => {
+                        if (!el || el.parentNode === barra) return;
+                        marcar(el);
+                        barra.appendChild(el);
                     });
             }
-            mover();
-            new MutationObserver(mover).observe(document.body, { childList: true, subtree: true });
+
+            function restaurar() {
+                marcas.forEach((marca, el) => el.isConnected ? marca.replaceWith(el) : marca.remove());
+                marcas.clear();
+                barra.remove();
+            }
+
+            celular.addEventListener('change', () => celular.matches ? acomodar() : restaurar());
+            new MutationObserver(acomodar).observe(document.body, { childList: true, subtree: true });
+            acomodar();
         })();
     </script>
 </body>
