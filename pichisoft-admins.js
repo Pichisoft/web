@@ -6,13 +6,13 @@
        No pongas comentarios ni una coma final dentro del bloque (la rAI lee este bloque).
        IMPORTANTE: copiá las mismas UIDs en firestore.rules. */
     const UIDS = /*UIDS*/{
-        "atencion": [],
+        "atencion": ["5unSACPXmlSw0cULrKi9twEmKKM2"],
         "desarrollador": [],
         "cuentas": [],
-        "integracion": [],
-        "ayudante": [],
-        "consejero": [],
-        "disenador": [],
+        "integracion": ["5unSACPXmlSw0cULrKi9twEmKKM2"],
+        "ayudante": ["5unSACPXmlSw0cULrKi9twEmKKM2"],
+        "consejero": ["Fsta23ZQTKaEGxoDxy2f7WwGE862", "PBl8aQ6G8wgP2cezpeGtasgindw2", "8Jnft1S9tHZOoGdZQKHuquDEVVA3", "Q06dsQNXKwcQYv3hYsbS5jKeye22", "zWctbeKajWQ6bKfAkRhUVZnBjMt2", "WffXIhgS4XO0VG4C8fhZTJ4iCRa2"],
+        "disenador": ["Q06dsQNXKwcQYv3hYsbS5jKeye22"],
         "actualizaciones": [],
         "calidad": [],
         "director": ["XIY1FfjUDodaSBSGema6NgixKRs1", "n0XOUeFku1SxKWbrPWsA0V86kfc2"]
@@ -49,9 +49,14 @@
 
     const st = document.createElement('style');
     st.textContent = `
-ps-tags{display:inline-flex;flex-wrap:wrap;gap:4px;margin:0 5px;vertical-align:middle;user-select:none}
+ps-tags{display:inline-flex;flex-wrap:wrap;gap:4px;margin:0 5px;vertical-align:middle;user-select:none;max-width:100%}
 ps-tag{display:inline-block;padding:2px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.14);font:bold 11px/1.5 Verdana,sans-serif;font-style:normal;white-space:nowrap;text-transform:none;letter-spacing:0;text-shadow:none}
-#cuenta .nom.psa-mio{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:58vw;white-space:normal;overflow:visible}`;
+ps-tags.psa-chica{gap:3px}
+ps-tags.psa-chica ps-tag{font-size:9px;padding:1px 6px;border-radius:5px}
+ps-tags.psa-mini{gap:2px}
+ps-tags.psa-mini ps-tag{font-size:8px;padding:0 4px;border-radius:4px}
+#cuenta .nom.psa-mio{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:min(300px,46vw);white-space:normal;overflow:visible}
+#cuenta ps-tags{justify-content:flex-end}`;
     document.head.append(st);
 
     function chip(texto, color, fondo) {
@@ -66,6 +71,7 @@ ps-tag{display:inline-block;padding:2px 8px;border-radius:7px;border:1px solid r
         if (!rs.length) return null;
         const w = document.createElement('ps-tags');
         w.dataset.u = u;
+        if (rs.length >= 3) w.className = rs.length >= 5 ? 'psa-mini' : 'psa-chica';
         w.setAttribute('translate', 'no');
         rs.forEach(r => w.append(chip(ROLES[r][0], ROLES[r][1], ROLES[r][2] || '#2b2b2b')));
         w.append(chip('Equipo Pichisoft', '#000000', '#d4d4d4'));
