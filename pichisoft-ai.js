@@ -922,6 +922,11 @@ rechazo: Para formar parte del equipo es obligatorio aceptar las reglas y la con
     function dibujarUsuario(txt, adjs) {
         const d = el('div', 'pai-msg pai-user');
         if (adjs && adjs.length) { const aw = el('div', 'pai-adjs-msg'); adjs.forEach(a => aw.append(el('span', 'pai-adjtag', (a.nombre || 'archivo')))); d.append(aw); }
+      const yo = window.Pichisoft && window.Pichisoft.user && window.Pichisoft.uid;
+        if (yo && window.PsAdmins && window.PsAdmins.esEquipo(yo)) {
+            const quien = el('div'), nm = el('strong', null, window.Pichisoft.user.name);
+            quien.style.marginBottom = '4px'; nm.dataset.psuid = yo; quien.append(nm); d.append(quien);
+        }
         const t = el('div'); inline(txt, t); d.append(t);
         const acts = el('div', 'pai-msgacts');
         const cp = el('button', 'pai-mact', ''); cp.type = 'button'; const cpi = el('i', 'pai-ico'); cpi.style.setProperty('--ic', mask(ICON_COPY)); cp.append(cpi);
